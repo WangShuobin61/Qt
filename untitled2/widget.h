@@ -5,6 +5,7 @@
 #include <QPushButton>
 #include <QIcon>
 #include <QLineEdit>
+#include <QTextEdit>
 
 QT_BEGIN_NAMESPACE
 namespace Ui {
@@ -19,6 +20,12 @@ class Widget : public QWidget
 public:
     Widget(QWidget *parent = nullptr);
     ~Widget();
+public slots:
+    //槽函数
+    void onPushButton();
+    void testSlote(QString s);
+signals:
+    void testSignal(QString s);
 
 private:
     Ui::Widget *ui;
@@ -27,6 +34,11 @@ private:
     QPushButton *btn3;
     QPushButton *btn4;
     QLineEdit *lineEdit;
-    //QFont *font;
+    QLineEdit *lineEdit2;
+    QTextEdit *textEdit;
 };
+
+
+
 #endif // WIDGET_H
+

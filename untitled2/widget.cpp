@@ -30,11 +30,21 @@ Widget::Widget(QWidget *parent)
     lineEdit = new QLineEdit(this);
     lineEdit->move(110,12);
     lineEdit->setEchoMode(QLineEdit::Password);
-
     QFont font;
     font.setPixelSize(24);
     font.setBold(true);//加粗
     lineEdit->setFont(font);
+    lineEdit2 = new QLineEdit(this);
+    lineEdit2->move(110,46);
+    lineEdit2->setFont(font);
+
+    textEdit = new QTextEdit(this);
+    textEdit->move(20,300);
+    textEdit->resize(300,120);
+    //信号与槽
+    connect(btn,&QPushButton::clicked,this,&Widget::onPushButton);
+    connect(this, &Widget::testSignal, this, &Widget::testSlote);
+
 
     btn->setStyleSheet(
         "QPushButton {"
@@ -55,11 +65,20 @@ Widget::Widget(QWidget *parent)
         "}"
         );
 
-    btn->show();
-    btn2->show();
+    //btn->show();
+    //btn2->show();
 }
 
 Widget::~Widget()
 {
     delete ui;
+}
+
+void Widget::onPushButton(){
+    textEdit->append("hello world");
+    emit testSignal(QString("史！"));
+}
+void Widget::testSlote(QString s){
+    QString currentText = lineEdit2->text();
+    lineEdit2->setText(currentText + s);
 }
