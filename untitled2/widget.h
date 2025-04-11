@@ -2,6 +2,9 @@
 #define WIDGET_H
 
 #include <QWidget>
+#include <QPushButton>
+#include <QIcon>
+#include <QLineEdit>
 
 QT_BEGIN_NAMESPACE
 namespace Ui {
@@ -19,6 +22,11 @@ public:
 
 private:
     Ui::Widget *ui;
-
+    QPushButton *btn;
+    QPushButton *btn2;
+    QPushButton *btn3;
+    QPushButton *btn4;
+    QLineEdit *lineEdit;
+    //QFont *font;
 };
 #endif // WIDGET_H
