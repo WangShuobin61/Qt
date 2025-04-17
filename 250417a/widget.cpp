@@ -70,7 +70,7 @@ void Widget::replyFinishedSlot()
         qDebug() << "结果出错：" << reply->errorString();
     } else {
         QByteArray res = reply->readAll();
-        qDebug() << "结果：" << res.toHex().data();
+        qDebug() << "结果：" << QString::fromUtf8(res);
     }
     reply->deleteLater(); // 释放 QNetworkReply 对象的内存
 }
