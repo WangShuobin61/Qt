@@ -10,6 +10,11 @@
 1. 这里是列表文本安装 Qt 开发框架，从Qt 官网获取安装包并完成安装。
 2. 这里是列表文本用命令行工具克隆仓库：git clone [仓库地址] 。
 3. 用 Qt Creator 打开项目文件（.pro），选好构建套件后进行构建。
+扩展教程
+4. QT的配置仓库的方法 https://blog.csdn.net/qq_39557240/article/details/100188147
+5. Trae或者VS_Code下编写运行Qt程序的方法教程,Trae是国产AI_IDE,底层基于VS_Code,原生VS_Code也可安装阿里通义灵码等插件实现AI辅助编程。
+      5.1 https://blog.csdn.net/A_zyx0808/article/details/145853883
+      5.2 https://blog.csdn.net/Hetertopia/article/details/145977880
 
 使用说明
 1. 了解项目结构，src 存源码，ui 存 UI 设计文件，res 可能存资源文件。
