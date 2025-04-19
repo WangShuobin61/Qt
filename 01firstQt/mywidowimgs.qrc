@@ -1,0 +1,6 @@
+<RCC>
+    <qresource prefix="/new/prefix1">
+        <file>imgs/window_icon.png</file>
+        <file>imgs/bg.png</file>
+    </qresource>
+</RCC>
