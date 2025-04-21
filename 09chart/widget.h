@@ -2,6 +2,8 @@
 #define WIDGET_H
 
 #include <QWidget>
+#include <QtCharts>
+#include <QVBoxLayout>
 
 QT_BEGIN_NAMESPACE
 namespace Ui { class Widget; }
@@ -17,5 +19,8 @@ public:
 
 private:
     Ui::Widget *ui;
+    QChart *chart;
+    QChartView *chartView; // 新增成员变量
+    QVBoxLayout *vBoxLayout; // 新增成员变量
 };
 #endif // WIDGET_H

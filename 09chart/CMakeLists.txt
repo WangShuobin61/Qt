@@ -1,7 +1,8 @@
 cmake_minimum_required(VERSION 3.19)
 project(09chart LANGUAGES CXX)
 
-find_package(Qt6 6.5 REQUIRED COMPONENTS Core Widgets)
+# 查找 Qt6 的 Core、Widgets 和 Charts 组件
+find_package(Qt6 6.5 REQUIRED COMPONENTS Core Widgets Charts)
 
 qt_standard_project_setup()
 
@@ -13,10 +14,12 @@ qt_add_executable(09chart
     widget.ui
 )
 
+# 链接 Qt6 的 Core、Widgets 和 Charts 组件
 target_link_libraries(09chart
     PRIVATE
         Qt::Core
         Qt::Widgets
+        Qt::Charts
 )
 
 include(GNUInstallDirs)
