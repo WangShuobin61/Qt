@@ -13,7 +13,7 @@ Widget::Widget(QWidget *parent)
     vBoxLayout = new QVBoxLayout(this); // 初始化垂直布局
 
     //折线图
-    QLineSeries *series = new QLineSeries();
+    QSplineSeries *series = new QSplineSeries();
     series->append(0, 6);
     series->append(2, 4);
     series->append(3, 8);
