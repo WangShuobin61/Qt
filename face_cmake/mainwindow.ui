@@ -6,7 +6,7 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>800</width>
+    <width>1050</width>
     <height>600</height>
    </rect>
   </property>
@@ -17,10 +17,10 @@
    <widget class="QLabel" name="camera">
     <property name="geometry">
      <rect>
-      <x>10</x>
-      <y>160</y>
-      <width>301</width>
-      <height>201</height>
+      <x>20</x>
+      <y>20</y>
+      <width>440</width>
+      <height>310</height>
      </rect>
     </property>
     <property name="text">
@@ -33,10 +33,10 @@
    <widget class="QLabel" name="photo">
     <property name="geometry">
      <rect>
-      <x>470</x>
-      <y>150</y>
-      <width>321</width>
-      <height>211</height>
+      <x>590</x>
+      <y>20</y>
+      <width>440</width>
+      <height>310</height>
      </rect>
     </property>
     <property name="text">
@@ -49,8 +49,8 @@
    <widget class="QPushButton" name="open">
     <property name="geometry">
      <rect>
-      <x>340</x>
-      <y>160</y>
+      <x>480</x>
+      <y>80</y>
       <width>92</width>
       <height>28</height>
      </rect>
@@ -62,8 +62,8 @@
    <widget class="QPushButton" name="take">
     <property name="geometry">
      <rect>
-      <x>340</x>
-      <y>230</y>
+      <x>480</x>
+      <y>150</y>
       <width>92</width>
       <height>28</height>
      </rect>
@@ -75,8 +75,8 @@
    <widget class="QPushButton" name="close">
     <property name="geometry">
      <rect>
-      <x>340</x>
-      <y>300</y>
+      <x>480</x>
+      <y>220</y>
       <width>92</width>
       <height>28</height>
      </rect>
@@ -91,7 +91,7 @@
     <rect>
      <x>0</x>
      <y>0</y>
-     <width>800</width>
+     <width>1050</width>
      <height>24</height>
     </rect>
    </property>
