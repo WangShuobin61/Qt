@@ -24,62 +24,81 @@ void MainWindow::openCamara()
     {
          qDebug("err");
     }
-    timer->start(20);              // 开始计时，20ms获取一帧
+    timer->start(33);              // 调整帧率为30fps，约33ms获取一帧
 }
 
 //读取摄像头信息
-// void MainWindow::readFarme()
-// {
-//     capture>>cap; //读取当前帧
-//     if (!cap.empty()) //判断当前帧是否捕捉成功 **这步很重要
-//     {
-//         imag = Mat2QImage(cap);
-//         imag = imag.scaled(ui->camera->width(), ui->camera->height(),
-//                                             Qt::IgnoreAspectRatio, Qt::SmoothTransformation);//设置图片大小和label的长宽一致
-//         //imshow(name, cap); //若当前帧捕捉成功，显示
-//         ui->camera->setPixmap(QPixmap::fromImage(imag));  // 将图片显示到label上
-//     }
-//     else
-//         qDebug("can not ");
-
-// }
 void MainWindow::readFarme()
 {
     capture>>cap; //读取当前帧
     if (!cap.empty()) //判断当前帧是否捕捉成功 **这步很重要
     {
-        cvtColor(cap, cap_gray, cv::COLOR_BGR2GRAY);//转为灰度图
-        equalizeHist(cap_gray, cap_gray);//直方图均衡化，增加对比度方便处理
+        cvtColor(cap, cap_gray, COLOR_BGR2GRAY);   //转为灰度图
+        equalizeHist(cap_gray, cap_gray);       //直方图均衡化，增加对比度方便处理
 
-        //加载分类训练器，OpenCv官方文档提供的xml文档，可以直接调用
-        //xml文档路径，  opencv\sources\data\haarcascades
-        if (!eye_Classifier.load("D:\\Apps\\opencv\\sources\\data\\haarcascades_cuda\\haarcascade_eye.xml"))  //需要将xml文档放在自己指定的路径下
+        // 只在首次调用时加载分类器，避免重复加载
+        static bool isClassifierLoaded = false;
+        if (!isClassifierLoaded) {
+            if (!face_cascade.load("D:\\Apps\\opencv\\sources\\data\\haarcascades\\haarcascade_frontalface_alt.xml")) {
+                qDebug("Load haarcascade_frontalface_alt failed!");
+                return;
+            }
+            if (!eye_Classifier.load("D:\\Apps\\opencv\\sources\\data\\haarcascades\\haarcascade_eye.xml"))  {
+                qDebug("Load haarcascade_eye.xml failed!");
+                return;
+            }
+            isClassifierLoaded = true;
+        }
+        Ptr<cv::face::EigenFaceRecognizer> modelPCA = cv::face::EigenFaceRecognizer::create();
+        modelPCA = cv::Algorithm::load<cv::face::EigenFaceRecognizer>("D:\\astu\\Qt\\facelib\\build\\Desktop_Qt_6_9_0_MinGW_64_bit-Debug\\MyFacePCAModel.xml");//加载分类器
+
+        if (!eye_Classifier.load("D:\\Apps\\opencv\\sources\\data\\haarcascades\\haarcascade_eye.xml"))  //需要将xml文档放在自己指定的路径下
         {
             qDebug("Load haarcascade_eye.xml failed!");
             return;
         }
-        if (!face_cascade.load("D:\\Apps\\opencv\\sources\\data\\haarcascades_cuda\\haarcascade_frontalface_alt.xml"))
-        {
-            qDebug("Load haarcascade_frontalface_alt failed!");
-            return;
-        }
 
-        //检测关于眼睛部位位置
-        eye_Classifier.detectMultiScale(cap_gray, eyeRect, 1.1, 2, 0, Size(30, 30));//检测
-        for (size_t eyeIdx = 0; eyeIdx < eyeRect.size(); eyeIdx++)
-        {
-            rectangle(cap, eyeRect[eyeIdx], Scalar(0, 0, 255));   //用红色矩形画出检测到的位置
-        }
         //检测关于脸部位置
-        face_cascade.detectMultiScale(cap_gray, faceRect, 1.1, 2, 0, Size(30, 30));//检测
+        face_cascade.detectMultiScale(cap_gray, faceRect, 1.2, 2, 0 | CASCADE_SCALE_IMAGE, Size(30, 30));//优化检测参数
         for (size_t i = 0; i < faceRect.size(); i++)
         {
             rectangle(cap, faceRect[i], Scalar(0, 255, 0));      //用绿色矩形画出检测到的位置
+            Mat faceROI = cap_gray(faceRect[i]);
+
+
+            int predictPCA = 0;
+            Mat face_test;
+            Point text_lb;
+ 	 	 	 // 不加前面的cv::的话resize()方法会和MainWindow中的resize()冲突。
+            cv::resize(faceROI,face_test,Size(92, 112));
+            // 灰度显示
+            // imshow("frame", face_test);
+            //测试图像应该是灰度图
+            predictPCA = modelPCA->predict(face_test);
+            qDebug("%d",predictPCA);
+            if(predictPCA==3)  // 这个3也就是上面labels.push_back(3);和图片是一一对应的
+            {
+                string name = "WangShuobin";  // 文本提示
+                text_lb = Point(faceRect[i].x, faceRect[i].y);
+                putText(cap, name, text_lb, FONT_HERSHEY_COMPLEX, 1, Scalar(0, 0, 255));
+            }
+             
+            //imshow("frame", faceROI);
+            //检测关于眼睛部位位置
+            int eye_num=0;
+            eye_Classifier.detectMultiScale(faceROI, eyeRect, 1.1, 1, 0 | CASCADE_DO_ROUGH_SEARCH, Size(30, 30));//检测
+            for (size_t j = 0; j < eyeRect.size(); j++)
+            {
+                Rect rect(faceRect[i].x + eyeRect[j].x, faceRect[i].y + eyeRect[j].y, eyeRect[j].width, eyeRect[j].height);
+                rectangle(cap, rect, Scalar(255, 0, 0));   //用蓝色矩形画出检测到的位置
+                eye_num++;
+                if(eye_num==2)
+                    break;
+            }
         }
         imag = Mat2QImage(cap);     // 将Mat转换成QImage对象来显示
         imag = imag.scaled(ui->camera->width(), ui->camera->height(),
                                             Qt::IgnoreAspectRatio, Qt::SmoothTransformation);//设置图片大小和label的长宽一致
-        //imshow(name, cap); //若当前帧捕捉成功，显示
         ui->camera->setPixmap(QPixmap::fromImage(imag));  // 将图片显示到label上
     }
     else

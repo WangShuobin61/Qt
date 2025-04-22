@@ -82,25 +82,25 @@ void MainWindow::on_pushButton_clicked()
     images.push_back(img); // 将图片 添加到images中
 
 
-    img = imread("D:/Apps/face_jpg/s41/1.jpg", IMREAD_GRAYSCALE );
+    img = imread("D:/Apps/orl_faces/s41/1.jpg", IMREAD_GRAYSCALE );
     images.push_back(img); // 将图片 添加到images中
-    img = imread("D:/Apps/face_jpg/s41/2.jpg", IMREAD_GRAYSCALE );
+    img = imread("D:/Apps/orl_faces/s41/2.jpg", IMREAD_GRAYSCALE );
     images.push_back(img); // 将图片 添加到images中
-    img = imread("D:/Apps/face_jpg/s41/3.jpg", IMREAD_GRAYSCALE );
+    img = imread("D:/Apps/orl_faces/s41/3.jpg", IMREAD_GRAYSCALE );
     images.push_back(img); // 将图片 添加到images中
-    img = imread("D:/Apps/face_jpg/s41/4.jpg", IMREAD_GRAYSCALE );
+    img = imread("D:/Apps/orl_faces/s41/4.jpg", IMREAD_GRAYSCALE );
     images.push_back(img); // 将图片 添加到images中
-    img = imread("D:/Apps/face_jpg/s41/5.jpg", IMREAD_GRAYSCALE );
+    img = imread("D:/Apps/orl_faces/s41/5.jpg", IMREAD_GRAYSCALE );
     images.push_back(img); // 将图片 添加到images中
-    img = imread("D:/Apps/face_jpg/s41/6.jpg", IMREAD_GRAYSCALE );
+    img = imread("D:/Apps/orl_faces/s41/6.jpg", IMREAD_GRAYSCALE );
     images.push_back(img); // 将图片 添加到images中
-    img = imread("D:/Apps/face_jpg/s41/7.jpg", IMREAD_GRAYSCALE );
+    img = imread("D:/Apps/orl_faces/s41/7.jpg", IMREAD_GRAYSCALE );
     images.push_back(img); // 将图片 添加到images中
-    img = imread("D:/Apps/face_jpg/s41/8.jpg", IMREAD_GRAYSCALE );
+    img = imread("D:/Apps/orl_faces/s41/8.jpg", IMREAD_GRAYSCALE );
     images.push_back(img); // 将图片 添加到images中
-    img = imread("D:/Apps/face_jpg/s41/9.jpg", IMREAD_GRAYSCALE );
+    img = imread("D:/Apps/orl_faces/s41/9.jpg", IMREAD_GRAYSCALE );
     images.push_back(img); // 将图片 添加到images中
-    img = imread("D:/Apps/face_jpg/s41/10.jpg", IMREAD_GRAYSCALE );
+    img = imread("D:/Apps/orl_faces/s41/10.jpg", IMREAD_GRAYSCALE );
     images.push_back(img); // 将图片 添加到images中
 
 

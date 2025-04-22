@@ -10,6 +10,7 @@
 #include <opencv2/objdetect/objdetect.hpp>
 #include <opencv2/highgui/highgui.hpp>
 #include <opencv2/opencv.hpp>
+#include <opencv2/face.hpp>
 
 using namespace cv;
 using namespace std;
@@ -50,4 +51,3 @@ private:
 };
 
 #endif // MAINWINDOW_H
-
