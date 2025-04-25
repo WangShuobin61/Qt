@@ -23,6 +23,7 @@ target_link_libraries(face_cmake
 target_include_directories(face_cmake PRIVATE "D:/Apps/opencv/opencv-build/install/include")
 
 file(GLOB OPENCV_LIBS "D:/Apps/opencv/opencv-build/lib/libopencv_*.a")
+
 target_link_libraries(face_cmake PRIVATE ${OPENCV_LIBS})
 
 include(GNUInstallDirs)

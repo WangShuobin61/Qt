@@ -7,8 +7,21 @@ MainWindow::MainWindow(QWidget *parent) :
 {
     ui->setupUi(this);
 
+    // 初始化分类器
+    if (!face_cascade.load("D:\\Apps\\opencv\\sources\\data\\haarcascades\\haarcascade_frontalface_alt.xml")) {
+        qDebug("加载人脸分类器失败!");
+    }
+    if (!eye_Classifier.load("D:\\Apps\\opencv\\sources\\data\\haarcascades\\haarcascade_eye.xml")) {
+        qDebug("加载眼睛分类器失败!");
+    }
+    try {
+        modelPCA = cv::Algorithm::load<cv::face::EigenFaceRecognizer>("D:\\astu\\Qt\\facelib\\build\\Desktop_Qt_6_9_0_MinGW_64_bit-Debug\\MyFacePCAModel.xml");
+    } catch (const cv::Exception& e) {
+        qDebug("加载PCA模型失败: %s", e.what());
+    }
+
     timer   = new QTimer(this);
-    connect(timer, SIGNAL(timeout()), this, SLOT(readFarme()));  // 时间到，读取当前摄像头信息
+    connect(timer, SIGNAL(timeout()), this, SLOT(readFarme()));
     connect(ui->open, SIGNAL(clicked()), this, SLOT(openCamara()));
     connect(ui->take, SIGNAL(clicked()), this, SLOT(takingPictures()));
     connect(ui->close, SIGNAL(clicked()), this, SLOT(closeCamara()));
@@ -36,27 +49,11 @@ void MainWindow::readFarme()
         cvtColor(cap, cap_gray, COLOR_BGR2GRAY);   //转为灰度图
         equalizeHist(cap_gray, cap_gray);       //直方图均衡化，增加对比度方便处理
 
-        // 只在首次调用时加载分类器，避免重复加载
-        static bool isClassifierLoaded = false;
-        if (!isClassifierLoaded) {
-            if (!face_cascade.load("D:\\Apps\\opencv\\sources\\data\\haarcascades\\haarcascade_frontalface_alt.xml")) {
-                qDebug("Load haarcascade_frontalface_alt failed!");
-                return;
-            }
-            if (!eye_Classifier.load("D:\\Apps\\opencv\\sources\\data\\haarcascades\\haarcascade_eye.xml"))  {
-                qDebug("Load haarcascade_eye.xml failed!");
-                return;
-            }
-            isClassifierLoaded = true;
-        }
+        // 分类器已在构造函数中加载
         Ptr<cv::face::EigenFaceRecognizer> modelPCA = cv::face::EigenFaceRecognizer::create();
         modelPCA = cv::Algorithm::load<cv::face::EigenFaceRecognizer>("D:\\astu\\Qt\\facelib\\build\\Desktop_Qt_6_9_0_MinGW_64_bit-Debug\\MyFacePCAModel.xml");//加载分类器
 
-        if (!eye_Classifier.load("D:\\Apps\\opencv\\sources\\data\\haarcascades\\haarcascade_eye.xml"))  //需要将xml文档放在自己指定的路径下
-        {
-            qDebug("Load haarcascade_eye.xml failed!");
-            return;
-        }
+
 
         //检测关于脸部位置
         face_cascade.detectMultiScale(cap_gray, faceRect, 1.2, 2, 0 | CASCADE_SCALE_IMAGE, Size(30, 30));//优化检测参数
@@ -69,20 +66,32 @@ void MainWindow::readFarme()
             int predictPCA = 0;
             Mat face_test;
             Point text_lb;
- 	 	 	 // 不加前面的cv::的话resize()方法会和MainWindow中的resize()冲突。
+             // 不加前面的cv::的话resize()方法会和MainWindow中的resize()冲突。
             cv::resize(faceROI,face_test,Size(92, 112));
             // 灰度显示
             // imshow("frame", face_test);
             //测试图像应该是灰度图
             predictPCA = modelPCA->predict(face_test);
             qDebug("%d",predictPCA);
-            if(predictPCA==3)  // 这个3也就是上面labels.push_back(3);和图片是一一对应的
+            if(predictPCA==41)  // 这个3也就是上面labels.push_back(3);和图片是一一对应的
             {
                 string name = "WangShuobin";  // 文本提示
                 text_lb = Point(faceRect[i].x, faceRect[i].y);
                 putText(cap, name, text_lb, FONT_HERSHEY_COMPLEX, 1, Scalar(0, 0, 255));
             }
-             
+            if(predictPCA==42)  
+            {
+                string name = "ShiXinchao";  // 文本提示
+                text_lb = Point(faceRect[i].x, faceRect[i].y);
+                putText(cap, name, text_lb, FONT_HERSHEY_COMPLEX, 1, Scalar(0, 0, 255));
+            }
+            if(predictPCA==43)  
+            {
+                string name = "LiuMeng";  // 文本提示
+                text_lb = Point(faceRect[i].x, faceRect[i].y);
+                putText(cap, name, text_lb, FONT_HERSHEY_COMPLEX, 1, Scalar(0, 0, 255));
+            }
+
             //imshow("frame", faceROI);
             //检测关于眼睛部位位置
             int eye_num=0;

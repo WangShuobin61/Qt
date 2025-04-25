@@ -44,10 +44,12 @@ private:
 
     CascadeClassifier eye_Classifier;  //载入分类器
     CascadeClassifier face_cascade;    //载入分类器
+    Ptr<cv::face::EigenFaceRecognizer> modelPCA;
     //vector 是个类模板 需要提供明确的模板实参 vector<Rect>则是个确定的类 模板的实例化  需要指点std域名才可以用：using namespace std;
     vector<Rect> eyeRect;
     vector<Rect> faceRect;
     vector<Rect> faces;
+
 };
 
 #endif // MAINWINDOW_H
