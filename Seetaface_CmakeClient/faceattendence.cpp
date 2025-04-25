@@ -150,7 +150,7 @@ void FaceAttendence::recv_data()
 void FaceAttendence::timer_connect()
 {
     //连接服务器
-    msocket.connectToHost("192.168.0.100",9999);
+    msocket.connectToHost("127.0.0.1",9999);
     qDebug()<<"正在连接服务器";
 }
 
