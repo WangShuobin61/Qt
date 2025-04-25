@@ -1,57 +1,60 @@
 #include "qfaceobject.h"
 #include <QDebug>
+
 QFaceObject::QFaceObject(QObject *parent) : QObject(parent)
 {
-    //初始化
-    seeta::ModelSetting  FDmode("D:/Apps/SeetaFace6/bin/model/fd_2_00.dat",seeta::ModelSetting::CPU,0);
-    seeta::ModelSetting  PDmode("D:/Apps/SeetaFace6/bin/model/pd_2_00_pts5.dat",seeta::ModelSetting::CPU,0);
-    seeta::ModelSetting  FRmode("D:/Apps/SeetaFace6/bin/model/fr_2_10.dat",seeta::ModelSetting::CPU,0);
-    this->fengineptr = new seeta::FaceEngine(FDmode,PDmode,FRmode);
+    // 初始化
+    seeta::ModelSetting FD_model("E:/QT/project/project_list/QT-Opencv-seetaface6-main/SeetaFace/bin/model/fd_2_00.dat", seeta::ModelSetting::GPU, 0);
+    seeta::ModelSetting PD_model("E:/QT/project/project_list/QT-Opencv-seetaface6-main/SeetaFace/bin/model/pd_2_00_pts5.dat", seeta::ModelSetting::GPU, 0);
+    seeta::ModelSetting FR_model("E:/QT/project/project_list/QT-Opencv-seetaface6-main/SeetaFace/bin/model/fr_2_10.dat", seeta::ModelSetting::GPU, 0);
+    this->fEnginePtr = new seeta::FaceEngine(FD_model, PD_model, FR_model);
 
-    //导入已有的人脸数据库
-    this->fengineptr->Load("./face.db");
+    // 导入已有的人脸数据库
+    this->fEnginePtr->Load("./face.db");
 }
 
 QFaceObject::~QFaceObject()
 {
-    delete fengineptr;
+    delete  fEnginePtr;
 }
 
-int64_t QFaceObject::face_register(cv::Mat &faceImage)
+void QFaceObject::loadFaceData(QString faceDataBase)
 {
+//     导入已有的人脸数据库
+    this->fEnginePtr->Clear();
+    this->fEnginePtr->Load(faceDataBase.toUtf8());
+}
 
-    //把opencv的Mat数据转为seetaface的数据
-    SeetaImageData simage;
-    simage.data = faceImage.data;
-    simage.width = faceImage.cols;
-    simage.height = faceImage.rows;
-    simage.channels = faceImage.channels();
-    int64_t faceid = this->fengineptr->Register(simage);//注册返回一个人脸id
-    if(faceid>=0){
-        fengineptr->Save("./face.db");
+int64_t QFaceObject::face_register(cv::Mat &faceImgae)
+{
+    // 将opencv的Mat数据转换为seetaface的数据
+    SeetaImageData sImage;
+    sImage.data = faceImgae.data;
+    sImage.width = faceImgae.cols;
+    sImage.height = faceImgae.rows;
+    sImage.channels = faceImgae.channels();
+    int64_t faceId =  this->fEnginePtr->Register(sImage); // 注册返回人脸id
+    if(faceId >= 0)
+    {
+        fEnginePtr->Save("./face.db");
     }
-    return faceid;
+    return  faceId;
 }
 
-int QFaceObject::face_query(cv::Mat &faceImage)
+int QFaceObject::face_query(cv::Mat &faceImgae)
 {
-    //把opencv的Mat数据转为seetaface的数据
-    SeetaImageData simage;
-    simage.data = faceImage.data;
-    simage.width = faceImage.cols;
-    simage.height = faceImage.rows;
-    simage.channels = faceImage.channels();
-    float similarity=0;
-    int64_t faceid = fengineptr->Query(simage,&similarity);//运行时间比较长
-    qDebug()<<"查询"<<faceid<<similarity;
+    // 将opencv的Mat数据转换为seetaface的数据
+    SeetaImageData sImage;
+    sImage.data = faceImgae.data;
+    sImage.width = faceImgae.cols;
+    sImage.height = faceImgae.rows;
+    sImage.channels = faceImgae.channels();
+    float similarity = 0;
+    int64_t faceId = fEnginePtr->Query(sImage, &similarity); // 运行时间较长
+    qDebug() << faceId << ": " << similarity;
     if(similarity > 0.7)
-    {
-        emit send_faceid(faceid);
-    }else
-    {
+        emit send_faceid(faceId);
+    else
         emit send_faceid(-1);
-    }
-    return faceid;
+    return  faceId;
 }
-
-

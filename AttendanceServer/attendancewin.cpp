@@ -1,34 +1,39 @@
 #include "attendancewin.h"
 #include "ui_attendancewin.h"
+#include "registerwin.h"
+
 #include <QDateTime>
-#include <QSqlRecord>
 #include <QThread>
-#include <opencv.hpp>
 #include <QSqlQuery>
+#include <QSqlRecord>
 #include <QSqlError>
+
 AttendanceWin::AttendanceWin(QWidget *parent)
     : QMainWindow(parent)
     , ui(new Ui::AttendanceWin)
 {
     ui->setupUi(this);
-    //qtcpServer当有客户端连会发送newconnection
-    connect(&mserver, &QTcpServer::newConnection, this, &AttendanceWin::accept_client);
-    mserver.listen(QHostAddress::Any,9999);//监听，启动服务器
+
+    connect(&mserver, &QTcpServer::newConnection, this, &AttendanceWin::acceptClient);
+
+    mserver.listen(QHostAddress::Any, 9999); // 监听启动服务器
+
     bsize = 0;
 
-    //给sql模型绑定表格
+    // 给sql模型绑定表格
     model.setTable("employee");
 
-
-    //创建一个线程
+    // 创建一个线程
     QThread *thread = new QThread();
-    //把QFaceObject对象移动到thread线程中执行
-    fobj.moveToThread(thread);
-    //启动线程
+    // 把 QFaceObject 对象移动到 thread 线程中执行
+    fObj.moveToThread(thread);
+    // 启动线程
     thread->start();
-    connect(this,&AttendanceWin::query,&fobj,&QFaceObject::face_query);
-    //关联QFaceObject对象里面的send_faceid信号
-    connect(&fobj,&QFaceObject::send_faceid,this, &AttendanceWin::recv_faceid);
+    connect(this, &AttendanceWin::query, &fObj, &QFaceObject::face_query);
+    // 关联 QFaceObject 对象里面的 send_faceid 信号
+    connect(&fObj, &QFaceObject::send_faceid, this, &AttendanceWin::recv_faceid);
+
+    connect(ui->registerWidget, &RegisterWin::registe_success, this, &AttendanceWin::reloadFaceDataBase);
 
 }
 
@@ -37,96 +42,108 @@ AttendanceWin::~AttendanceWin()
     delete ui;
 }
 
-//接受客户端连接
-void AttendanceWin::accept_client()
+void AttendanceWin::reloadFaceDataBase()
 {
-    //获取与客户端通信的套接字
-    msocket = mserver.nextPendingConnection();
-
-    //当客户端有数据到达会发送readyRead信号
-    connect(msocket,&QTcpSocket::readyRead,this,&AttendanceWin::read_data);
+    fObj.loadFaceData();
 }
 
-//读取客户端发送的数据
-void AttendanceWin::read_data()
+void AttendanceWin::acceptClient()
 {
-    QDataStream stream(msocket); //把套接字绑定到数据流
-    stream.setVersion(QDataStream::Qt_5_14);
+    // 获取客户端通信套接字
+    msocket = mserver.nextPendingConnection();
 
-    if(bsize == 0){
-        if(msocket->bytesAvailable()<(qint64)sizeof(bsize)) return ;
-        //采集数据的长度
-        stream>>bsize;
+    // 当客户端有数据到达 发送 readyRead 信号
+    connect(msocket, &QTcpSocket::readyRead, this, &AttendanceWin::readData);
+}
+
+void AttendanceWin::readData()
+{
+    // 读取数据流
+    QDataStream stream(msocket); // 把套接字绑定到数据流
+    stream.setVersion(QDataStream::Qt_5_7); // 与发动端版本相同
+
+    if(0 == bsize)
+    {
+        if(msocket->bytesAvailable() < (qint64)sizeof(bsize))
+            return;
+        // 采集数据长度
+        stream >> bsize;
     }
 
-    if(msocket->bytesAvailable() < bsize)//说明数据还没有发送完成，返回继续等待
-    {
-        return ;
-    }
-    QByteArray data;
-    stream>>data;
-    bsize = 0;
-    if(data.size() == 0)//没有读取到数据
-    {
+    if(msocket->bytesAvailable() < (qint64)bsize) // 说明数据还没有发送完成，返回继续等待
         return;
-    }
 
-    //显示图片
+    QByteArray data;
+    stream >> data;
+    bsize = 0;
+    if(0 == data.size()) // 没有读取到数据
+        return;
+
+    // 显示图片
     QPixmap mmp;
-    mmp.loadFromData(data,"jpg");
+    mmp.loadFromData(data, "jpg");
     mmp = mmp.scaled(ui->picLb->size());
     ui->picLb->setPixmap(mmp);
 
-
-    //识别人脸
+    // 人脸识别
     cv::Mat faceImage;
     std::vector<uchar> decode;
     decode.resize(data.size());
-    memcpy(decode.data(),data.data(),data.size());
+    memcpy(decode.data(), data.data(), data.size());
     faceImage = cv::imdecode(decode, cv::IMREAD_COLOR);
-
-    //int faceid = fobj.face_query(faceImage); //消耗资源较多
+//    int faceid = fObj.face_query(faceImage); // 消耗资源较多
     emit query(faceImage);
 
 }
 
 void AttendanceWin::recv_faceid(int64_t faceid)
 {
-    //qDebug()<<"00000"<<faceid;
-    //从数据库中查询faceid对应的个人信息
-    //给模型设置过滤器
-    qDebug()<<"识别到的人脸id:"<<faceid;
+    qDebug() << "faceid: " <<faceid;
+
+    // 从数据库中查询faceID对应的个人信息
+    // 给模型设置过滤器
     if(faceid < 0)
     {
-        QString sdmsg = QString("{\"employeeID\":\" \",\"name\":\"\",\"department\":\"\",\"time\":\"\"}");
-        msocket->write(sdmsg.toUtf8());//把打包好的数据发送给客户端
-        return ;
+        QString sdmsg = "{\"employeeID\":\"\", \"name\":\"\", \"department\":\"\", \"time\":\"\"}";
+        msocket->write(sdmsg.toUtf8());
+        return;
     }
+//    model.setTable("employee");
     model.setFilter(QString("faceID=%1").arg(faceid));
-    //查询
+    // 查询
     model.select();
-    //判断是否查询到数据
+    // 判断是否查询到数据
     if(model.rowCount() == 1)
     {
-        //工号，姓名，部门，时间
-        //{employeeID:%1,name:%2,department:软件,time:%3}
+        // 工号 姓名 部门 时间
+        // {"employeeID":"%1", "name":"%2", "department":"软件", "time":"%3"}
         QSqlRecord record = model.record(0);
-        QString sdmsg = QString("{\"employeeID\":\"%1\",\"name\":\"%2\",\"department\":\"软件\",\"time\":\"%3\"}")
-                .arg(record.value("employeeID").toString()).arg(record.value("name").toString())
-                .arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss"));
+        QString sdmsg = QString("{\"employeeID\":\"%1\", \"name\":\"%2\", \"department\":\"%3\", \"time\":\"%4\"}")
+                .arg(record.value("employeeID").toString())
+                .arg(record.value("name").toString())
+                .arg(record.value("department").toString())
+                .arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh::mm::ss"));
 
-        //把数据写入数据库--考勤表
-        QString insertSql = QString("insert into attendance(employeeID) values('%1')").arg(record.value("employeeID").toString());
+
+//        model.setTable("attendance");
+        // 把考勤数据插入数据库
+        QString insertSql = QString("INSERT INTO attendance(employeeID, department, name) VALUES ('%1', '%2', '%3')")
+                .arg(record.value("employeeID").toString())
+                .arg(record.value("department").toString())
+                .arg(record.value("name").toString());
         QSqlQuery query;
         if(!query.exec(insertSql))
         {
-            QString sdmsg = QString("{\"employeeID\":\" \",\"name\":\"\",\"department\":\"\",\"time\":\"\"}");
-            msocket->write(sdmsg.toUtf8());//把打包好的数据发送给客户端
-            qDebug()<<query.lastError().text();
-            return ;
-        }else
+            qDebug() << "考勤表插入失败";
+            qDebug() << query.lastError().text();
+            QString sdmsg = "{\"employeeID\":\"\", \"name\":\"\", \"department\":\"\", \"time\":\"\"}";
+            msocket->write(sdmsg.toUtf8());
+            return;
+        }
+        else
         {
-            msocket->write(sdmsg.toUtf8());//把打包好的数据发送给客户端
+            qDebug() << "考勤表插入成功";
+            msocket->write(sdmsg.toUtf8()); // 把打包好的数据发送到客户端
         }
     }
 }

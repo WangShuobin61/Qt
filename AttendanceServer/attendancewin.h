@@ -1,13 +1,13 @@
 #ifndef ATTENDANCEWIN_H
 #define ATTENDANCEWIN_H
 
-#include "qfaceobject.h"
-
 #include <QMainWindow>
-#include <QTcpSocket>
 #include <QTcpServer>
+#include <QTcpSocket>
+#include <qfaceobject.h>
 #include <QSqlTableModel>
 #include <QSqlRecord>
+
 QT_BEGIN_NAMESPACE
 namespace Ui { class AttendanceWin; }
 QT_END_NAMESPACE
@@ -21,9 +21,11 @@ public:
     ~AttendanceWin();
 signals:
     void query(cv::Mat& image);
+public slots:
+    void reloadFaceDataBase();
 protected slots:
-    void accept_client();
-    void read_data();
+    void acceptClient();
+    void readData();
     void recv_faceid(int64_t faceid);
 private:
     Ui::AttendanceWin *ui;
@@ -31,8 +33,7 @@ private:
     QTcpSocket *msocket;
     quint64 bsize;
 
-    QFaceObject fobj;
+    QFaceObject fObj;
     QSqlTableModel model;
-
 };
 #endif // ATTENDANCEWIN_H

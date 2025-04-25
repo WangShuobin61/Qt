@@ -20,17 +20,20 @@ public:
 private slots:
     void on_resetBt_clicked();
 
-    void on_addpicBt_clicked();
+    void on_addPicBt_clicked();
 
     void on_registerBt_clicked();
 
-    void on_videoswitchBt_clicked();
+    void on_videoSwitchBt_clicked();
 
     void on_cameraBt_clicked();
 
+signals:
+    void registe_success();
+
 private:
     Ui::RegisterWin *ui;
-    int timerid;
+    int timerID;
     cv::VideoCapture cap;
     cv::Mat image;
 };

@@ -15,7 +15,24 @@ DEFINES += QT_DEPRECATED_WARNINGS
 # You can also select to disable deprecated APIs only up to a certain version of Qt.
 #DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x060000    # disables all the APIs deprecated before Qt 6.0.0
 
+# 添加opencv, seetaface头文件
+INCLUDEPATH += E:\QT\project\project_list\QT-Opencv-seetaface6-main\opencv452\include
+INCLUDEPATH += E:\QT\project\project_list\QT-Opencv-seetaface6-main\opencv452\include\opencv2
+INCLUDEPATH += E:\QT\project\project_list\QT-Opencv-seetaface6-main\SeetaFace\include
+INCLUDEPATH += E:\QT\project\project_list\QT-Opencv-seetaface6-main\SeetaFace\include\seeta
+
+# 添加opencv, seetaface库
+LIBS += E:\QT\project\project_list\QT-Opencv-seetaface6-main\opencv452\x64\mingw\lib\libopencv*
+LIBS += E:\QT\project\project_list\QT-Opencv-seetaface6-main\SeetaFace\lib\libSeeta*
+
+QXLSX_PARENTPATH=./         # current QXlsx path is . (. means curret directory)
+QXLSX_HEADERPATH=./QXlsx/header/  # current QXlsx header path is ./header/
+QXLSX_SOURCEPATH=./QXlsx/source/  # current QXlsx source path is ./source/
+include(./QXlsx/QXlsx.pri)
+
+
 SOURCES += \
+    databaseoperate.cpp \
     main.cpp \
     attendancewin.cpp \
     qfaceobject.cpp \
@@ -24,6 +41,7 @@ SOURCES += \
 
 HEADERS += \
     attendancewin.h \
+    databaseoperate.h \
     qfaceobject.h \
     registerwin.h \
     selectwin.h
@@ -32,17 +50,6 @@ FORMS += \
     attendancewin.ui \
     registerwin.ui \
     selectwin.ui
-
-#window平台opencv，seetaface环境
-win32{
-LIBS +=D:\Apps\opencv\opencv-build\install\x64\mingw\lib\libopencv*
-LIBS +=D:\Apps\SeetaFace6\bin\libSeeta*
-INCLUDEPATH += D:\Apps\opencv\build\include
-INCLUDEPATH += D:\Apps\opencv\build\include\opencv2
-INCLUDEPATH += D:\Apps\SeetaFace6\include
-INCLUDEPATH += D:\Apps\SeetaFace6\include\seeta
-INCLUDEPATH += D:\Apps\SeetaFace6\lib
-}
 
 # Default rules for deployment.
 qnx: target.path = /tmp/$${TARGET}/bin
