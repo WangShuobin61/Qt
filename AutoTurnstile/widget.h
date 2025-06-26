@@ -2,12 +2,12 @@
 #define WIDGET_H
 
 #include <QWidget>
-
-QT_BEGIN_NAMESPACE
-namespace Ui {
-class Widget;
-}
-QT_END_NAMESPACE
+#include <QPushButton>
+#include <QLineEdit>
+#include <QLabel>
+#include <QVBoxLayout>
+#include <QHBoxLayout>
+#include "index.h"
 
 class Widget : public QWidget
 {
@@ -17,7 +17,20 @@ public:
     Widget(QWidget *parent = nullptr);
     ~Widget();
 
+private slots:
+    void onLoginButtonClicked();
+    void onCancelButtonClicked();
+
 private:
-    Ui::Widget *ui;
+    QLabel *titleLabel;
+    QLabel *usernameLabel;
+    QLabel *passwordLabel;
+    QLineEdit *usernameEdit;
+    QLineEdit *passwordEdit;
+    QPushButton *loginButton;
+    QPushButton *cancelButton;
+    QVBoxLayout *mainLayout;
+    Index *indexPage;
 };
+
 #endif // WIDGET_H

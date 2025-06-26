@@ -11,6 +11,8 @@ qt_add_executable(AutoTurnstile
     widget.cpp
     widget.h
     widget.ui
+    index.h index.cpp
+    manager.h manager.cpp
 )
 
 target_link_libraries(AutoTurnstile
