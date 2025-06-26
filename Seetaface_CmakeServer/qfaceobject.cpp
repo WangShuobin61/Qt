@@ -42,7 +42,7 @@ int QFaceObject::face_query(cv::Mat &faceImage)
     simage.height = faceImage.rows;
     simage.channels = faceImage.channels();
     float similarity=0;
-    int64_t faceid = fengineptr->Query(simage,&similarity);//运行时间比较长
+    int64_t faceid = fengineptr->Query(simage,&similarity);
     qDebug()<<"查询"<<faceid<<similarity;
     if(similarity > 0.7)
     {

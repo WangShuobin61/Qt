@@ -2,7 +2,7 @@
 #include "ui_registerwin.h"
 
 #include <QFileDialog>
-#include <qfaceobject.h>
+#include "qfaceobject.h"
 #include <QSqlTableModel>
 #include <QSqlRecord>
 #include <QMessageBox>

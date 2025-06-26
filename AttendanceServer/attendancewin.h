@@ -4,7 +4,7 @@
 #include <QMainWindow>
 #include <QTcpServer>
 #include <QTcpSocket>
-#include <qfaceobject.h>
+#include "qfaceobject.h"
 #include <QSqlTableModel>
 #include <QSqlRecord>
 

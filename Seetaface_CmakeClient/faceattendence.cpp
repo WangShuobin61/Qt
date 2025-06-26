@@ -7,18 +7,10 @@ FaceAttendence::FaceAttendence(QWidget *parent)
 {
     ui->setupUi(this);
 
-#ifdef WIN32
     //打开摄像头
     cap.open(0);//dev/video
     //导入级联分类器文件
     cascade.load("D:\\Apps\\opencv\\sources\\data\\haarcascades\\haarcascade_frontalface_default.xml");
-#else
-
-    //打开摄像头
-    cap.open("/dev/video7");
-    //导入级联分类器文件
-    cascade.load("./haarcascade_frontalface_default.xml");
-#endif
     //启动定时器事件
     startTimer(100);
 
@@ -51,7 +43,6 @@ void FaceAttendence::timerEvent(QTimerEvent *e)
     {
         cap.read(srcImage);//读取一帧数据
     }
-
     //把图片大小设与显示窗口一样大
     cv::resize(srcImage,srcImage,Size(480,480));
     if(srcImage.data == nullptr) return;
@@ -60,7 +51,6 @@ void FaceAttendence::timerEvent(QTimerEvent *e)
     QImage image(srcImage.data,srcImage.cols, srcImage.rows,srcImage.step1(),QImage::Format_RGB888);
     QPixmap mmp = QPixmap::fromImage(image);
     ui->videoLb->setPixmap(mmp);
-
 
     Mat grayImage;
     //转灰度图
@@ -95,8 +85,6 @@ void FaceAttendence::timerEvent(QTimerEvent *e)
             QDataStream stream(&sendData,QIODevice::WriteOnly);
 #ifdef WIN32
             stream.setVersion(QDataStream::Qt_5_14);
-#else
-            stream.setVersion(QDataStream::Qt_5_7);
 #endif
             stream<<backsize<<byte;
             //发送

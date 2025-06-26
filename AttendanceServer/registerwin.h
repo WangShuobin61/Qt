@@ -2,7 +2,12 @@
 #define REGISTERWIN_H
 
 #include <QWidget>
-#include <opencv.hpp>
+#include <opencv2/imgproc/imgproc.hpp>
+#include <opencv2/core/core.hpp>
+#include <opencv2/objdetect/objdetect.hpp>
+#include <opencv2/highgui/highgui.hpp>
+#include <opencv2/opencv.hpp>
+#include <opencv2/face.hpp>
 
 namespace Ui {
 class RegisterWin;

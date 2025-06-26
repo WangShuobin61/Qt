@@ -4,9 +4,9 @@
 QFaceObject::QFaceObject(QObject *parent) : QObject(parent)
 {
     // 初始化
-    seeta::ModelSetting FD_model("E:/QT/project/project_list/QT-Opencv-seetaface6-main/SeetaFace/bin/model/fd_2_00.dat", seeta::ModelSetting::GPU, 0);
-    seeta::ModelSetting PD_model("E:/QT/project/project_list/QT-Opencv-seetaface6-main/SeetaFace/bin/model/pd_2_00_pts5.dat", seeta::ModelSetting::GPU, 0);
-    seeta::ModelSetting FR_model("E:/QT/project/project_list/QT-Opencv-seetaface6-main/SeetaFace/bin/model/fr_2_10.dat", seeta::ModelSetting::GPU, 0);
+    seeta::ModelSetting FD_model("D:\\Apps\\SeetaFace6\\bin\\model\\fd_2_00.dat", seeta::ModelSetting::GPU, 0);
+    seeta::ModelSetting PD_model("D:\\Apps\\SeetaFace6\\bin\\model\\pd_2_00_pts5.dat", seeta::ModelSetting::GPU, 0);
+    seeta::ModelSetting FR_model("D:\\Apps\\SeetaFace6\\bin\\model\\fr_2_10.dat", seeta::ModelSetting::GPU, 0);
     this->fEnginePtr = new seeta::FaceEngine(FD_model, PD_model, FR_model);
 
     // 导入已有的人脸数据库

@@ -3,7 +3,12 @@
 
 #include <QObject>
 #include <seeta/FaceEngine.h>
-#include <opencv.hpp>
+#include <opencv2/imgproc/imgproc.hpp>
+#include <opencv2/core/core.hpp>
+#include <opencv2/objdetect/objdetect.hpp>
+#include <opencv2/highgui/highgui.hpp>
+#include <opencv2/opencv.hpp>
+#include <opencv2/face.hpp>
 
 // 人脸数据存储，人脸检测，人脸识别
 class QFaceObject : public QObject
