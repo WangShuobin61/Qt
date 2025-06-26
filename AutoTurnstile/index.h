@@ -7,6 +7,7 @@
 #include <QVBoxLayout>
 #include "manager.h"
 
+
 class Index : public QWidget
 {
     Q_OBJECT
@@ -19,6 +20,7 @@ private slots:
     void onMapButtonClicked();
     void onDeviceButtonClicked();
     void onManagerButtonClicked();
+    void onExitButtonClicked();
 
 private:
     QLabel *titleLabel;
@@ -27,6 +29,7 @@ private:
     QPushButton *managerButton;
     QVBoxLayout *mainLayout;
     Manager *managerPage;
+    // Widget *widgetPage;
 };
 
 #endif // INDEX_H

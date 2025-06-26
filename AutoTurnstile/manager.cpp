@@ -1,6 +1,15 @@
 #include "manager.h"
 #include <QDebug>
 #include <QHeaderView>
+#include <QScreen>
+#include <QApplication>
+#include <QGridLayout>
+#include <QHBoxLayout>
+#include <QVBoxLayout>
+#include <QSizePolicy>
+#include <QtGlobal>
+#include <QPropertyAnimation>
+#include <QEvent>
 
 Manager::Manager(QWidget *parent)
     : QWidget(parent)
