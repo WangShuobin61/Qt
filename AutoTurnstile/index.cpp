@@ -1,57 +1,174 @@
 #include "index.h"
+#include "manager.h"
 #include <QDebug>
 #include <QScreen>
 #include <QApplication>
 #include <QGridLayout>
 #include <QHBoxLayout>
 #include <QVBoxLayout>
-#include <QSizePolicy>
-#include <QtGlobal>
-#include <QPropertyAnimation>
-#include <QEvent>
-#include <QSpacerItem>
-#include <QPushButton>
+#include <QFrame>
+#include <QTimer>
 
 Index::Index(QWidget *parent)
-    : QWidget(parent)
+    : BaseWindow(parent)
 {
     setWindowTitle("匝道口综合管控平台");
-    setStyleSheet("background-color: #0f214f;");
+    setWindowSizeAndPosition(true); // 设置窗口大小并最大化
+    setupUI();
+}
 
-    // 获取主屏幕信息
-    QScreen *primaryScreen = QApplication::primaryScreen();
-    QRect screenGeometry = primaryScreen->geometry();
+void Index::setupUI()
+{
+    // 创建顶部标题标签
+    titleLabel = createTitleLabel("匝道口综合管控平台", 24, 2);
 
-    // 计算最小尺寸（屏幕短边分辨率的70%）
-    int minEdge = qMin(screenGeometry.width(), screenGeometry.height()) * 0.7;
-    int minWidth = static_cast<int>(minEdge * 16.0 / 9.0);
-    int minHeight = minEdge;
-    setMinimumSize(minWidth, minHeight);
+    // 创建主垂直布局
+    QVBoxLayout *mainLayout = new QVBoxLayout(this);
+    mainLayout->setSpacing(0);
+    mainLayout->setContentsMargins(10, 0, 10, 0);
 
-    // 计算初始尺寸（屏幕分辨率的80%）
-    int defaultEdge = qMin(screenGeometry.width(), screenGeometry.height()) * 0.8;
-    int defaultWidth = static_cast<int>(defaultEdge * 16.0 / 9.0);
-    int defaultHeight = defaultEdge;
+    // 添加标题行
+    mainLayout->addSpacing(10);
+    mainLayout->addWidget(titleLabel);
+    mainLayout->addSpacing(10);
 
-    // 设置初始大小
-    resize(defaultWidth, defaultHeight);
+    // 第二层：内容水平布局
+    QWidget *contentContainer = new QWidget(this);
+    contentContainer->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+    QHBoxLayout *contentLayout = new QHBoxLayout(contentContainer);
+    contentLayout->setSpacing(10);
+    contentLayout->setContentsMargins(0, 0, 0, 0);
 
-    // 窗口设置为最大化
-    setWindowState(Qt::WindowMaximized);
+    // 添加左右弹性空间确保居中
+    contentLayout->addItem(new QSpacerItem(20, 20, QSizePolicy::Expanding, QSizePolicy::Minimum));
 
-    // 创建控件
-    titleLabel = new QLabel("匝道口综合管控平台", this);
-    managerButton = new QPushButton("管理页面", this);
+    // 左侧容器（占15%）
+    QWidget *leftContainer = new QWidget(contentContainer);
+    QVBoxLayout *leftLayout = new QVBoxLayout(leftContainer);
+    leftLayout->setSpacing(10);
+    leftLayout->setContentsMargins(0, 0, 0, 0);
 
-    // 创建退出系统按钮
-    QPushButton *exitButton = new QPushButton("退出系统", this);
+    // 添加4个格子
+    for(int i = 0; i < 4; i++) {
+        QWidget *cell = new QWidget(leftContainer);
+        cell->setStyleSheet("border: 1px solid #2c3c76;");
+        leftLayout->addWidget(cell, 1);
+    }
 
-    // ===================================
-    // 设置按钮样式
-    // ===================================
-    // 管理页面按钮样式（绿色）
+    contentLayout->addWidget(leftContainer, 15);
+
+    // 中间容器（占70%）
+    QWidget *centerContainer = new QWidget(contentContainer);
+    centerContainer->setStyleSheet("border: 1px solid #2c3c76;");
+    contentLayout->addWidget(centerContainer, 70);
+
+    // 右侧容器（占15%）
+    QWidget *rightContainer = new QWidget(contentContainer);
+    QVBoxLayout *rightLayout = new QVBoxLayout(rightContainer);
+    rightLayout->setSpacing(10);
+    rightLayout->setContentsMargins(0, 0, 0, 0);
+
+    // 第一行占60%
+    QWidget *rightCell1 = new QWidget(rightContainer);
+    rightCell1->setStyleSheet("border: 1px solid #2c3c76;");
+    rightLayout->addWidget(rightCell1, 6);
+
+    // 第二行占30% - 设备控制区域
+    QWidget *deviceControlContainer = new QWidget(rightContainer);
+    deviceControlContainer->setStyleSheet("border: 1px solid #2c3c76;");
+    QVBoxLayout *deviceControlLayout = new QVBoxLayout(deviceControlContainer);
+    deviceControlLayout->setSpacing(10);
+    deviceControlLayout->setContentsMargins(10, 10, 10, 10);
+
+    // 添加设备控制标题
+    QLabel *deviceControlTitle = new QLabel("设备控制", deviceControlContainer);
+    deviceControlTitle->setStyleSheet("color: white; font-size: 18px; font-weight: bold;");
+    deviceControlTitle->setAlignment(Qt::AlignCenter);
+    deviceControlLayout->addWidget(deviceControlTitle);
+
+    // 添加分割线
+    QFrame *divider = new QFrame(deviceControlContainer);
+    divider->setFrameShape(QFrame::HLine);
+    divider->setFrameShadow(QFrame::Sunken);
+    divider->setStyleSheet("background-color: #2c3c76;");
+    deviceControlLayout->addWidget(divider);
+
+    // 创建按钮网格布局
+    QGridLayout *buttonGridLayout = new QGridLayout();
+    buttonGridLayout->setSpacing(10);
+
+    // 创建左侧按钮（蓝色）
+    QPushButton *selectAllButton = new QPushButton("全选", deviceControlContainer);
+    QPushButton *invertSelectionButton = new QPushButton("反选", deviceControlContainer);
+    QPushButton *deselectAllButton = new QPushButton("全不选", deviceControlContainer);
+
+    // 设置左侧按钮样式（蓝色）
+    QString blueButtonStyle = "QPushButton {"
+                              "    background-color: #4ea1fe;"
+                              "    color: white;"
+                              "    border: none;"
+                              "    padding: 8px 15px;"
+                              "    font-size: 14px;"
+                              "    border-radius: 5px;"
+                              "}"
+                              "QPushButton:hover {"
+                              "    background-color: #3a8ae0;"
+                              "}"
+                              "QPushButton:pressed {"
+                              "    background-color: #2a7acd;"
+                              "}";
+
+    selectAllButton->setStyleSheet(blueButtonStyle);
+    invertSelectionButton->setStyleSheet(blueButtonStyle);
+    deselectAllButton->setStyleSheet(blueButtonStyle);
+
+    // 创建右侧按钮（绿色）
+    QPushButton *openRampButton = new QPushButton("开放匝道", deviceControlContainer);
+    QPushButton *closeRampButton = new QPushButton("封闭匝道", deviceControlContainer);
+    QPushButton *openAllButton = new QPushButton("一键开放", deviceControlContainer);
+
+    // 设置右侧按钮样式（绿色）
+    QString greenButtonStyle = "QPushButton {"
+                               "    background-color: #71bd1d;"
+                               "    color: white;"
+                               "    border: none;"
+                               "    padding: 8px 15px;"
+                               "    font-size: 14px;"
+                               "    border-radius: 5px;"
+                               "}"
+                               "QPushButton:hover {"
+                               "    background-color: #5fa81a;"
+                               "}"
+                               "QPushButton:pressed {"
+                               "    background-color: #4d9517;"
+                               "}";
+
+    openRampButton->setStyleSheet(greenButtonStyle);
+    closeRampButton->setStyleSheet(greenButtonStyle);
+    openAllButton->setStyleSheet(greenButtonStyle);
+
+    // 添加按钮到网格布局
+    buttonGridLayout->addWidget(selectAllButton, 0, 0);
+    buttonGridLayout->addWidget(openRampButton, 0, 1);
+    buttonGridLayout->addWidget(invertSelectionButton, 1, 0);
+    buttonGridLayout->addWidget(closeRampButton, 1, 1);
+    buttonGridLayout->addWidget(deselectAllButton, 2, 0);
+    buttonGridLayout->addWidget(openAllButton, 2, 1);
+
+    // 添加按钮网格到设备控制布局
+    deviceControlLayout->addLayout(buttonGridLayout);
+    rightLayout->addWidget(deviceControlContainer, 3);
+
+    // 第三行占10% - 容纳两个按钮
+    QWidget *buttonRow = new QWidget(rightContainer);
+    QHBoxLayout *buttonRowLayout = new QHBoxLayout(buttonRow);
+    buttonRowLayout->setSpacing(10);
+    buttonRowLayout->setContentsMargins(5, 5, 5, 5);
+
+    // 创建管理页面按钮
+    managerButton = new QPushButton("管理页面", buttonRow);
     QString managerButtonStyle = "QPushButton {"
-                                 "    background-color: #2ecc71;" // 亮绿色
+                                 "    background-color: #2ecc71;"
                                  "    color: white;"
                                  "    border: none;"
                                  "    padding: 8px 15px;"
@@ -59,17 +176,17 @@ Index::Index(QWidget *parent)
                                  "    border-radius: 8px;"
                                  "}"
                                  "QPushButton:hover {"
-                                 "    background-color: #27ae60;" // 稍深绿
+                                 "    background-color: #27ae60;"
                                  "}"
                                  "QPushButton:pressed {"
-                                 "    background-color: #219653;" // 深绿
+                                 "    background-color: #219653;"
                                  "}";
-
     managerButton->setStyleSheet(managerButtonStyle);
 
-    // 退出系统按钮样式（红色）
+    // 创建退出系统按钮
+    exitButton = new QPushButton("退出系统", buttonRow);
     QString exitButtonStyle = "QPushButton {"
-                              "    background-color: #e74c3c;" // 红色背景
+                              "    background-color: #e74c3c;"
                               "    color: white;"
                               "    border: none;"
                               "    padding: 8px 15px;"
@@ -77,129 +194,44 @@ Index::Index(QWidget *parent)
                               "    border-radius: 8px;"
                               "}"
                               "QPushButton:hover {"
-                              "    background-color: #c0392b;" // 深红色悬停效果
+                              "    background-color: #c0392b;"
                               "}"
                               "QPushButton:pressed {"
-                              "    background-color: #922b21;" // 按下效果
+                              "    background-color: #922b21;"
                               "}";
-
     exitButton->setStyleSheet(exitButtonStyle);
 
-    // 设置标题样式
-    titleLabel->setStyleSheet("color: white; font-size: 24px; font-weight: bold;");
-    titleLabel->setAlignment(Qt::AlignCenter);
-
-    // 设置标题高度为字体高度的2倍
-    QFontMetrics fm(titleLabel->font());
-    int fontSize = fm.height();
-    int titleHeight = fontSize * 2;
-    titleLabel->setFixedHeight(titleHeight);
-
-    // 设置通用边框样式
-    QString borderStyle = "border: 1px solid #2c3c76;";
-
-    // ================================
-    // 创建多层嵌套布局
-    // ================================
-
-    // 第一层：主垂直布局（2行）
-    QVBoxLayout *mainLayout = new QVBoxLayout(this);
-    mainLayout->setSpacing(0);
-    // 窗口整体边距：顶部0，底部0，左右各10px
-    mainLayout->setContentsMargins(10, 0, 10, 0);
-
-    // 添加标题行
-    mainLayout->addWidget(titleLabel);
-    mainLayout->addSpacing(10); // 标题下增加10px间距
-
-    // 第二层：内容水平布局（3列）
-    QWidget *contentContainer = new QWidget(this);
-    contentContainer->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
-    QHBoxLayout *contentLayout = new QHBoxLayout(contentContainer);
-
-    // 设置第二层布局间距
-    contentLayout->setSpacing(10); // 列间距10px
-    contentLayout->setContentsMargins(0, 0, 0, 0); // 清除内边距
-
-    // 添加左右弹性空间确保居中
-    contentLayout->addItem(new QSpacerItem(20, 20, QSizePolicy::Expanding, QSizePolicy::Minimum));
-
-    // 第三层：左侧垂直布局（4行）
-    QWidget *leftContainer = new QWidget(contentContainer);
-    leftContainer->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
-    QVBoxLayout *leftLayout = new QVBoxLayout(leftContainer);
-
-    // 设置第三层左侧布局行间距
-    leftLayout->setSpacing(10); // 行间距10px
-    leftLayout->setContentsMargins(0, 0, 0, 0); // 清除内边距
-
-    // 添加4个格子 - 添加边框无背景
-    for(int i = 0; i < 4; i++) {
-        QWidget *cell = new QWidget(leftContainer);
-        cell->setStyleSheet(borderStyle); // 只设置边框
-        leftLayout->addWidget(cell, 1); // 平均分配高度
-    }
-
-    contentLayout->addWidget(leftContainer, 15); // 占15%宽度
-
-    // 第三层：中间垂直布局（现在为空）
-    QWidget *centerContainer = new QWidget(contentContainer);
-    centerContainer->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
-    centerContainer->setStyleSheet(borderStyle); // 设置边框
-
-    contentLayout->addWidget(centerContainer, 70); // 占70%宽度
-
-    // 第三层：右侧垂直布局（3行）
-    QWidget *rightContainer = new QWidget(contentContainer);
-    rightContainer->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
-    QVBoxLayout *rightLayout = new QVBoxLayout(rightContainer);
-
-    // 设置第三层右侧布局行间距
-    rightLayout->setSpacing(10); // 行间距10px
-    rightLayout->setContentsMargins(0, 0, 0, 0); // 清除内边距
-
-    // 添加3个格子 - 添加边框无背景
-    for(int i = 0; i < 2; i++) {
-        QWidget *cell = new QWidget(rightContainer);
-        cell->setStyleSheet(borderStyle); // 只设置边框
-        if(i == 0) {
-            rightLayout->addWidget(cell, 6); // 第一行占60%
-        } else {
-            rightLayout->addWidget(cell, 3); // 第二行占30%
-        }
-    }
-
-    // 第三行占10% - 改为水平布局容纳两个按钮
-    QWidget *buttonRow = new QWidget(rightContainer);
-    rightLayout->addWidget(buttonRow, 1); // 拉伸因子1 (10%)
-
-    // 第三行按钮布局
-    QHBoxLayout *buttonRowLayout = new QHBoxLayout(buttonRow);
-    buttonRowLayout->setSpacing(10); // 按钮间距10px
-    buttonRowLayout->setContentsMargins(0, 0, 0, 0); // 无内边距
-
-    // 添加管理页面按钮
     buttonRowLayout->addWidget(managerButton);
-
-    // 添加退出系统按钮
     buttonRowLayout->addWidget(exitButton);
+    rightLayout->addWidget(buttonRow, 1);
 
-    contentLayout->addWidget(rightContainer, 15); // 占15%宽度
-
-    // 添加右侧弹性空间确保居中
+    contentLayout->addWidget(rightContainer, 15);
     contentLayout->addItem(new QSpacerItem(20, 20, QSizePolicy::Expanding, QSizePolicy::Minimum));
 
-    mainLayout->addWidget(contentContainer, 1); // 占剩余空间
+    mainLayout->addWidget(contentContainer, 1);
 
     // ================================
-    // 连接信号和槽
+    // 只为管理页面按钮和退出系统按钮设置动画
+    // 设备控制区域的6个按钮不设置动画
     // ================================
+    QList<QPushButton*> animatedButtons = {
+        managerButton,
+        exitButton
+    };
+
+    for (QPushButton* button : animatedButtons) {
+        setupButtonAnimation(button);
+    }
+
+    // 连接信号和槽
     connect(managerButton, &QPushButton::clicked, this, &Index::onManagerButtonClicked);
     connect(exitButton, &QPushButton::clicked, this, &Index::onExitButtonClicked);
-}
-
-Index::~Index()
-{
+    connect(selectAllButton, &QPushButton::clicked, this, &Index::onSelectAllClicked);
+    connect(invertSelectionButton, &QPushButton::clicked, this, &Index::onInvertSelectionClicked);
+    connect(deselectAllButton, &QPushButton::clicked, this, &Index::onDeselectAllClicked);
+    connect(openRampButton, &QPushButton::clicked, this, &Index::onOpenRampClicked);
+    connect(closeRampButton, &QPushButton::clicked, this, &Index::onCloseRampClicked);
+    connect(openAllButton, &QPushButton::clicked, this, &Index::onOpenAllClicked);
 }
 
 void Index::onManagerButtonClicked()
@@ -213,7 +245,35 @@ void Index::onManagerButtonClicked()
 void Index::onExitButtonClicked()
 {
     qDebug() << "退出系统按钮被点击";
-    // Widget *widgetWindow = new Widget();
-    // widgetWindow->show();
     close();
+}
+
+void Index::onSelectAllClicked()
+{
+    qDebug() << "全选按钮被点击";
+}
+
+void Index::onInvertSelectionClicked()
+{
+    qDebug() << "反选按钮被点击";
+}
+
+void Index::onDeselectAllClicked()
+{
+    qDebug() << "全不选按钮被点击";
+}
+
+void Index::onOpenRampClicked()
+{
+    qDebug() << "开放匝道按钮被点击";
+}
+
+void Index::onCloseRampClicked()
+{
+    qDebug() << "封闭匝道按钮被点击";
+}
+
+void Index::onOpenAllClicked()
+{
+    qDebug() << "一键开放按钮被点击";
 }

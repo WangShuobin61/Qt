@@ -1,35 +1,36 @@
 #ifndef INDEX_H
 #define INDEX_H
 
-#include <QWidget>
+#include "basewindow.h"
 #include <QPushButton>
 #include <QLabel>
-#include <QVBoxLayout>
-#include "manager.h"
+#include <QGridLayout>
+#include <QFrame>
 
-
-class Index : public QWidget
+class Index : public BaseWindow
 {
     Q_OBJECT
 
 public:
     explicit Index(QWidget *parent = nullptr);
-    ~Index();
+    ~Index() = default;
 
 private slots:
-    // void onMapButtonClicked();
-    // void onDeviceButtonClicked();
     void onManagerButtonClicked();
     void onExitButtonClicked();
+    void onSelectAllClicked();
+    void onInvertSelectionClicked();
+    void onDeselectAllClicked();
+    void onOpenRampClicked();
+    void onCloseRampClicked();
+    void onOpenAllClicked();
 
 private:
+    void setupUI();
+
     QLabel *titleLabel;
-    QPushButton *mapButton;
-    QPushButton *deviceButton;
     QPushButton *managerButton;
-    QVBoxLayout *mainLayout;
-    Manager *managerPage;
-    // Widget *widgetPage;
+    QPushButton *exitButton;
 };
 
 #endif // INDEX_H

@@ -1,34 +1,31 @@
+// manager.h
 #ifndef MANAGER_H
 #define MANAGER_H
 
-#include <QWidget>
-#include <QPushButton>
+#include "basewindow.h"
 #include <QLabel>
-#include <QVBoxLayout>
+#include <QPushButton>
 #include <QTableWidget>
+#include <QList>
 
-class Manager : public QWidget
+class Manager : public BaseWindow
 {
     Q_OBJECT
 
 public:
     explicit Manager(QWidget *parent = nullptr);
-    ~Manager();
+    ~Manager() = default;
 
 private slots:
-    void onAddButtonClicked();
-    void onDeleteButtonClicked();
-    void onModifyButtonClicked();
+    void onBackButtonClicked();
 
 private:
+    void setupUI();
+    bool eventFilter(QObject *obj, QEvent *event) override;
+
     QLabel *titleLabel;
-    QTableWidget *userTable;
-    QPushButton *addButton;
-    QPushButton *deleteButton;
-    QPushButton *modifyButton;
-    QVBoxLayout *mainLayout;
-    QHBoxLayout *buttonLayout;
-    Manager *managerPage;
+    QPushButton *backButton;
+    QList<QLabel*> menuItems;
 };
 
 #endif // MANAGER_H
