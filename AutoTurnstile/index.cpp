@@ -16,29 +16,87 @@ Index::Index(QWidget *parent)
     : QWidget(parent)
 {
     setWindowTitle("匝道口综合管控平台");
-    QRect screenGeometry = QApplication::primaryScreen()->geometry();
-    resize(screenGeometry.size());
-    setMinimumSize(screenGeometry.size());
     setStyleSheet("background-color: #0f214f;");
+
+    // 获取主屏幕信息
+    QScreen *primaryScreen = QApplication::primaryScreen();
+    QRect screenGeometry = primaryScreen->geometry();
+
+    // 计算最小尺寸（屏幕短边分辨率的70%）
+    int minEdge = qMin(screenGeometry.width(), screenGeometry.height()) * 0.7;
+    int minWidth = static_cast<int>(minEdge * 16.0 / 9.0);
+    int minHeight = minEdge;
+    setMinimumSize(minWidth, minHeight);
+
+    // 计算初始尺寸（屏幕分辨率的80%）
+    int defaultEdge = qMin(screenGeometry.width(), screenGeometry.height()) * 0.8;
+    int defaultWidth = static_cast<int>(defaultEdge * 16.0 / 9.0);
+    int defaultHeight = defaultEdge;
+
+    // 设置初始大小
+    resize(defaultWidth, defaultHeight);
+
+    // 窗口设置为最大化
+    setWindowState(Qt::WindowMaximized);
 
     // 创建控件
     titleLabel = new QLabel("匝道口综合管控平台", this);
-    mapButton = new QPushButton("查看地图", this);
-    deviceButton = new QPushButton("设备管理", this);
-    managerButton = new QPushButton("管理页面", this); // 移动到右侧容器
+    managerButton = new QPushButton("管理页面", this);
 
-    // 创建退出系统按钮（红色）
+    // 创建退出系统按钮
     QPushButton *exitButton = new QPushButton("退出系统", this);
 
-    // 设置标题样式 - 修改字体大小和高度
+    // ===================================
+    // 设置按钮样式
+    // ===================================
+    // 管理页面按钮样式（绿色）
+    QString managerButtonStyle = "QPushButton {"
+                                 "    background-color: #2ecc71;" // 亮绿色
+                                 "    color: white;"
+                                 "    border: none;"
+                                 "    padding: 8px 15px;"
+                                 "    font-size: 16px;"
+                                 "    border-radius: 8px;"
+                                 "}"
+                                 "QPushButton:hover {"
+                                 "    background-color: #27ae60;" // 稍深绿
+                                 "}"
+                                 "QPushButton:pressed {"
+                                 "    background-color: #219653;" // 深绿
+                                 "}";
+
+    managerButton->setStyleSheet(managerButtonStyle);
+
+    // 退出系统按钮样式（红色）
+    QString exitButtonStyle = "QPushButton {"
+                              "    background-color: #e74c3c;" // 红色背景
+                              "    color: white;"
+                              "    border: none;"
+                              "    padding: 8px 15px;"
+                              "    font-size: 16px;"
+                              "    border-radius: 8px;"
+                              "}"
+                              "QPushButton:hover {"
+                              "    background-color: #c0392b;" // 深红色悬停效果
+                              "}"
+                              "QPushButton:pressed {"
+                              "    background-color: #922b21;" // 按下效果
+                              "}";
+
+    exitButton->setStyleSheet(exitButtonStyle);
+
+    // 设置标题样式
     titleLabel->setStyleSheet("color: white; font-size: 24px; font-weight: bold;");
     titleLabel->setAlignment(Qt::AlignCenter);
 
     // 设置标题高度为字体高度的2倍
     QFontMetrics fm(titleLabel->font());
-    int fontSize = fm.height(); // 获取实际字体高度
+    int fontSize = fm.height();
     int titleHeight = fontSize * 2;
     titleLabel->setFixedHeight(titleHeight);
+
+    // 设置通用边框样式
+    QString borderStyle = "border: 1px solid #2c3c76;";
 
     // ================================
     // 创建多层嵌套布局
@@ -75,31 +133,19 @@ Index::Index(QWidget *parent)
     leftLayout->setSpacing(10); // 行间距10px
     leftLayout->setContentsMargins(0, 0, 0, 0); // 清除内边距
 
-    // 添加4个不同颜色的格子 - 平均高度各占25%
-    QStringList leftColors = {"#FF6B6B", "#FFD166", "#06D6A0", "#118AB2"};
+    // 添加4个格子 - 添加边框无背景
     for(int i = 0; i < 4; i++) {
         QWidget *cell = new QWidget(leftContainer);
-        cell->setStyleSheet(QString("background-color: %1; border-radius: 8px;").arg(leftColors[i]));
-
-        // 设置拉伸因子为1，确保平均分配高度
-        leftLayout->addWidget(cell, 1); // 拉伸因子1 (每个占25%)
+        cell->setStyleSheet(borderStyle); // 只设置边框
+        leftLayout->addWidget(cell, 1); // 平均分配高度
     }
 
     contentLayout->addWidget(leftContainer, 15); // 占15%宽度
 
-    // 第三层：中间垂直布局（放置按钮，但管理页面按钮已移除）
+    // 第三层：中间垂直布局（现在为空）
     QWidget *centerContainer = new QWidget(contentContainer);
-    QVBoxLayout *centerLayout = new QVBoxLayout(centerContainer);
-
-    // 设置中间布局间距
-    centerLayout->setSpacing(20); // 按钮间距20px
-    centerLayout->setContentsMargins(20, 20, 20, 20); // 按钮区域保留内边距
-
-    // 添加按钮到中间布局（管理页面按钮已移除）
-    centerLayout->addStretch(1); // 顶部弹性空间
-    centerLayout->addWidget(mapButton);
-    centerLayout->addWidget(deviceButton);
-    centerLayout->addStretch(1); // 底部弹性空间
+    centerContainer->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+    centerContainer->setStyleSheet(borderStyle); // 设置边框
 
     contentLayout->addWidget(centerContainer, 70); // 占70%宽度
 
@@ -112,50 +158,31 @@ Index::Index(QWidget *parent)
     rightLayout->setSpacing(10); // 行间距10px
     rightLayout->setContentsMargins(0, 0, 0, 0); // 清除内边距
 
-    // 添加3个不同高度的格子 - 按比例分配高度
-    QStringList rightColors = {"#9B5DE5", "#F15BB5", "#00BBF9"};
-
-    // 第一行占60%
-    QWidget *rightCell1 = new QWidget(rightContainer);
-    rightCell1->setStyleSheet(QString("background-color: %1; border-radius: 8px;").arg(rightColors[0]));
-    rightLayout->addWidget(rightCell1, 6); // 拉伸因子6 (60%)
-
-    // 第二行占30%
-    QWidget *rightCell2 = new QWidget(rightContainer);
-    rightCell2->setStyleSheet(QString("background-color: %1; border-radius: 8px;").arg(rightColors[1]));
-    rightLayout->addWidget(rightCell2, 3); // 拉伸因子3 (30%)
+    // 添加3个格子 - 添加边框无背景
+    for(int i = 0; i < 2; i++) {
+        QWidget *cell = new QWidget(rightContainer);
+        cell->setStyleSheet(borderStyle); // 只设置边框
+        if(i == 0) {
+            rightLayout->addWidget(cell, 6); // 第一行占60%
+        } else {
+            rightLayout->addWidget(cell, 3); // 第二行占30%
+        }
+    }
 
     // 第三行占10% - 改为水平布局容纳两个按钮
     QWidget *buttonRow = new QWidget(rightContainer);
+    rightLayout->addWidget(buttonRow, 1); // 拉伸因子1 (10%)
+
+    // 第三行按钮布局
     QHBoxLayout *buttonRowLayout = new QHBoxLayout(buttonRow);
     buttonRowLayout->setSpacing(10); // 按钮间距10px
     buttonRowLayout->setContentsMargins(0, 0, 0, 0); // 无内边距
 
     // 添加管理页面按钮
-    managerButton->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
     buttonRowLayout->addWidget(managerButton);
 
-    // 添加退出系统按钮（红色）
-    exitButton->setStyleSheet(
-        "QPushButton {"
-        "    background-color: #e74c3c;" // 红色背景
-        "    color: white;"
-        "    border: none;"
-        "    padding: 8px 15px;"
-        "    font-size: 16px;"
-        "    border-radius: 8px;"
-        "}"
-        "QPushButton:hover {"
-        "    background-color: #c0392b;" // 深红色悬停效果
-        "}"
-        "QPushButton:pressed {"
-        "    background-color: #922b21;" // 按下效果
-        "}"
-        );
-    exitButton->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+    // 添加退出系统按钮
     buttonRowLayout->addWidget(exitButton);
-
-    rightLayout->addWidget(buttonRow, 1); // 拉伸因子1 (10%)
 
     contentLayout->addWidget(rightContainer, 15); // 占15%宽度
 
@@ -167,24 +194,12 @@ Index::Index(QWidget *parent)
     // ================================
     // 连接信号和槽
     // ================================
-    connect(mapButton, &QPushButton::clicked, this, &Index::onMapButtonClicked);
-    connect(deviceButton, &QPushButton::clicked, this, &Index::onDeviceButtonClicked);
     connect(managerButton, &QPushButton::clicked, this, &Index::onManagerButtonClicked);
     connect(exitButton, &QPushButton::clicked, this, &Index::onExitButtonClicked);
 }
 
 Index::~Index()
 {
-}
-
-void Index::onMapButtonClicked()
-{
-    qDebug() << "查看地图按钮被点击";
-}
-
-void Index::onDeviceButtonClicked()
-{
-    qDebug() << "设备管理按钮被点击";
 }
 
 void Index::onManagerButtonClicked()

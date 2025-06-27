@@ -16,6 +16,29 @@ Manager::Manager(QWidget *parent)
 {
     setWindowTitle("门禁系统 - 管理页面");
 
+    setStyleSheet("background-color: #0f214f;");
+
+    // 获取主屏幕信息
+    QScreen *primaryScreen = QApplication::primaryScreen();
+    QRect screenGeometry = primaryScreen->geometry();
+
+    // 计算最小尺寸（屏幕短边分辨率的70%）
+    int minEdge = qMin(screenGeometry.width(), screenGeometry.height()) * 0.7;
+    int minWidth = static_cast<int>(minEdge * 16.0 / 9.0);
+    int minHeight = minEdge;
+    setMinimumSize(minWidth, minHeight);
+
+    // 计算初始尺寸（屏幕分辨率的80%）
+    int defaultEdge = qMin(screenGeometry.width(), screenGeometry.height()) * 0.8;
+    int defaultWidth = static_cast<int>(defaultEdge * 16.0 / 9.0);
+    int defaultHeight = defaultEdge;
+
+    // 设置初始大小
+    resize(defaultWidth, defaultHeight);
+
+    // 窗口设置为最大化
+    setWindowState(Qt::WindowMaximized);
+
     // 创建控件
     titleLabel = new QLabel("用户管理", this);
     userTable = new QTableWidget(10, 4, this); // 10行4列

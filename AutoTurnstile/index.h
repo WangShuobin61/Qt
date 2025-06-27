@@ -17,8 +17,8 @@ public:
     ~Index();
 
 private slots:
-    void onMapButtonClicked();
-    void onDeviceButtonClicked();
+    // void onMapButtonClicked();
+    // void onDeviceButtonClicked();
     void onManagerButtonClicked();
     void onExitButtonClicked();
 

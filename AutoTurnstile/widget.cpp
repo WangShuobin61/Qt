@@ -19,10 +19,26 @@ Widget::Widget(QWidget *parent)
     // 设置窗口标题为"匝道口综合管控平台 - 登录"
     setWindowTitle("匝道口综合管控平台 - 登录");
 
-    // 获取主屏幕几何信息并设置窗口大小为全屏
-    QRect screenGeometry = QApplication::primaryScreen()->geometry();
-    resize(screenGeometry.size());                // 设置窗口大小为屏幕尺寸
-    setMinimumSize(screenGeometry.size());        // 设置最小尺寸防止窗口缩小
+    // 获取主屏幕信息
+    QScreen *primaryScreen = QApplication::primaryScreen();
+    QRect screenGeometry = primaryScreen->geometry();
+
+    // 计算最小尺寸（屏幕短边分辨率的50%）
+    int minEdge = qMin(screenGeometry.width(), screenGeometry.height()) * 0.5;
+    int minWidth = static_cast<int>(minEdge * 16.0 / 9.0);
+    int minHeight = minEdge;
+    setMinimumSize(minWidth, minHeight);
+
+    // 计算初始尺寸（屏幕分辨率的80%）
+    int defaultEdge = qMin(screenGeometry.width(), screenGeometry.height()) * 0.8;
+    int defaultWidth = static_cast<int>(defaultEdge * 16.0 / 9.0);
+    int defaultHeight = defaultEdge;
+
+    // 设置初始大小
+    resize(defaultWidth, defaultHeight);
+
+    // 窗口设置为最大化
+    setWindowState(Qt::WindowMaximized);
 
     // 创建顶部标题标签
     QLabel *topTitleLabel = new QLabel("匝道口综合管控平台", this);
