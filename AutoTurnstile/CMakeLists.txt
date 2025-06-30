@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.19)
 project(AutoTurnstile LANGUAGES CXX)
 
-find_package(Qt6 6.5 REQUIRED COMPONENTS Core Widgets)
+find_package(Qt6 6.5 REQUIRED COMPONENTS Core Widgets Charts)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -21,8 +21,9 @@ qt_add_executable(AutoTurnstile
 
 target_link_libraries(AutoTurnstile
     PRIVATE
-        Qt::Core
-        Qt::Widgets
+        Qt6::Core
+        Qt6::Widgets
+        Qt6::Charts
 )
 
 include(GNUInstallDirs)

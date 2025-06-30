@@ -15,6 +15,9 @@ Index::Index(QWidget *parent)
     setWindowTitle("匝道口综合管控平台");
     setWindowSizeAndPosition(true); // 设置窗口大小并最大化
     setupUI();
+
+    setWeatherInfo("晴", "25°C", "45%", "3级西北风");
+    //setWeatherIcon("path/to/weather/icon.png");
 }
 
 void Index::setupUI()
@@ -49,10 +52,66 @@ void Index::setupUI()
     leftLayout->setContentsMargins(0, 0, 0, 0);
 
     // 添加4个格子
-    for(int i = 0; i < 4; i++) {
-        QWidget *cell = new QWidget(leftContainer);
-        cell->setStyleSheet("border: 1px solid #2c3c76;");
-        leftLayout->addWidget(cell, 1);
+    for(int i = 0; i < 4; i++) 
+    {
+        if (i == 0) { // 第一个格子添加天气信息
+            QWidget *weatherWidget = new QWidget(leftContainer);
+            weatherWidget->setStyleSheet("border: 1px solid #2c3c76;");
+            QVBoxLayout *weatherLayout = new QVBoxLayout(weatherWidget);
+            weatherLayout->setSpacing(5);
+            weatherLayout->setContentsMargins(5, 5, 5, 5);
+
+            // 标题行
+            QLabel *titleLabel = new QLabel("天气信息", weatherWidget);
+            titleLabel->setStyleSheet("color: white; font-size: 14px; font-weight: bold;");
+            weatherLayout->addWidget(titleLabel);
+
+            // 分隔线
+            QFrame *divider = new QFrame(weatherWidget);
+            divider->setFrameShape(QFrame::HLine);
+            divider->setStyleSheet("background-color: #2c3c76;");
+            weatherLayout->addWidget(divider);
+
+            // 内容区域
+            QHBoxLayout *contentLayout = new QHBoxLayout();
+            contentLayout->setSpacing(10);
+
+            // 天气图片
+            weatherIcon = new QLabel(weatherWidget);
+            weatherIcon->setFixedSize(50, 50);
+            weatherIcon->setStyleSheet("background-color: rgba(255,255,255,0.1); border-radius: 5px;");
+            contentLayout->addWidget(weatherIcon);
+
+            // 信息列表
+            QVBoxLayout *infoLayout = new QVBoxLayout();
+            infoLayout->setSpacing(3);
+
+            weatherInfo = new QLabel("--", weatherWidget);
+            temperatureInfo = new QLabel("--", weatherWidget);
+            humidityInfo = new QLabel("--", weatherWidget);
+            windInfo = new QLabel("--", weatherWidget);
+
+            QString infoStyle = "color: white; font-size: 12px;";
+            weatherInfo->setStyleSheet(infoStyle);
+            temperatureInfo->setStyleSheet(infoStyle);
+            humidityInfo->setStyleSheet(infoStyle);
+            windInfo->setStyleSheet(infoStyle);
+
+            infoLayout->addWidget(weatherInfo);
+            infoLayout->addWidget(temperatureInfo);
+            infoLayout->addWidget(humidityInfo);
+            infoLayout->addWidget(windInfo);
+
+            contentLayout->addLayout(infoLayout);
+            contentLayout->addStretch();
+            weatherLayout->addLayout(contentLayout);
+
+            leftLayout->addWidget(weatherWidget, 1);
+        } else { // 其他格子保持原样
+            QWidget *cell = new QWidget(leftContainer);
+            cell->setStyleSheet("border: 1px solid #2c3c76;");
+            leftLayout->addWidget(cell, 1);
+        }
     }
 
     contentLayout->addWidget(leftContainer, 15);
@@ -210,16 +269,19 @@ void Index::setupUI()
 
     mainLayout->addWidget(contentContainer, 1);
 
-    // ================================
-    // 只为管理页面按钮和退出系统按钮设置动画
-    // 设备控制区域的6个按钮不设置动画
-    // ================================
-    QList<QPushButton*> animatedButtons = {
+    // 为所有按钮设置动画
+    QList<QPushButton*> allButtons = {
         managerButton,
-        exitButton
+        exitButton,
+        selectAllButton,
+        invertSelectionButton,
+        deselectAllButton,
+        openRampButton,
+        closeRampButton,
+        openAllButton
     };
 
-    for (QPushButton* button : animatedButtons) {
+    for (QPushButton* button : allButtons) {
         setupButtonAnimation(button);
     }
 
@@ -277,3 +339,26 @@ void Index::onOpenAllClicked()
 {
     qDebug() << "一键开放按钮被点击";
 }
+
+// 实现天气信息接口方法
+void Index::setWeatherInfo(const QString &weather, const QString &temp, const QString &humidity, const QString &wind)
+{
+    weatherInfo->setText("天气: " + weather);
+    temperatureInfo->setText("温度: " + temp);
+    humidityInfo->setText("湿度: " + humidity);
+    windInfo->setText("风力: " + wind);
+}
+
+void Index::setWeatherIcon(const QString &iconPath)
+{
+    QPixmap pixmap(iconPath);
+    if (!pixmap.isNull()) {
+        weatherIcon->setPixmap(pixmap.scaled(weatherIcon->size(), Qt::KeepAspectRatio, Qt::SmoothTransformation));
+    }
+}
+
+QString Index::getWeatherInfo() const { return weatherInfo->text().remove(0, 4); }
+QString Index::getTemperature() const { return temperatureInfo->text().remove(0, 4); }
+QString Index::getHumidity() const { return humidityInfo->text().remove(0, 4); }
+QString Index::getWind() const { return windInfo->text().remove(0, 4); }
+
