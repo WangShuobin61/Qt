@@ -2,6 +2,9 @@
 #define WIDGET_H
 
 #include "basewindow.h"
+#include <QSqlDatabase>
+#include <QSqlError>
+#include <QSqlQuery>
 
 class Widget : public BaseWindow
 {

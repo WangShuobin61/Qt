@@ -8,6 +8,7 @@
 #include <QVBoxLayout>
 #include <QFrame>
 #include <QTimer>
+#include <QtCharts>
 
 Index::Index(QWidget *parent)
     : BaseWindow(parent)
@@ -52,67 +53,152 @@ void Index::setupUI()
     leftLayout->setContentsMargins(0, 0, 0, 0);
 
     // 添加4个格子
-    for(int i = 0; i < 4; i++) 
-    {
-        if (i == 0) { // 第一个格子添加天气信息
-            QWidget *weatherWidget = new QWidget(leftContainer);
-            weatherWidget->setStyleSheet("border: 1px solid #2c3c76;");
-            QVBoxLayout *weatherLayout = new QVBoxLayout(weatherWidget);
-            weatherLayout->setSpacing(5);
-            weatherLayout->setContentsMargins(5, 5, 5, 5);
+for(int i = 0; i < 4; i++)
+{
+    if (i == 0) { // 第一个格子添加天气信息
+        QWidget *weatherWidget = new QWidget(leftContainer);
+        weatherWidget->setStyleSheet("border: 1px solid #2c3c76;"); // 外部边框
+        QVBoxLayout *weatherLayout = new QVBoxLayout(weatherWidget);
+        weatherLayout->setSpacing(5);
+        weatherLayout->setContentsMargins(5, 5, 5, 5); // 增加内边距
 
-            // 标题行
-            QLabel *titleLabel = new QLabel("天气信息", weatherWidget);
-            titleLabel->setStyleSheet("color: white; font-size: 14px; font-weight: bold;");
-            weatherLayout->addWidget(titleLabel);
+        // 标题行 - 无边框
+        QLabel *titleLabel = new QLabel("天气信息", weatherWidget);
+        titleLabel->setStyleSheet("color: white; font-size: 14px; font-weight: bold; background: transparent;");
+        titleLabel->setAlignment(Qt::AlignCenter);
+        titleLabel->setMinimumHeight(25);
+        weatherLayout->addWidget(titleLabel);
 
-            // 分隔线
-            QFrame *divider = new QFrame(weatherWidget);
-            divider->setFrameShape(QFrame::HLine);
-            divider->setStyleSheet("background-color: #2c3c76;");
-            weatherLayout->addWidget(divider);
+        // 分隔线 - 无边框
+        QFrame *divider = new QFrame(weatherWidget);
+        divider->setFrameShape(QFrame::HLine);
+        divider->setStyleSheet("background-color: #2c3c76; margin:0 5px;");
+        divider->setFixedHeight(1);
+        weatherLayout->addWidget(divider);
 
-            // 内容区域
-            QHBoxLayout *contentLayout = new QHBoxLayout();
-            contentLayout->setSpacing(10);
+        // 内容区域 - 无边框
+        QHBoxLayout *contentLayout = new QHBoxLayout();
+        contentLayout->setContentsMargins(5, 0, 5, 0);
 
-            // 天气图片
-            weatherIcon = new QLabel(weatherWidget);
-            weatherIcon->setFixedSize(50, 50);
-            weatherIcon->setStyleSheet("background-color: rgba(255,255,255,0.1); border-radius: 5px;");
-            contentLayout->addWidget(weatherIcon);
+        // 天气图片 - 无边框
+        weatherIcon = new QLabel(weatherWidget);
+        weatherIcon->setFixedSize(40, 40);
+        weatherIcon->setStyleSheet("background: transparent;"); // 透明背景
+        contentLayout->addWidget(weatherIcon);
 
-            // 信息列表
-            QVBoxLayout *infoLayout = new QVBoxLayout();
-            infoLayout->setSpacing(3);
+        // 信息列表 - 无边框
+        QVBoxLayout *infoLayout = new QVBoxLayout();
+        infoLayout->setSpacing(2);
+        infoLayout->setContentsMargins(0, 0, 0, 0);
 
-            weatherInfo = new QLabel("--", weatherWidget);
-            temperatureInfo = new QLabel("--", weatherWidget);
-            humidityInfo = new QLabel("--", weatherWidget);
-            windInfo = new QLabel("--", weatherWidget);
+        // 统一设置信息标签样式 - 透明背景
+        QString infoStyle = "color: white; font-size: 12px; margin:2px 0; background: transparent;";
+        weatherInfo = createInfoLabel(infoStyle);
+        temperatureInfo = createInfoLabel(infoStyle);
+        humidityInfo = createInfoLabel(infoStyle);
+        windInfo = createInfoLabel(infoStyle);
 
-            QString infoStyle = "color: white; font-size: 12px;";
-            weatherInfo->setStyleSheet(infoStyle);
-            temperatureInfo->setStyleSheet(infoStyle);
-            humidityInfo->setStyleSheet(infoStyle);
-            windInfo->setStyleSheet(infoStyle);
+        infoLayout->addWidget(weatherInfo);
+        infoLayout->addWidget(temperatureInfo);
+        infoLayout->addWidget(humidityInfo);
+        infoLayout->addWidget(windInfo);
 
-            infoLayout->addWidget(weatherInfo);
-            infoLayout->addWidget(temperatureInfo);
-            infoLayout->addWidget(humidityInfo);
-            infoLayout->addWidget(windInfo);
-
-            contentLayout->addLayout(infoLayout);
-            contentLayout->addStretch();
-            weatherLayout->addLayout(contentLayout);
-
-            leftLayout->addWidget(weatherWidget, 1);
-        } else { // 其他格子保持原样
-            QWidget *cell = new QWidget(leftContainer);
-            cell->setStyleSheet("border: 1px solid #2c3c76;");
-            leftLayout->addWidget(cell, 1);
-        }
+        contentLayout->addLayout(infoLayout);
+        weatherLayout->addLayout(contentLayout);
+        leftLayout->addWidget(weatherWidget);
     }
+    else if (i == 1 || i == 2) {
+        // 创建饼图容器
+        QWidget *chartContainer = new QWidget(leftContainer);
+        chartContainer->setStyleSheet("border: 1px solid #2c3c76; background: transparent;");
+        QVBoxLayout *chartLayout = new QVBoxLayout(chartContainer);
+        chartLayout->setSpacing(5);
+        chartLayout->setContentsMargins(5, 5, 5, 5);
+
+        // 创建标题标签
+        QString chartTitle;
+        QPieSeries *series = new QPieSeries();
+
+        if (i == 1) {
+            // "封闭/放行统计"饼图
+            chartTitle = "封闭/放行统计";
+
+            // 添加图例数据
+            QPieSlice *sliceClose = series->append("匝道封闭", 35);
+            sliceClose->setColor(QColor("#e74c3c")); // 红色
+            sliceClose->setLabelVisible(true);
+
+            QPieSlice *sliceOpen = series->append("匝道放行", 65);
+            sliceOpen->setColor(QColor("#2ecc71")); // 绿色
+            sliceOpen->setLabelVisible(true);
+
+        } else if (i == 2) {
+            // "故障/事故统计"饼图
+            chartTitle = "故障/事故统计";
+
+            // 添加图例数据
+            QPieSlice *sliceError = series->append("通信异常", 15);
+            sliceError->setColor(QColor("#f1c40f")); // 黄色
+            sliceError->setLabelVisible(true);
+
+            QPieSlice *sliceFault = series->append("设备故障", 10);
+            sliceFault->setColor(QColor("#e67e22")); // 橙色
+            sliceFault->setLabelVisible(true);
+
+            QPieSlice *sliceNormal = series->append("正常工作", 75);
+            sliceNormal->setColor(QColor("#27ae60")); // 深绿
+            sliceNormal->setLabelVisible(true);
+        }
+
+        // 设置饼图标签样式
+        series->setLabelsVisible(false);
+        series->setLabelsPosition(QPieSlice::LabelOutside);
+
+        // 创建图表
+        QChart *chart = new QChart();//设置图表大小
+        chart->addSeries(series);//设置图表大小
+        //chart->setTitle(chartTitle);//设置图表标题
+        chart->setTitleFont(QFont("微软雅黑", 10, QFont::Bold));
+        chart->setTitleBrush(Qt::white);
+        chart->legend()->setVisible(true);//设置图例不可见
+        chart->legend()->setAlignment(Qt::AlignBottom);
+        chart->legend()->setLabelColor(Qt::white);
+        chart->setBackgroundVisible(false);//设置图表背景透明
+
+        // 创建图表视图
+        QChartView *chartView = new QChartView(chart);
+        chartView->setRenderHint(QPainter::Antialiasing);
+        chartView->setStyleSheet("background: transparent; border: none;");
+
+        // 创建标题标签
+        QLabel *titleLabel = new QLabel(chartTitle, chartContainer);
+        titleLabel->setStyleSheet("color: white; font-size: 14px; font-weight: bold; background: transparent;");
+        titleLabel->setAlignment(Qt::AlignCenter);
+        titleLabel->setMinimumHeight(25);
+
+        // 分隔线
+        QFrame *divider = new QFrame(chartContainer);
+        divider->setFrameShape(QFrame::HLine);
+        divider->setStyleSheet("background-color: #2c3c76; margin:0 5px;");
+        divider->setFixedHeight(1);
+
+        // 添加组件到布局
+        chartLayout->addWidget(titleLabel);
+        chartLayout->addWidget(divider);
+        chartLayout->addWidget(chartView);
+
+        // 设置饼图容器比例
+        chartContainer->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+        QHBoxLayout* chartWrapperLayout = new QHBoxLayout();
+        chartWrapperLayout->addWidget(chartContainer, 20);
+        leftLayout->addLayout(chartWrapperLayout, 1);
+    }
+    else { // 其他格子保持原样
+        QWidget *cell = new QWidget(leftContainer);
+        cell->setStyleSheet("border: 1px solid #2c3c76;");
+        leftLayout->addWidget(cell, 1);
+    }
+}
 
     contentLayout->addWidget(leftContainer, 15);
 
@@ -294,6 +380,13 @@ void Index::setupUI()
     connect(openRampButton, &QPushButton::clicked, this, &Index::onOpenRampClicked);
     connect(closeRampButton, &QPushButton::clicked, this, &Index::onCloseRampClicked);
     connect(openAllButton, &QPushButton::clicked, this, &Index::onOpenAllClicked);
+}
+
+QLabel* Index::createInfoLabel(const QString &style)
+{
+    QLabel *label = new QLabel("--", this);
+    label->setStyleSheet(style);
+    return label;
 }
 
 void Index::onManagerButtonClicked()

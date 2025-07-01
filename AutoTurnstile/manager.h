@@ -7,6 +7,9 @@
 #include <QPushButton>
 #include <QTableWidget>
 #include <QList>
+#include <QSqlDatabase>
+#include <QSqlError>
+#include <QSqlQuery>
 
 class Manager : public BaseWindow
 {

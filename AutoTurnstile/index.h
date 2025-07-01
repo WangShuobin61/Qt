@@ -6,7 +6,12 @@
 #include <QLabel>
 #include <QGridLayout>
 #include <QFrame>
+#include <QtCharts>
+#include <QSqlDatabase>
+#include <QSqlError>
+#include <QSqlQuery>
 
+//QT_CHARTS_USE_NAMESPACE // 使用 QtCharts 命名空间
 class Index : public BaseWindow
 {
     Q_OBJECT
@@ -36,6 +41,9 @@ private:
     QLabel *temperatureInfo;
     QLabel *humidityInfo;
     QLabel *windInfo;
+    // 饼图相关成员函数
+    QPieSeries* createClosureReleaseSeries();
+    QPieSeries* createFaultAccidentSeries();
 
 public:
     // 天气信息接口方法
@@ -45,6 +53,7 @@ public:
     QString getTemperature() const;
     QString getHumidity() const;
     QString getWind() const;
+    QLabel* createInfoLabel(const QString &style);
 };
 
 #endif // INDEX_H

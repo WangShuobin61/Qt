@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.19)
 project(AutoTurnstile LANGUAGES CXX)
 
-find_package(Qt6 6.5 REQUIRED COMPONENTS Core Widgets Charts)
+find_package(Qt6 6.5 REQUIRED COMPONENTS Core Widgets Charts Sql)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -17,6 +17,7 @@ qt_add_executable(AutoTurnstile
     index.h index.cpp
     manager.h manager.cpp
     basewindow.h basewindow.cpp
+    turnstile.h turnstile.cpp
 )
 
 target_link_libraries(AutoTurnstile
@@ -24,6 +25,7 @@ target_link_libraries(AutoTurnstile
         Qt6::Core
         Qt6::Widgets
         Qt6::Charts
+        Qt6::Sql
 )
 
 include(GNUInstallDirs)
