@@ -1,6 +1,8 @@
 #ifndef BASEWINDOW_H
 #define BASEWINDOW_H
 
+
+
 #include <QWidget>
 #include <QDebug>
 #include <QHeaderView>

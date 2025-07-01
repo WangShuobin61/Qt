@@ -2,7 +2,9 @@
 #include "manager.h"
 #include "basewindow.h"
 #include "index.h"
+#include "database.h"
 #include <QDebug>
+#include <QSqlDatabase>
 #include <QHeaderView>
 #include <QGridLayout>
 #include <QHBoxLayout>
@@ -18,8 +20,28 @@ Manager::Manager(QWidget *parent)
     setupUI();
 }
 
+void Manager::loadDeviceData() {
+    database db;
+    if(db.initDatabase()) {
+        QList<QStringList> devices = db.getDevices();
+        userTable->setRowCount(0);
+
+        for(const QStringList &row : devices) {
+            int currentRow = userTable->rowCount();
+            userTable->insertRow(currentRow);
+
+            for(int col=0; col<row.size(); col++) {
+                QTableWidgetItem *item = new QTableWidgetItem(row[col]);
+                item->setTextAlignment(Qt::AlignCenter);
+                userTable->setItem(currentRow, col, item);
+            }
+        }
+    }
+}
+
 void Manager::setupUI()
 {
+    QTimer::singleShot(0, this, &Manager::loadDeviceData); // 延迟加载确保UI初始化完成
     // 创建顶部标题标签
     titleLabel = createTitleLabel("管理界面", 24, 2);
 
@@ -112,12 +134,12 @@ void Manager::setupUI()
     QWidget *leftActionCol = new QWidget(titleActionContainer);
     QVBoxLayout *formLayout = new QVBoxLayout(leftActionCol);
     formLayout->setContentsMargins(10, 10, 10, 10);
-    
+
     // 表单标题
     QLabel *addDeviceLabel = new QLabel("添加设备", leftActionCol);
     addDeviceLabel->setStyleSheet("font-size: 18px; color: #2a4d9e; font-weight: bold;");
     formLayout->addWidget(addDeviceLabel);
-    
+
     // 创建输入字段
     QLineEdit *deviceName = new QLineEdit();
     QLineEdit *geoLocation = new QLineEdit();
@@ -132,11 +154,11 @@ void Manager::setupUI()
     QSpinBox *videoPort = new QSpinBox();
     videoPort->setRange(1, 65535);
     QLineEdit *remarks = new QLineEdit();
-    
+
     // 添加字段到布局
     QStringList labels = {"设备名称", "地理位置", "设备IP", "设备端口", "视频IP", "视频端口", "备注"};
     QList<QWidget*> fields = {deviceName, geoLocation, deviceIP, devicePort, videoIP, videoPort, remarks};
-    
+
     for(int i=0; i<labels.size(); i++) {
         // 调整表单布局为水平排列
         QHBoxLayout *rowLayout = new QHBoxLayout();
@@ -146,12 +168,12 @@ void Manager::setupUI()
         // 修正布局高度设置方式
         rowLayout->setContentsMargins(0, 0, 0, 0);
         rowLayout->setSpacing(5);
-        
+
         // 为表单项控件设置固定高度
         fields[i]->setMinimumHeight(24);
         fields[i]->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
         formLayout->addLayout(rowLayout);
-        
+
         // 统一设置控件样式
         QString commonStyle = "QFrame, QLabel, QLineEdit, QSpinBox, QTextEdit, QPushButton {"
         "    border: 1px solid #0f214f;"
@@ -159,8 +181,8 @@ void Manager::setupUI()
         "    padding: 2px;"
         "    min-height: 12px;"
         "}";
-        
-        leftActionCol->setStyleSheet(commonStyle + 
+
+        leftActionCol->setStyleSheet(commonStyle +
         "QLabel { color: #8f9bb3; min-width: 80px; }"
         "QLineEdit, QSpinBox { background: #1a2b5a; color: white; }"
         "QTextEdit { min-height: 60px; }");
@@ -168,27 +190,73 @@ void Manager::setupUI()
 
     // 在表单字段后添加弹性空间
     formLayout->addStretch(1);
-    
+
+    // 提交按钮
+    // 创建按钮容器
+    QWidget *buttonContainer = new QWidget();
+    buttonContainer->setStyleSheet("border: 1px solid #0f214f; border-radius: 4px;");
+    QHBoxLayout *buttonLayout = new QHBoxLayout(buttonContainer);
+    buttonLayout->setContentsMargins(0, 0, 0, 0);
+    buttonLayout->setSpacing(10);
+
     // 提交按钮
     QPushButton *submitButton = new QPushButton("提交");
     submitButton->setStyleSheet("QPushButton { background-color: #1fa060; color: white; padding: 8px 15px; border-radius: 4px; }"
                                "QPushButton:hover { background-color: #1a8550; }");
-    formLayout->addWidget(submitButton);
+    // 删除按钮
+    QPushButton *deleteButton = new QPushButton("删除");
+    deleteButton->setStyleSheet("QPushButton { background-color: #e74c3c; color: white; padding: 8px 15px; border-radius: 4px; }"
+                               "QPushButton:hover { background-color: #c0392b; }");
+
+    buttonLayout->addWidget(submitButton);
+    buttonLayout->addWidget(deleteButton);
+    formLayout->addWidget(buttonContainer);
+
+    // 连接删除按钮信号
+    connect(deleteButton, &QPushButton::clicked, [=]() {
+        database db;
+        if(db.initDatabase()) {
+            bool success = db.deleteDevice(deviceName->text());
+            if(success) {
+                qDebug() << "设备删除成功";
+                loadDeviceData();
+                deviceName->clear();
+            }
+        }
+    });
 
     // 提交按钮样式调整
     submitButton->setFixedHeight(32);
-    
+
     // 连接信号槽
     connect(submitButton, &QPushButton::clicked, [=]() {
-        // 数据库插入逻辑
-        qDebug() << "设备信息已提交:" 
-                 << deviceName->text() 
-                 << geoLocation->text()
-                 << deviceIP->text()
-                 << devicePort->value()
-                 << videoIP->text()
-                 << videoPort->value()
-                 << remarks->text();
+        database db;  // 改为局部变量避免静态对象生命周期问题
+        if(db.initDatabase()) {
+            bool success = db.insertDevice(
+                deviceName->text(),
+                geoLocation->text(),
+                deviceIP->text(),
+                devicePort->value(),
+                videoIP->text(),
+                videoPort->value(),
+                remarks->text()
+            );
+
+            if(success) {
+                qDebug() << "设备信息已成功保存至数据库";
+                loadDeviceData();  // 刷新表格数据
+                // 清空表单字段
+                deviceName->clear();
+                geoLocation->clear();
+                deviceIP->clear();
+                devicePort->clear();
+                videoIP->clear();
+                videoPort->clear();
+                remarks->clear();
+            }
+        } else {
+            qDebug() << "数据库初始化失败";
+        }
     });
     leftActionCol->setStyleSheet("background-color: transparent;");
     titleActionLayout->addWidget(leftActionCol, 1);
@@ -207,9 +275,10 @@ void Manager::setupUI()
     tableLayout->setContentsMargins(10, 10, 10, 10);
 
     // 创建表格
-    QTableWidget *userTable = new QTableWidget(99, 9, tableContainer);
+    userTable = new QTableWidget(0, 9, tableContainer);  // 初始化行数为0
     userTable->setStyleSheet("QTableWidget {"
                              "    background-color: white;"
+                             "    color: black;"
                              "    border: none;"
                              "    gridline-color: #d0d0d0;"
                              "}"
@@ -223,7 +292,7 @@ void Manager::setupUI()
     QStringList headers = {"设备编码", "设备名称", "地理位置", "设备IP", "设备端口",
                           "视频IP", "视频端口", "备注", "创建时间"};
     userTable->setHorizontalHeaderLabels(headers);
-    
+
     // 设置创建时间列格式
     userTable->setColumnWidth(9, 150); // 时间列宽度
     userTable->horizontalHeader()->setSectionResizeMode(9, QHeaderView::Fixed);

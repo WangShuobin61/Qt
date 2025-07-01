@@ -19,6 +19,7 @@ qt_add_executable(AutoTurnstile
     basewindow.h basewindow.cpp
     turnstile.h turnstile.cpp
     resources.qrc
+    database.h database.cpp
 )
 
 target_link_libraries(AutoTurnstile

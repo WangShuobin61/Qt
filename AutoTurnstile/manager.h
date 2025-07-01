@@ -3,6 +3,7 @@
 #define MANAGER_H
 
 #include "basewindow.h"
+#include "database.h"
 #include <QLabel>
 #include <QPushButton>
 #include <QTableWidget>
@@ -25,12 +26,16 @@ private slots:
     void onBackButtonClicked();
 
 private:
+    void loadDeviceData();
+
+private:
     void setupUI();
     bool eventFilter(QObject *obj, QEvent *event) override;
 
     QLabel *titleLabel;
     QPushButton *backButton;
     QList<QLabel*> menuItems;
+    QTableWidget *userTable;
 
     // 在Manager类私有成员部分添加
     QLineEdit *deviceName;
