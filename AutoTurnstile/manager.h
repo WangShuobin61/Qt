@@ -10,6 +10,8 @@
 #include <QSqlDatabase>
 #include <QSqlError>
 #include <QSqlQuery>
+#include <QSpinBox>
+#include <QTextEdit>
 
 class Manager : public BaseWindow
 {
@@ -29,6 +31,17 @@ private:
     QLabel *titleLabel;
     QPushButton *backButton;
     QList<QLabel*> menuItems;
+
+    // 在Manager类私有成员部分添加
+    QLineEdit *deviceName;
+    QLineEdit *geoLocation;
+    QLineEdit *deviceIP;
+    QSpinBox *devicePort;
+    QLineEdit *videoIP;
+    QSpinBox *videoPort;
+    // 修改备注字段类型
+    QLineEdit *remarks;
+    QPushButton *submitButton;
 };
 
 #endif // MANAGER_H

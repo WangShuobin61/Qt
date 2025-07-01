@@ -1,0 +1,16 @@
+<RCC>
+    <qresource prefix="/weather">
+        <file>resources/weather/大雨.png</file>
+        <file>resources/weather/多云.png</file>
+        <file>resources/weather/风.png</file>
+        <file>resources/weather/晴.png</file>
+        <file>resources/weather/小雨.png</file>
+        <file>resources/weather/雪.png</file>
+        <file>resources/weather/阴.png</file>
+        <file>resources/weather/中雨.png</file>
+    </qresource>
+    <qresource prefix="/icons">
+        <file>resources/icons/用户头像.png</file>
+    </qresource>
+    <qresource prefix="/images"/>
+</RCC>

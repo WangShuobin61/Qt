@@ -18,7 +18,7 @@ Index::Index(QWidget *parent)
     setupUI();
 
     setWeatherInfo("晴", "25°C", "45%", "3级西北风");
-    //setWeatherIcon("path/to/weather/icon.png");
+    setWeatherIcon("qrc:/weather/resources/weather/晴.png");
 }
 
 void Index::setupUI()
@@ -62,37 +62,37 @@ for(int i = 0; i < 4; i++)
         weatherLayout->setSpacing(5);
         weatherLayout->setContentsMargins(5, 5, 5, 5); // 增加内边距
 
-        // 标题行 - 无边框
+        // 标题行
         QLabel *titleLabel = new QLabel("天气信息", weatherWidget);
-        titleLabel->setStyleSheet("color: white; font-size: 14px; font-weight: bold; background: transparent;");
+        titleLabel->setStyleSheet("color: white; font-size: 14px; font-weight: bold; background: transparent;border: 1px solid #0f214f;");
         titleLabel->setAlignment(Qt::AlignCenter);
         titleLabel->setMinimumHeight(25);
         weatherLayout->addWidget(titleLabel);
 
-        // 分隔线 - 无边框
+        // 分隔线
         QFrame *divider = new QFrame(weatherWidget);
         divider->setFrameShape(QFrame::HLine);
         divider->setStyleSheet("background-color: #2c3c76; margin:0 5px;");
         divider->setFixedHeight(1);
         weatherLayout->addWidget(divider);
 
-        // 内容区域 - 无边框
+        // 内容区域
         QHBoxLayout *contentLayout = new QHBoxLayout();
         contentLayout->setContentsMargins(5, 0, 5, 0);
 
-        // 天气图片 - 无边框
+        // 天气图片
         weatherIcon = new QLabel(weatherWidget);
         weatherIcon->setFixedSize(40, 40);
-        weatherIcon->setStyleSheet("background: transparent;"); // 透明背景
+        weatherIcon->setStyleSheet("background: transparent;border: 1px solid #0f214f;"); // 透明背景
         contentLayout->addWidget(weatherIcon);
 
-        // 信息列表 - 无边框
+        // 信息列表
         QVBoxLayout *infoLayout = new QVBoxLayout();
         infoLayout->setSpacing(2);
         infoLayout->setContentsMargins(0, 0, 0, 0);
 
         // 统一设置信息标签样式 - 透明背景
-        QString infoStyle = "color: white; font-size: 12px; margin:2px 0; background: transparent;";
+        QString infoStyle = "color: white; font-size: 12px; margin:2px 0; background: transparent;border: 1px solid #0f214f;";
         weatherInfo = createInfoLabel(infoStyle);
         temperatureInfo = createInfoLabel(infoStyle);
         humidityInfo = createInfoLabel(infoStyle);
@@ -172,7 +172,7 @@ for(int i = 0; i < 4; i++)
 
         // 创建标题标签
         QLabel *titleLabel = new QLabel(chartTitle, chartContainer);
-        titleLabel->setStyleSheet("color: white; font-size: 14px; font-weight: bold; background: transparent;");
+        titleLabel->setStyleSheet("color: white; font-size: 14px; font-weight: bold; background: transparent;border: 1px solid #0f214f;");
         titleLabel->setAlignment(Qt::AlignCenter);
         titleLabel->setMinimumHeight(25);
 

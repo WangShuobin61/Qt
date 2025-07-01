@@ -1,5 +1,6 @@
 // manager.cpp
 #include "manager.h"
+#include "basewindow.h"
 #include "index.h"
 #include <QDebug>
 #include <QHeaderView>
@@ -52,6 +53,7 @@ void Manager::setupUI()
         QLabel *menuItem = new QLabel(title, leftContainer);
         menuItem->setStyleSheet("QLabel {"
                                 "    color: white;"
+                                //"    border: 1px solid #0f214f;"
                                 "    font-size: 16px;"
                                 "    background: transparent;"
                                 "    padding: 5px;"
@@ -106,7 +108,88 @@ void Manager::setupUI()
     titleActionLayout->setContentsMargins(0, 0, 0, 0);
 
     // 左侧列（占25%）
+    // 在标题操作容器中添加表单
     QWidget *leftActionCol = new QWidget(titleActionContainer);
+    QVBoxLayout *formLayout = new QVBoxLayout(leftActionCol);
+    formLayout->setContentsMargins(10, 10, 10, 10);
+    
+    // 表单标题
+    QLabel *addDeviceLabel = new QLabel("添加设备", leftActionCol);
+    addDeviceLabel->setStyleSheet("font-size: 18px; color: #2a4d9e; font-weight: bold;");
+    formLayout->addWidget(addDeviceLabel);
+    
+    // 创建输入字段
+    QLineEdit *deviceName = new QLineEdit();
+    QLineEdit *geoLocation = new QLineEdit();
+    QLineEdit *deviceIP = new QLineEdit();
+    // deviceIP->setInputMask("000.000.000.000");
+    deviceIP->setValidator(new QRegularExpressionValidator(QRegularExpression("^((25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.){3}(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$"), this));
+    QSpinBox *devicePort = new QSpinBox();
+    devicePort->setRange(1, 65535);
+    QLineEdit *videoIP = new QLineEdit();
+    //videoIP->setInputMask("000.000.000.000");
+    videoIP->setValidator(new QRegularExpressionValidator(QRegularExpression("^((25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.){3}(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$"), this));
+    QSpinBox *videoPort = new QSpinBox();
+    videoPort->setRange(1, 65535);
+    QLineEdit *remarks = new QLineEdit();
+    
+    // 添加字段到布局
+    QStringList labels = {"设备名称", "地理位置", "设备IP", "设备端口", "视频IP", "视频端口", "备注"};
+    QList<QWidget*> fields = {deviceName, geoLocation, deviceIP, devicePort, videoIP, videoPort, remarks};
+    
+    for(int i=0; i<labels.size(); i++) {
+        // 调整表单布局为水平排列
+        QHBoxLayout *rowLayout = new QHBoxLayout();
+        rowLayout->addWidget(new QLabel(labels[i]));
+        rowLayout->addWidget(fields[i]);
+        // 设置表单项固定高度
+        // 修正布局高度设置方式
+        rowLayout->setContentsMargins(0, 0, 0, 0);
+        rowLayout->setSpacing(5);
+        
+        // 为表单项控件设置固定高度
+        fields[i]->setMinimumHeight(24);
+        fields[i]->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+        formLayout->addLayout(rowLayout);
+        
+        // 统一设置控件样式
+        QString commonStyle = "QFrame, QLabel, QLineEdit, QSpinBox, QTextEdit, QPushButton {"
+        "    border: 1px solid #0f214f;"
+        "    border-radius: 3px;"
+        "    padding: 2px;"
+        "    min-height: 12px;"
+        "}";
+        
+        leftActionCol->setStyleSheet(commonStyle + 
+        "QLabel { color: #8f9bb3; min-width: 80px; }"
+        "QLineEdit, QSpinBox { background: #1a2b5a; color: white; }"
+        "QTextEdit { min-height: 60px; }");
+    }
+
+    // 在表单字段后添加弹性空间
+    formLayout->addStretch(1);
+    
+    // 提交按钮
+    QPushButton *submitButton = new QPushButton("提交");
+    submitButton->setStyleSheet("QPushButton { background-color: #1fa060; color: white; padding: 8px 15px; border-radius: 4px; }"
+                               "QPushButton:hover { background-color: #1a8550; }");
+    formLayout->addWidget(submitButton);
+
+    // 提交按钮样式调整
+    submitButton->setFixedHeight(32);
+    
+    // 连接信号槽
+    connect(submitButton, &QPushButton::clicked, [=]() {
+        // 数据库插入逻辑
+        qDebug() << "设备信息已提交:" 
+                 << deviceName->text() 
+                 << geoLocation->text()
+                 << deviceIP->text()
+                 << devicePort->value()
+                 << videoIP->text()
+                 << videoPort->value()
+                 << remarks->text();
+    });
     leftActionCol->setStyleSheet("background-color: transparent;");
     titleActionLayout->addWidget(leftActionCol, 1);
 
@@ -124,7 +207,7 @@ void Manager::setupUI()
     tableLayout->setContentsMargins(10, 10, 10, 10);
 
     // 创建表格
-    QTableWidget *userTable = new QTableWidget(10, 4, tableContainer);
+    QTableWidget *userTable = new QTableWidget(99, 9, tableContainer);
     userTable->setStyleSheet("QTableWidget {"
                              "    background-color: white;"
                              "    border: none;"
@@ -137,7 +220,13 @@ void Manager::setupUI()
                              "}");
 
     // 设置表格表头
-    QStringList headers = {"用户ID", "用户名", "权限等级", "状态"};
+    QStringList headers = {"设备编码", "设备名称", "地理位置", "设备IP", "设备端口",
+                          "视频IP", "视频端口", "备注", "创建时间"};
+    userTable->setHorizontalHeaderLabels(headers);
+    
+    // 设置创建时间列格式
+    userTable->setColumnWidth(9, 150); // 时间列宽度
+    userTable->horizontalHeader()->setSectionResizeMode(9, QHeaderView::Fixed);
     userTable->setHorizontalHeaderLabels(headers);
     userTable->horizontalHeader()->setStretchLastSection(true);
     userTable->setSizeAdjustPolicy(QTableWidget::AdjustToContents);
@@ -179,3 +268,5 @@ void Manager::onBackButtonClicked()
     indexWindow->show();
     close();
 }
+
+
