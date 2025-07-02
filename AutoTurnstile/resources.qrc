@@ -13,4 +13,5 @@
         <file>resources/icons/用户头像.png</file>
     </qresource>
     <qresource prefix="/images"/>
+    <qresource prefix="/map"/>
 </RCC>

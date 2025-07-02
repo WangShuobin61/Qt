@@ -20,6 +20,8 @@ qt_add_executable(AutoTurnstile
     turnstile.h turnstile.cpp
     resources.qrc
     database.h database.cpp
+    resources/map/CN_map.jpg
+    map.h map.cpp
 )
 
 target_link_libraries(AutoTurnstile
