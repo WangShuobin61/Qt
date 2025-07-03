@@ -3,10 +3,12 @@
 #include <QSqlQuery>
 #include <QSqlError>
 
+//作用：数据库类构造函数
 database::database() {
     m_db = QSqlDatabase::addDatabase("QSQLITE");
 }
 
+//作用：初始化数据库连接
 bool database::initDatabase() {
     QDir().mkpath("db");
     m_db.setDatabaseName("db/gate.db");
@@ -18,7 +20,7 @@ bool database::initDatabase() {
 
     QSqlQuery query;
     bool ok = query.exec("CREATE TABLE IF NOT EXISTS devices ("
-                "id INTEGER PRIMARY KEY AUTOINCREMENT,"
+                "id INTEGER PRIMARY KEY,"
                 "name TEXT NOT NULL,"
                 "location TEXT,"
                 "dev_ip TEXT NOT NULL,"
@@ -32,6 +34,7 @@ bool database::initDatabase() {
     return ok;
 }
 
+//作用：从数据库中获取所有设备记录
 QList<QStringList> database::getDevices(int limit) {
     QList<QStringList> result;
     QSqlQuery query;
@@ -52,20 +55,23 @@ QList<QStringList> database::getDevices(int limit) {
     return result;
 }
 
-bool database::deleteDevice(const QString &name) {
+//作用：根据主键匹配删除数据库记录
+bool database::deleteDevice(int deviceCode) {
     QSqlQuery query;
-    query.prepare("DELETE FROM devices WHERE name = ?");
-    query.addBindValue(name);
+    query.prepare("DELETE FROM devices WHERE id = ?");
+    query.addBindValue(deviceCode);
     
     bool ok = query.exec();
-    if (!ok) qDebug() << "Delete error:" << query.lastError();
+    if (!ok) qDebug() << "Delete error:" << query.lastError().text() << "Code:" << deviceCode;
     return ok;
 }
 
-bool database::insertDevice(const QString &name, const QString &location, const QString &devIP, quint16 devPort, const QString &videoIP, quint16 videoPort, const QString &remark) {
+//作用：向数据库中添加设备记录
+bool database::insertDevice(const int &deviceCode, const QString &name, const QString &location, const QString &devIP, quint16 devPort, const QString &videoIP, quint16 videoPort, const QString &remark) {
     QSqlQuery query;
-    query.prepare("INSERT INTO devices (name, location, dev_ip, dev_port, video_ip, video_port, remark) "
-                  "VALUES (?, ?, ?, ?, ?, ?, ?)");
+    query.prepare("INSERT INTO devices (id, name, location, dev_ip, dev_port, video_ip, video_port, remark) "
+                  "VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+    query.addBindValue(deviceCode);
     query.addBindValue(name);
     query.addBindValue(location);
     query.addBindValue(devIP);

@@ -2,6 +2,7 @@
 #define INDEX_H
 
 #include "basewindow.h"
+#include "map.h"
 #include <QPushButton>
 #include <QLabel>
 #include <QGridLayout>
@@ -33,27 +34,18 @@ private slots:
 private:
     void setupUI();
     QLabel *titleLabel;
+    QVBoxLayout *leftLayout; // 添加布局成员变量
     QPushButton *managerButton;
     QPushButton *exitButton;
-    // 添加天气信息相关成员变量
-    QLabel *weatherIcon;
-    QLabel *weatherInfo;
-    QLabel *temperatureInfo;
-    QLabel *humidityInfo;
-    QLabel *windInfo;
+    // 天气模块
+    // Weather *weather;
     // 饼图相关成员函数
     QPieSeries* createClosureReleaseSeries();
     QPieSeries* createFaultAccidentSeries();
 
 public:
     // 天气信息接口方法
-    void setWeatherInfo(const QString &weather, const QString &temp, const QString &humidity, const QString &wind);
-    void setWeatherIcon(const QString &iconPath);
-    QString getWeatherInfo() const;
-    QString getTemperature() const;
-    QString getHumidity() const;
-    QString getWind() const;
-    QLabel* createInfoLabel(const QString &style);
+    // (方法声明已迁移至Weather类)
 };
 
 #endif // INDEX_H

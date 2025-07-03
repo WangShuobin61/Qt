@@ -52,9 +52,6 @@ Widget::Widget(QWidget *parent) :
 
     // 背景图片
     QPalette plt;
-    plt.setBrush(QPalette::Background, \
-                 QBrush(QPixmap(QString(":/new/prefix1/imgs/bg.png")).scaled(800, 600)));
-    setPalette(plt);
 
     // 信号与槽
     connect(okBtn, &QPushButton::clicked, this, &Widget::onPushButton);

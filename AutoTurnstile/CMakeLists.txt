@@ -6,6 +6,15 @@ find_package(Qt6 6.5 REQUIRED COMPONENTS Core Widgets Charts Sql)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+set(CMAKE_AUTOMOC ON)       # 自动处理moc
+set(CMAKE_AUTORCC ON)       # 自动处理资源文件
+set(CMAKE_AUTOUIC ON)       # 自动处理UI文件
+
+# 添加资源文件
+set(RESOURCES
+    resources.qrc
+)
+
 qt_standard_project_setup()
 
 qt_add_executable(AutoTurnstile
@@ -20,8 +29,10 @@ qt_add_executable(AutoTurnstile
     turnstile.h turnstile.cpp
     resources.qrc
     database.h database.cpp
-    resources/map/CN_map.jpg
+
     map.h map.cpp
+    img.qrc
+    weather.h weather.cpp
 )
 
 target_link_libraries(AutoTurnstile

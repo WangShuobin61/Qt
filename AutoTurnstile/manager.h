@@ -4,6 +4,7 @@
 
 #include "basewindow.h"
 #include "database.h"
+#include "map.h"
 #include <QLabel>
 #include <QPushButton>
 #include <QTableWidget>
@@ -38,13 +39,13 @@ private:
     QTableWidget *userTable;
 
     // 在Manager类私有成员部分添加
+    QLineEdit *deviceCode;
     QLineEdit *deviceName;
     QLineEdit *geoLocation;
     QLineEdit *deviceIP;
     QSpinBox *devicePort;
     QLineEdit *videoIP;
     QSpinBox *videoPort;
-    // 修改备注字段类型
     QLineEdit *remarks;
     QPushButton *submitButton;
 };

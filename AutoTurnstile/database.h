@@ -12,9 +12,9 @@ public:
     database();
     
     bool initDatabase();
-    bool insertDevice(const QString &name, const QString &location, const QString &devIP, quint16 devPort, const QString &videoIP, quint16 videoPort, const QString &remark);
+    bool insertDevice(const int &deviceCode, const QString &name, const QString &location, const QString &devIP, quint16 devPort, const QString &videoIP, quint16 videoPort, const QString &remark);
     QList<QStringList> getDevices(int limit = 99);
-    bool deleteDevice(const QString &name);
+    bool deleteDevice(int deviceCode);
 
 private:
     QSqlDatabase m_db;

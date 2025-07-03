@@ -141,6 +141,7 @@ void Manager::setupUI()
     formLayout->addWidget(addDeviceLabel);
 
     // 创建输入字段
+    QLineEdit *deviceCode = new QLineEdit();
     QLineEdit *deviceName = new QLineEdit();
     QLineEdit *geoLocation = new QLineEdit();
     QLineEdit *deviceIP = new QLineEdit();
@@ -156,8 +157,8 @@ void Manager::setupUI()
     QLineEdit *remarks = new QLineEdit();
 
     // 添加字段到布局
-    QStringList labels = {"设备名称", "地理位置", "设备IP", "设备端口", "视频IP", "视频端口", "备注"};
-    QList<QWidget*> fields = {deviceName, geoLocation, deviceIP, devicePort, videoIP, videoPort, remarks};
+    QStringList labels = {"设备编码","设备名称", "地理位置", "设备IP", "设备端口", "视频IP", "视频端口", "备注"};
+    QList<QWidget*> fields = {deviceCode, deviceName, geoLocation, deviceIP, devicePort, videoIP, videoPort, remarks};
 
     for(int i=0; i<labels.size(); i++) {
         // 调整表单布局为水平排列
@@ -216,11 +217,12 @@ void Manager::setupUI()
     connect(deleteButton, &QPushButton::clicked, [=]() {
         database db;
         if(db.initDatabase()) {
-            bool success = db.deleteDevice(deviceName->text());
+            bool success = db.deleteDevice(deviceCode->text().toInt());
             if(success) {
                 qDebug() << "设备删除成功";
                 loadDeviceData();
-                deviceName->clear();
+                deviceCode->clear();
+    deviceName->clear();
             }
         }
     });
@@ -233,6 +235,9 @@ void Manager::setupUI()
         database db;  // 改为局部变量避免静态对象生命周期问题
         if(db.initDatabase()) {
             bool success = db.insertDevice(
+                // 输入验证
+
+                deviceCode->text().toInt(),
                 deviceName->text(),
                 geoLocation->text(),
                 deviceIP->text(),
@@ -246,6 +251,7 @@ void Manager::setupUI()
                 qDebug() << "设备信息已成功保存至数据库";
                 loadDeviceData();  // 刷新表格数据
                 // 清空表单字段
+                deviceCode->clear(),
                 deviceName->clear();
                 geoLocation->clear();
                 deviceIP->clear();
