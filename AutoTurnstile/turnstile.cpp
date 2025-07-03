@@ -7,7 +7,7 @@
  * - 网络和视频端口设为0表示未配置端口
  * - 字符串成员初始化为空字符串
  */
-turnstile::turnstile() 
+turnstile::turnstile()
     : latitude_(0.0),
       longitude_(0.0),
       devicePort_(0),

@@ -7,7 +7,7 @@
 Map::Map(QWidget *parent) : QGraphicsView(parent) {
     scene = new QGraphicsScene(this);
     setScene(scene);
-    
+
     // 加载中国地图
     // 使用资源系统路径
     // 加载地图资源并验证
@@ -38,7 +38,7 @@ Map::Map(QWidget *parent) : QGraphicsView(parent) {
         scene->setSceneRect(mapItem->boundingRect());
         this->centerOn(scene->sceneRect().center());  // 默认居中设置
     }
-    
+
     // 启用鼠标追踪
     setDragMode(ScrollHandDrag);
     setTransformationAnchor(AnchorUnderMouse);
@@ -49,7 +49,7 @@ void Map::wheelEvent(QWheelEvent *event) {
     // 缩放控制
     double factor = (event->angleDelta().y() > 0) ? 1.1 : 0.9;
     scale(factor, factor);
-    
+
     // 更新标记位置
     for(auto &marker : markers) {
         QPointF geoPos = marker->data(0).toPointF();
@@ -88,22 +88,10 @@ void Map::addTurnstileMarker(const turnstile &ts) {
     // 保持标记大小不随缩放改变
     QGraphicsEllipseItem *marker = scene->addEllipse(-3, -3, 6, 6, QPen(Qt::red, 2), QBrush(Qt::darkRed));
     marker->setFlag(QGraphicsItem::ItemIgnoresTransformations, true);
-    // 创建闸机标记
-    //QGraphicsEllipseItem *marker = scene->addEllipse(-5, -5, 10, 10, QPen(Qt::red), QBrush(Qt::darkRed));
-    // 保留3位小数精度
-    double lat = qRound(ts.latitude() * 1000) / 1000.0;
-    double lng = qRound(ts.longitude() * 1000) / 1000.0;
-    marker->setPos(geoToScene(QPointF(lng, lat)));
-    
-    // 存储原始经纬度
-    marker->setData(0, QPointF(ts.longitude(), ts.latitude()));
-    markers.append(marker);
+
 }
 
-void centerWithRatioOffset(QGraphicsView* view, double xRatio, double yRatio)
-{
-    QPointF center = view->mapToScene(view->viewport()->rect().center());
-    QRectF sceneRect = view->sceneRect();
-    QPointF offset(sceneRect.width() * xRatio, sceneRect.height() * yRatio);
-    view->centerOn(center + offset);
-}
+
+
+
+

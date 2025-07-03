@@ -47,8 +47,8 @@ public:
 private:
     // 成员变量
     QString deviceName_;   // 设备名称
-    double latitude_;       // 纬度
-    double longitude_;      // 经度
+    double latitude_;       // y坐标
+    double longitude_;      // x坐标
     QString deviceIP_;      // 设备通信IP
     quint16 devicePort_;    // 设备通信端口
     QString videoIP_;       // 视频流IP

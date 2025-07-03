@@ -158,7 +158,7 @@ void Manager::setupUI()
     QLineEdit *remarks = new QLineEdit();
 
     // 添加字段到布局
-    QStringList labels = {"设备编码","设备名称", "地理位置", "设备IP", "设备端口", "视频IP", "视频端口", "备注"};
+    QStringList labels = {"设备编码","设备名称", "相对位置", "设备IP", "设备端口", "视频IP", "视频端口", "备注"};
     QList<QWidget*> fields = {deviceCode, deviceName, geoLocation, deviceIP, devicePort, videoIP, videoPort, remarks};
 
     for(int i=0; i<labels.size(); i++) {
@@ -253,7 +253,7 @@ void Manager::setupUI()
                 loadDeviceData();  // 刷新表格数据
                 // 清空表单字段
                 deviceCode->clear(),
-                    deviceName->clear();
+                deviceName->clear();
                 geoLocation->clear();
                 deviceIP->clear();
                 devicePort->clear();
@@ -304,7 +304,7 @@ void Manager::setupUI()
                              "}");
 
     // 设置表格表头
-    QStringList headers = {"设备编码", "设备名称", "地理位置", "设备IP", "设备端口",
+    QStringList headers = {"设备编码", "设备名称", "相对位置", "设备IP", "设备端口",
                            "视频IP", "视频端口", "备注", "创建时间"};
     userTable->setHorizontalHeaderLabels(headers);
 
