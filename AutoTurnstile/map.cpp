@@ -14,7 +14,7 @@ Map::Map(QWidget *parent) : QGraphicsView(parent) {
     QPixmap chinaMap;
     QImage image;
     //QFile file("D:\\astu\\Qt\\AutoTurnstile\\resources\\map\\CN_map.jpg");
-    QFile file(":/resources/map/CN_map.jpg");
+    QFile file(":/resources/map/CN_map_low.jpg");
     if (file.open(QIODevice::ReadOnly)) {
         QByteArray data = file.readAll();
         image = QImage::fromData(data);
@@ -36,6 +36,7 @@ Map::Map(QWidget *parent) : QGraphicsView(parent) {
     } else {
         QGraphicsPixmapItem *mapItem = scene->addPixmap(chinaMap);
         scene->setSceneRect(mapItem->boundingRect());
+        this->centerOn(scene->sceneRect().center());  // 默认居中设置
     }
     
     // 启用鼠标追踪
@@ -84,12 +85,25 @@ QPointF Map::geoToScene(const QPointF &geoCoord) const {
 }
 
 void Map::addTurnstileMarker(const turnstile &ts) {
+    // 保持标记大小不随缩放改变
+    QGraphicsEllipseItem *marker = scene->addEllipse(-3, -3, 6, 6, QPen(Qt::red, 2), QBrush(Qt::darkRed));
+    marker->setFlag(QGraphicsItem::ItemIgnoresTransformations, true);
     // 创建闸机标记
-    QGraphicsEllipseItem *marker = scene->addEllipse(-5, -5, 10, 10, 
-        QPen(Qt::red), QBrush(Qt::darkRed));
-    marker->setPos(geoToScene(QPointF(ts.longitude(), ts.latitude())));
+    //QGraphicsEllipseItem *marker = scene->addEllipse(-5, -5, 10, 10, QPen(Qt::red), QBrush(Qt::darkRed));
+    // 保留3位小数精度
+    double lat = qRound(ts.latitude() * 1000) / 1000.0;
+    double lng = qRound(ts.longitude() * 1000) / 1000.0;
+    marker->setPos(geoToScene(QPointF(lng, lat)));
     
     // 存储原始经纬度
     marker->setData(0, QPointF(ts.longitude(), ts.latitude()));
     markers.append(marker);
+}
+
+void centerWithRatioOffset(QGraphicsView* view, double xRatio, double yRatio)
+{
+    QPointF center = view->mapToScene(view->viewport()->rect().center());
+    QRectF sceneRect = view->sceneRect();
+    QPointF offset(sceneRect.width() * xRatio, sceneRect.height() * yRatio);
+    view->centerOn(center + offset);
 }

@@ -2,7 +2,6 @@
 #define INDEX_H
 
 #include "basewindow.h"
-#include "map.h"
 #include <QPushButton>
 #include <QLabel>
 #include <QGridLayout>
@@ -44,8 +43,8 @@ private:
     QPieSeries* createFaultAccidentSeries();
 
 public:
-    // 天气信息接口方法
-    // (方法声明已迁移至Weather类)
+        // 天气信息接口方法
+        // (方法声明已迁移至Weather类)
 };
 
 #endif // INDEX_H

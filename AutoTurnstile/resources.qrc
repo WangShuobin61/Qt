@@ -10,5 +10,6 @@
         <file>resources/weather/snow.png</file>
         <file>resources/weather/cloudy_day.png</file>
         <file>resources/weather/moderate_rain.png</file>
+        <file>resources/map/CN_map_low.jpg</file>
     </qresource>
 </RCC>

@@ -20,6 +20,7 @@ protected:
     void wheelEvent(QWheelEvent *event) override;
     void mousePressEvent(QMouseEvent *event) override;
     void mouseMoveEvent(QMouseEvent *event) override;
+    void centerWithRatioOffset(QGraphicsView* view, double xRatio, double yRatio);
 
 private:
     QGraphicsScene *scene;

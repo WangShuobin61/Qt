@@ -122,6 +122,7 @@ void Manager::setupUI()
     rightLayout->setSpacing(10);
     rightLayout->setContentsMargins(0, 0, 0, 0);
 
+
     // 标题操作容器
     QWidget *titleActionContainer = new QWidget(rightContainer);
     titleActionContainer->setStyleSheet("border: 1px solid #465691;");
@@ -177,16 +178,16 @@ void Manager::setupUI()
 
         // 统一设置控件样式
         QString commonStyle = "QFrame, QLabel, QLineEdit, QSpinBox, QTextEdit, QPushButton {"
-        "    border: 1px solid #0f214f;"
-        "    border-radius: 3px;"
-        "    padding: 2px;"
-        "    min-height: 12px;"
-        "}";
+                              "    border: 1px solid #0f214f;"
+                              "    border-radius: 3px;"
+                              "    padding: 2px;"
+                              "    min-height: 12px;"
+                              "}";
 
         leftActionCol->setStyleSheet(commonStyle +
-        "QLabel { color: #8f9bb3; min-width: 80px; }"
-        "QLineEdit, QSpinBox { background: #1a2b5a; color: white; }"
-        "QTextEdit { min-height: 60px; }");
+                                     "QLabel { color: #8f9bb3; min-width: 80px; }"
+                                     "QLineEdit, QSpinBox { background: #1a2b5a; color: white; }"
+                                     "QTextEdit { min-height: 60px; }");
     }
 
     // 在表单字段后添加弹性空间
@@ -203,11 +204,11 @@ void Manager::setupUI()
     // 提交按钮
     QPushButton *submitButton = new QPushButton("提交");
     submitButton->setStyleSheet("QPushButton { background-color: #1fa060; color: white; padding: 8px 15px; border-radius: 4px; }"
-                               "QPushButton:hover { background-color: #1a8550; }");
+                                "QPushButton:hover { background-color: #1a8550; }");
     // 删除按钮
     QPushButton *deleteButton = new QPushButton("删除");
     deleteButton->setStyleSheet("QPushButton { background-color: #e74c3c; color: white; padding: 8px 15px; border-radius: 4px; }"
-                               "QPushButton:hover { background-color: #c0392b; }");
+                                "QPushButton:hover { background-color: #c0392b; }");
 
     buttonLayout->addWidget(submitButton);
     buttonLayout->addWidget(deleteButton);
@@ -222,7 +223,7 @@ void Manager::setupUI()
                 qDebug() << "设备删除成功";
                 loadDeviceData();
                 deviceCode->clear();
-    deviceName->clear();
+                deviceName->clear();
             }
         }
     });
@@ -245,14 +246,14 @@ void Manager::setupUI()
                 videoIP->text(),
                 videoPort->value(),
                 remarks->text()
-            );
+                );
 
             if(success) {
                 qDebug() << "设备信息已成功保存至数据库";
                 loadDeviceData();  // 刷新表格数据
                 // 清空表单字段
                 deviceCode->clear(),
-                deviceName->clear();
+                    deviceName->clear();
                 geoLocation->clear();
                 deviceIP->clear();
                 devicePort->clear();
@@ -269,6 +270,14 @@ void Manager::setupUI()
 
     // 右侧列（占75%）
     QWidget *rightActionCol = new QWidget(titleActionContainer);
+
+    QVBoxLayout *mapLayout = new QVBoxLayout(rightActionCol);
+    Map *mapWidget = new Map(rightActionCol);
+    //mapWidget->setMinimumSize(800, 600);
+    mapWidget->scale(0.5, 0.5);
+    mapWidget->centerOn(mapWidget->mapToScene(mapWidget->viewport()->rect().center()) + QPointF(700,-260));
+    mapLayout->addWidget(mapWidget);
+
     rightActionCol->setStyleSheet("background-color: transparent;");
     titleActionLayout->addWidget(rightActionCol, 3);
 
@@ -296,7 +305,7 @@ void Manager::setupUI()
 
     // 设置表格表头
     QStringList headers = {"设备编码", "设备名称", "地理位置", "设备IP", "设备端口",
-                          "视频IP", "视频端口", "备注", "创建时间"};
+                           "视频IP", "视频端口", "备注", "创建时间"};
     userTable->setHorizontalHeaderLabels(headers);
 
     // 设置创建时间列格式

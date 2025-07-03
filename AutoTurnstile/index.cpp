@@ -1,6 +1,7 @@
 #include "index.h"
 #include "manager.h"
 #include "weather.h"
+#include "map.h"
 #include <QDebug>
 #include <QScreen>
 #include <QApplication>
@@ -57,108 +58,108 @@ void Index::setupUI()
     leftLayout->setContentsMargins(0, 0, 0, 10);
 
     // 添加4个格子
-for(int i = 0; i < 4; i++)
-{
-    if (i == 0) { // 使用Weather类创建天气组件
-        // 天气模块对象
-        //Weather *weather;
-        // 初始化天气模块
-        //weather = new Weather(leftContainer);
-        //leftLayout->insertWidget(0, weather->weatherIconLabel()->parentWidget());
-    }
-    else if (i == 1 || i == 2) {
-        // 创建饼图容器
-        QWidget *chartContainer = new QWidget(leftContainer);
-        chartContainer->setStyleSheet("border: 1px solid #2c3c76; background: transparent;");
-        QVBoxLayout *chartLayout = new QVBoxLayout(chartContainer);
-        chartLayout->setSpacing(5);
-        chartLayout->setContentsMargins(0, 0, 0, 0);
-
-        // 创建标题标签
-        QString chartTitle;
-        QPieSeries *series = new QPieSeries();
-
-        if (i == 1) {
-            // "封闭/放行统计"饼图
-            chartTitle = "封闭/放行统计";
-
-            // 添加图例数据
-            QPieSlice *sliceClose = series->append("匝道封闭", 35);
-            sliceClose->setColor(QColor("#e74c3c")); // 红色
-            sliceClose->setLabelVisible(true);
-
-            QPieSlice *sliceOpen = series->append("匝道放行", 65);
-            sliceOpen->setColor(QColor("#2ecc71")); // 绿色
-            sliceOpen->setLabelVisible(true);
-
-        } else if (i == 2) {
-            // "故障/事故统计"饼图
-            chartTitle = "故障/事故统计";
-
-            // 添加图例数据
-            QPieSlice *sliceError = series->append("通信异常", 15);
-            sliceError->setColor(QColor("#f1c40f")); // 黄色
-            sliceError->setLabelVisible(true);
-
-            QPieSlice *sliceFault = series->append("故障", 10);
-            sliceFault->setColor(QColor("#e67e22")); // 橙色
-            sliceFault->setLabelVisible(true);
-
-            QPieSlice *sliceNormal = series->append("正常", 75);
-            sliceNormal->setColor(QColor("#27ae60")); // 深绿
-            sliceNormal->setLabelVisible(true);
+    for(int i = 0; i < 4; i++)
+    {
+        if (i == 0) { // 使用Weather类创建天气组件
+            // 天气模块对象
+            //Weather *weather;
+            // 初始化天气模块
+            //weather = new Weather(leftContainer);
+            //leftLayout->insertWidget(0, weather->weatherIconLabel()->parentWidget());
         }
+        else if (i == 1 || i == 2) {
+            // 创建饼图容器
+            QWidget *chartContainer = new QWidget(leftContainer);
+            chartContainer->setStyleSheet("border: 1px solid #2c3c76; background: transparent;");
+            QVBoxLayout *chartLayout = new QVBoxLayout(chartContainer);
+            chartLayout->setSpacing(5);
+            chartLayout->setContentsMargins(0, 0, 0, 0);
 
-        // 设置饼图标签样式
-        series->setLabelsVisible(false);
-        series->setLabelsPosition(QPieSlice::LabelOutside);
+            // 创建标题标签
+            QString chartTitle;
+            QPieSeries *series = new QPieSeries();
 
-        // 创建图表
-        QChart *chart = new QChart();//设置图表大小
-        chart->addSeries(series);//设置图表大小
-        //chart->setTitle(chartTitle);//设置图表标题
-        chart->setTitleFont(QFont("微软雅黑", 10, QFont::Bold));
-        chart->setTitleBrush(Qt::white);
-        chart->legend()->setVisible(true);//设置图例不可见
-        chart->legend()->setAlignment(Qt::AlignBottom);
-        chart->legend()->setLabelColor(Qt::white);
-        chart->setBackgroundVisible(false);//设置图表背景透明
+            if (i == 1) {
+                // "封闭/放行统计"饼图
+                chartTitle = "封闭/放行统计";
 
-        // 创建图表视图
-        QChartView *chartView = new QChartView(chart);
-        chartView->setRenderHint(QPainter::Antialiasing);
-        chartView->setStyleSheet("background: transparent; border: none;");
+                // 添加图例数据
+                QPieSlice *sliceClose = series->append("匝道封闭", 35);
+                sliceClose->setColor(QColor(0xe74c3c));  // 红色
+                sliceClose->setLabelVisible(true);
 
-        // 创建标题标签
-        QLabel *titleLabel = new QLabel(chartTitle, chartContainer);
-        titleLabel->setStyleSheet("color: white; font-size: 14px; font-weight: bold; background: transparent; border: 1px solid #0f214f; margin: 5px 1px 1px 1px;");
-    titleLabel->setContentsMargins(0, 0, 0, 0);
-        titleLabel->setAlignment(Qt::AlignCenter);
-        titleLabel->setMinimumHeight(25);
+                QPieSlice *sliceOpen = series->append("匝道放行", 65);
+                sliceOpen->setColor(QColor(0x2ecc71));   // 绿色
+                sliceOpen->setLabelVisible(true);
 
-        // 分隔线
-        QFrame *divider = new QFrame(chartContainer);
-        divider->setFrameShape(QFrame::HLine);
-        divider->setStyleSheet("background-color: #2c3c76; margin:0 5px;");
-        divider->setFixedHeight(1);
+            } else if (i == 2) {
+                // "故障/事故统计"饼图
+                chartTitle = "故障/事故统计";
 
-        // 添加组件到布局
-        chartLayout->addWidget(titleLabel);
-        chartLayout->addWidget(divider);
-        chartLayout->addWidget(chartView);
+                // 添加图例数据
+                QPieSlice *sliceError = series->append("通信异常", 15);
+                sliceError->setColor(QColor(0xf1c40f)); // 黄色
+                sliceError->setLabelVisible(true);
 
-        // 设置饼图容器比例
-        chartContainer->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
-        QHBoxLayout* chartWrapperLayout = new QHBoxLayout();
-        chartWrapperLayout->addWidget(chartContainer, 20);
-        leftLayout->addLayout(chartWrapperLayout, 1);
+                QPieSlice *sliceFault = series->append("故障", 10);
+                sliceFault->setColor(QColor(0xe67e22)); // 橙色
+                sliceFault->setLabelVisible(true);
+
+                QPieSlice *sliceNormal = series->append("正常", 75);
+                sliceNormal->setColor(QColor(0x27ae60)); // 深绿
+                sliceNormal->setLabelVisible(true);
+            }
+
+            // 设置饼图标签样式
+            series->setLabelsVisible(false);
+            series->setLabelsPosition(QPieSlice::LabelOutside);
+
+            // 创建图表
+            QChart *chart = new QChart();//设置图表大小
+            chart->addSeries(series);//设置图表大小
+            //chart->setTitle(chartTitle);//设置图表标题
+            chart->setTitleFont(QFont("微软雅黑", 10, QFont::Bold));
+            chart->setTitleBrush(Qt::white);
+            chart->legend()->setVisible(true);//设置图例不可见
+            chart->legend()->setAlignment(Qt::AlignBottom);
+            chart->legend()->setLabelColor(Qt::white);
+            chart->setBackgroundVisible(false);//设置图表背景透明
+
+            // 创建图表视图
+            QChartView *chartView = new QChartView(chart);
+            chartView->setRenderHint(QPainter::Antialiasing);
+            chartView->setStyleSheet("background: transparent; border: none;");
+
+            // 创建标题标签
+            QLabel *titleLabel = new QLabel(chartTitle, chartContainer);
+            titleLabel->setStyleSheet("color: white; font-size: 14px; font-weight: bold; background: transparent; border: 1px solid #0f214f; margin: 5px 1px 1px 1px;");
+            titleLabel->setContentsMargins(0, 0, 0, 0);
+            titleLabel->setAlignment(Qt::AlignCenter);
+            titleLabel->setMinimumHeight(25);
+
+            // 分隔线
+            QFrame *divider = new QFrame(chartContainer);
+            divider->setFrameShape(QFrame::HLine);
+            divider->setStyleSheet("background-color: #2c3c76; margin:0 5px;");
+            divider->setFixedHeight(1);
+
+            // 添加组件到布局
+            chartLayout->addWidget(titleLabel);
+            chartLayout->addWidget(divider);
+            chartLayout->addWidget(chartView);
+
+            // 设置饼图容器比例
+            chartContainer->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+            QHBoxLayout* chartWrapperLayout = new QHBoxLayout();
+            chartWrapperLayout->addWidget(chartContainer, 20);
+            leftLayout->addLayout(chartWrapperLayout, 1);
+        }
+        else { // 其他格子保持原样
+            QWidget *cell = new QWidget(leftContainer);
+            cell->setStyleSheet("border: 1px solid #2c3c76;");
+            leftLayout->addWidget(cell, 1);
+        }
     }
-    else { // 其他格子保持原样
-        QWidget *cell = new QWidget(leftContainer);
-        cell->setStyleSheet("border: 1px solid #2c3c76;");
-        leftLayout->addWidget(cell, 1);
-    }
-}
 
     contentLayout->addWidget(leftContainer, 15);
 
@@ -167,6 +168,8 @@ for(int i = 0; i < 4; i++)
     QVBoxLayout *mapLayout = new QVBoxLayout(centerContainer);
     Map *mapWidget = new Map(centerContainer);
     mapWidget->setMinimumSize(800, 600);
+    mapWidget->scale(0.5, 0.5);  // 设置缩放
+    mapWidget->centerOn(mapWidget->mapToScene(mapWidget->viewport()->rect().center()) + QPointF(700,-260));  // 使用视图坐标系进行偏移
     mapLayout->addWidget(mapWidget);
     contentLayout->addWidget(centerContainer, 70);
 

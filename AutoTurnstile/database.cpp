@@ -12,7 +12,7 @@ database::database() {
 bool database::initDatabase() {
     QDir().mkpath("db");
     m_db.setDatabaseName("db/gate.db");
-    
+
     if (!m_db.open()) {
         qDebug() << "Database error:" << m_db.lastError();
         return false;
@@ -20,16 +20,16 @@ bool database::initDatabase() {
 
     QSqlQuery query;
     bool ok = query.exec("CREATE TABLE IF NOT EXISTS devices ("
-                "id INTEGER PRIMARY KEY,"
-                "name TEXT NOT NULL,"
-                "location TEXT,"
-                "dev_ip TEXT NOT NULL,"
-                "dev_port INTEGER NOT NULL,"
-                "video_ip TEXT,"
-                "video_port INTEGER,"
-                "remark TEXT,"
-                "create_time DATETIME DEFAULT CURRENT_TIMESTAMP)");
-    
+                         "id INTEGER PRIMARY KEY,"
+                         "name TEXT NOT NULL,"
+                         "location TEXT,"
+                         "dev_ip TEXT NOT NULL,"
+                         "dev_port INTEGER NOT NULL,"
+                         "video_ip TEXT,"
+                         "video_port INTEGER,"
+                         "remark TEXT,"
+                         "create_time DATETIME DEFAULT CURRENT_TIMESTAMP)");
+
     if (!ok) qDebug() << "Create table error:" << query.lastError();
     return ok;
 }
@@ -40,7 +40,7 @@ QList<QStringList> database::getDevices(int limit) {
     QSqlQuery query;
     query.prepare("SELECT * FROM devices ORDER BY create_time DESC LIMIT ?");
     query.addBindValue(limit);
-    
+
     if(query.exec()) {
         while(query.next()) {
             QStringList row;
@@ -60,7 +60,7 @@ bool database::deleteDevice(int deviceCode) {
     QSqlQuery query;
     query.prepare("DELETE FROM devices WHERE id = ?");
     query.addBindValue(deviceCode);
-    
+
     bool ok = query.exec();
     if (!ok) qDebug() << "Delete error:" << query.lastError().text() << "Code:" << deviceCode;
     return ok;
@@ -79,7 +79,7 @@ bool database::insertDevice(const int &deviceCode, const QString &name, const QS
     query.addBindValue(videoIP);
     query.addBindValue(videoPort);
     query.addBindValue(remark);
-    
+
     bool ok = query.exec();
     if (!ok) qDebug() << "Insert error:" << query.lastError();
     return ok;
