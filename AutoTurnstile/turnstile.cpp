@@ -34,7 +34,7 @@ void turnstile::setDeviceName(const QString &name) {
 
 // ================= 地理坐标访问方法 =================
 /**
- * @brief 获取纬度坐标
+ * @brief 获取y坐标
  * @return 当前纬度值（-90~90度）
  * @note 0.0表示未设置有效位置
  */
@@ -43,7 +43,7 @@ double turnstile::latitude() const {
 }
 
 /**
- * @brief 获取经度坐标
+ * @brief 获取x坐标
  * @return 当前经度值（-180~180度）
  * @note 0.0表示未设置有效位置
  */
@@ -58,8 +58,8 @@ double turnstile::longitude() const {
  * @throw 可添加参数验证（如范围检查）
  */
 void turnstile::setGeoLocation(double lat, double lng) {
-    latitude_ = lat;   // 北纬为正数，南纬为负数
-    longitude_ = lng;  // 东经为正数，西经为负数
+    latitude_ = lat;   // y轴，原点为图片左下角，向上为正
+    longitude_ = lng;  // x轴，原点为图片左下角，向右为正
 }
 
 // ================= 网络配置访问方法 =================
