@@ -53,7 +53,7 @@ void Map::wheelEvent(QWheelEvent *event) {
     // 更新标记位置
     for(auto &marker : markers) {
         QPointF geoPos = marker->data(0).toPointF();
-        marker->setPos(geoToScene(geoPos));
+        marker->setPos(sceneToPixel(geoPos));
     }
 }
 
@@ -77,21 +77,22 @@ void Map::mouseMoveEvent(QMouseEvent *event) {
     QGraphicsView::mouseMoveEvent(event);
 }
 
-QPointF Map::geoToScene(const QPointF &geoCoord) const {
-    // 将经纬度转换为场景坐标
-    qreal x = ((geoCoord.x() - 69.197) / geoRange.width()) * scene->width();
-    qreal y = (1 - (geoCoord.y() - 2.984) / geoRange.height()) * scene->height();
-    return QPointF(x, y);
+// QPointF Map::geoToScene(const QPointF &geoCoord) const {
+//     // 将经纬度转换为场景坐标
+//     qreal x = ((geoCoord.x() - 69.197) / geoRange.width()) * scene->width();
+//     qreal y = (1 - (geoCoord.y() - 2.984) / geoRange.height()) * scene->height();
+//     return QPointF(x, y);
+// }
+
+QPointF Map::sceneToPixel(const QPointF &scenePos) const {
+    // 直接使用场景坐标作为像素坐标（原点在左下角）
+    return QPointF(scenePos.x(), scene->height() - scenePos.y());
 }
 
-void Map::addTurnstileMarker(const turnstile &ts) {
-    // 保持标记大小不随缩放改变
-    QGraphicsEllipseItem *marker = scene->addEllipse(-3, -3, 6, 6, QPen(Qt::red, 2), QBrush(Qt::darkRed));
-    marker->setFlag(QGraphicsItem::ItemIgnoresTransformations, true);
-
-}
-
-
-
-
-
+// void Map::addTurnstileMarker(const turnstile &ts) {
+//     QGraphicsEllipseItem *marker = scene->addEllipse(-3, -3, 6, 6, QPen(Qt::red, 2), QBrush(Qt::darkRed));
+//     marker->setFlag(QGraphicsItem::ItemIgnoresTransformations, true);
+//     // 使用直接像素坐标
+//     marker->setPos(QPointF(ts.longitude_(), ts.latitude_()));
+//     markers.append(marker);
+// }

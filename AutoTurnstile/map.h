@@ -26,8 +26,7 @@ private:
     QGraphicsScene *scene;
     QPointF lastPanPoint;
     QList<QGraphicsItem*> markers;
-    const QSizeF geoRange = QSizeF(144.830 - 69.197, 54.917 - 2.984); // 经纬度范围
-    QPointF geoToScene(const QPointF &geoCoord) const;
+    QPointF sceneToPixel(const QPointF &scenePos) const;
 };
 
 #endif // MAP_H
