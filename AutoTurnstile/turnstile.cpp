@@ -33,6 +33,7 @@ void turnstile::setDeviceName(const QString &name) {
     deviceName_ = name;  // 直接赋值（QString有隐式共享机制）
 }
 
+
 // ================= 地理坐标访问方法 =================
 /**
  * @brief 获取y坐标
