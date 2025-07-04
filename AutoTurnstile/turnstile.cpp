@@ -1,5 +1,6 @@
 #include "turnstile.h"
 #include "database.h"
+#include "map.h"
 
 /**
  * @brief 默认构造函数，初始化所有成员变量为安全默认值
@@ -9,10 +10,15 @@
  * - 字符串成员初始化为空字符串
  */
 turnstile::turnstile()
-    : latitude_(0.0),//y轴坐标，原点为图片左下角，向上为正
-      longitude_(0.0),//x轴坐标，原点为图片左下角，向右为正
+    : deviceCode_(""),
+      deviceName_(""),
+      latitude_(0.0),
+      longitude_(0.0),
+      deviceIP_(""),
       devicePort_(0),
+      videoIP_(""),
       videoPort_(0),
+      remark_(""),
       creationTime_(QDateTime::currentDateTime()) {}
 
 // ================= 设备名称访问方法 =================
@@ -55,8 +61,8 @@ double turnstile::longitude() const {
 
 /**
  * @brief 设置地理坐标
- * @param lat 纬度值（GPS标准）
- * @param lng 经度值（GPS标准）
+ * @param lat // y轴，原点为图片左下角，向上为正
+ * @param lng // x轴，原点为图片左下角，向右为正
  * @throw 可添加参数验证（如范围检查）
  */
 void turnstile::setGeoLocation(double lat, double lng) {
@@ -152,7 +158,13 @@ void turnstile::setDeviceCode(const QString &code) {
 // 静态成员初始化
 QMap<QString, turnstile*> turnstile::instances_;
 
-// 数据库加载方法实现
+// 清理所有实例
+void turnstile::deleteAllInstances() {
+    qDeleteAll(instances_);
+    instances_.clear();
+}
+
+// 数据库加载方法实现,从数据库加载对象
 QMap<QString, turnstile*> turnstile::loadFromDatabase() {
     database db;
     if(db.initDatabase()) {
@@ -166,18 +178,11 @@ QMap<QString, turnstile*> turnstile::loadFromDatabase() {
                 ts->setGeoLocation(geo[0].toDouble(), geo[1].toDouble());
             }
             ts->setNetworkConfig(device[3], device[4].toUShort());
-            ts->setVideoConfig(device[6], device[7].toUShort());
-            ts->setRemark(device[8]);
+            ts->setVideoConfig(device[5], device[6].toUShort());
+            ts->setRemark(device[7]);
             instances_.insert("t_" + device[0], ts);
         }
     }
-    
-    // 测试代码
-    if(instances_.contains("t_123")) {
-        qDebug() << "设备t_123坐标 - 经度:" << instances_["t_123"]->longitude()
-                 << "纬度:" << instances_["t_123"]->latitude();
-    }
-    
     return instances_;
 }
 

@@ -155,14 +155,6 @@ void Widget::onLoginButtonClicked()
     // 简单验证示例
     if (username == "admin" && password == "123456") {
         qDebug() << "登录成功";
-        auto devices = turnstile::loadFromDatabase();
-        qDebug() << "已加载设备数量:" << devices.size();
-        for(auto it = devices.begin(); it != devices.end(); ++it) {
-            qDebug() << "设备" << it.key() << "信息:"
-                     << "编码:" << it.value()->deviceCode()
-                     << "名称:" << it.value()->deviceName()
-                     << "坐标:" << it.value()->longitude() << "," << it.value()->latitude();
-        }
         Index *indexWindow = new Index();
         indexWindow->show();
         close();

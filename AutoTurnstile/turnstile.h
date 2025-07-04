@@ -43,10 +43,9 @@ public:
     QDateTime creationTime() const;
     void setCreationTime(const QDateTime &time);
 
-
-public:
     // 数据库操作
     static QMap<QString, turnstile*> loadFromDatabase();
+    static void deleteAllInstances();
     
 private:
     // 成员变量

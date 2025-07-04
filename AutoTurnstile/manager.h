@@ -3,8 +3,6 @@
 #define MANAGER_H
 
 #include "basewindow.h"
-#include "database.h"
-#include "map.h"
 #include <QLabel>
 #include <QPushButton>
 #include <QTableWidget>

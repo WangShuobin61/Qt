@@ -7,7 +7,7 @@
 #include <QPixmap>
 #include <QGraphicsView>
 #include <QWheelEvent>
-#include "turnstile.h"
+
 
 class Map : public QGraphicsView {
     Q_OBJECT
@@ -15,7 +15,7 @@ class Map : public QGraphicsView {
 public:
     explicit Map(QWidget *parent = nullptr);
     // 添加测试标记调用保留在.cpp文件
-    void addTurnstileMarker(const turnstile &ts);
+    // void addTurnstileMarker(const turnstile &ts);
     void addMarker(const QPointF &position);
     void updateMarkersPosition();
     

@@ -2,6 +2,7 @@
 #include "manager.h"
 #include "weather.h"
 #include "map.h"
+#include "turnstile.h"
 #include <QDebug>
 #include <QScreen>
 #include <QApplication>
@@ -24,6 +25,21 @@ Index::Index(QWidget *parent)
     weather->setWeatherInfo("晴", "25°C", "45%", "3级西北风");
     weather->setWeatherIcon(":/resources/weather/clear_day.png");
     this->leftLayout->insertWidget(0, weather->weatherIconLabel()->parentWidget());
+    //清除所有实例
+    turnstile::deleteAllInstances();
+    //加载数据库数据，重新实例化对象
+    auto devices = turnstile::loadFromDatabase();
+    qDebug() << "已加载设备数量:" << devices.size();
+    for(auto it = devices.begin(); it != devices.end(); ++it) {
+        qDebug() << "设备" << it.key() << "信息:\n"
+                 << "编码: " << it.value()->deviceCode()
+                 << "名称: " << it.value()->deviceName()
+                 //<< "网络: " << it.value()->deviceIP() << ":" << it.value()->devicePort()
+                 //<< "视频: " << it.value()->videoIP() << ":" << it.value()->videoPort()
+                 << "坐标: " << it.value()->longitude() << "," << it.value()->latitude()
+                 << "备注: " << it.value()->remark()
+                 //<< "创建时间: " << it.value()->creationTime().toString("yyyy-MM-dd hh:mm:ss") 
+    ;}
 }
 
 void Index::setupUI()

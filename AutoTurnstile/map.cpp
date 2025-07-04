@@ -64,7 +64,6 @@ void Map::addMarker(const QPointF &position) {
     marker->setData(0, position);
     marker->setPos(sceneToPixel(position));
     markers.append(marker); 
-
 }
 
 void Map::wheelEvent(QWheelEvent *event) {

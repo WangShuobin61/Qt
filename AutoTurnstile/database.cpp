@@ -9,7 +9,27 @@ database::database() {
 }
 
 //作用：初始化数据库连接
+// void database::closeDatabase() {
+//     if(m_db.isOpen()) {
+//         m_db.close();
+//     }
+//     QSqlDatabase::removeDatabase(QSqlDatabase::defaultConnection);
+// }
+
+// void database::closeDatabase() {
+//     if(m_db.isOpen()) {
+//         m_db.close();
+//         QSqlDatabase::removeDatabase(m_db.connectionName());
+//     }
+// }
+
 bool database::initDatabase() {
+    // 检查连接是否已经建立
+    if (m_db.isValid() && m_db.isOpen()) {
+        // 连接已存在，无需再次初始化
+        return true;
+    }
+    
     QDir().mkpath("db");
     m_db.setDatabaseName("db/gate.db");
 

@@ -3,6 +3,8 @@
 #include "basewindow.h"
 #include "index.h"
 #include "database.h"
+#include "map.h"
+#include "turnstile.h"
 #include <QDebug>
 #include <QSqlDatabase>
 #include <QHeaderView>
@@ -20,6 +22,7 @@ Manager::Manager(QWidget *parent)
     setupUI();
 }
 
+//作用：加载数据库中的设备数据
 void Manager::loadDeviceData() {
     database db;
     if(db.initDatabase()) {
@@ -224,6 +227,11 @@ void Manager::setupUI()
                 loadDeviceData();
                 deviceCode->clear();
                 deviceName->clear();
+                //清除所有实例
+                turnstile::deleteAllInstances();
+                //加载数据库数据，重新实例化对象
+                auto devices = turnstile::loadFromDatabase();
+                qDebug() << "已加载设备数量:" << devices.size();
             }
         }
     });
@@ -236,8 +244,6 @@ void Manager::setupUI()
         database db;  // 改为局部变量避免静态对象生命周期问题
         if(db.initDatabase()) {
             bool success = db.insertDevice(
-                // 输入验证
-
                 deviceCode->text().toInt(),
                 deviceName->text(),
                 geoLocation->text(),
@@ -260,6 +266,11 @@ void Manager::setupUI()
                 videoIP->clear();
                 videoPort->clear();
                 remarks->clear();
+                //清除所有实例
+                turnstile::deleteAllInstances();
+                //加载数据库数据，重新实例化对象
+                auto devices = turnstile::loadFromDatabase();
+                qDebug() << "已加载设备数量:" << devices.size();
             }
         } else {
             qDebug() << "数据库初始化失败";
