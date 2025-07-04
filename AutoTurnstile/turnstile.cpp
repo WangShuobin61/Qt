@@ -1,4 +1,5 @@
 #include "turnstile.h"
+#include "database.h"
 
 /**
  * @brief 默认构造函数，初始化所有成员变量为安全默认值
@@ -8,8 +9,8 @@
  * - 字符串成员初始化为空字符串
  */
 turnstile::turnstile()
-    : latitude_(0.0),
-      longitude_(0.0),
+    : latitude_(0.0),//y轴坐标，原点为图片左下角，向上为正
+      longitude_(0.0),//x轴坐标，原点为图片左下角，向右为正
       devicePort_(0),
       videoPort_(0),
       creationTime_(QDateTime::currentDateTime()) {}
@@ -145,6 +146,31 @@ QString turnstile::deviceCode() const {
 
 void turnstile::setDeviceCode(const QString &code) {
     deviceCode_ = code;
+}
+
+// 静态成员初始化
+QMap<QString, turnstile*> turnstile::instances_;
+
+// 数据库加载方法实现
+QMap<QString, turnstile*> turnstile::loadFromDatabase() {
+    database db;
+    if(db.initDatabase()) {
+        auto devices = db.getDevices();
+        for(const auto& device : devices) {
+            turnstile* ts = new turnstile();
+            ts->setDeviceCode(device[0]);
+            ts->setDeviceName(device[1]);
+            QStringList geo = device[2].split(',');
+            if(geo.count() == 2) {
+                ts->setGeoLocation(geo[0].toDouble(), geo[1].toDouble());
+            }
+            ts->setNetworkConfig(device[3], device[4].toUShort());
+            ts->setVideoConfig(device[6], device[7].toUShort());
+            ts->setRemark(device[8]);
+            instances_.insert("t_" + device[0], ts);
+        }
+    }
+    return instances_;
 }
 
 // 创建时间方法实现

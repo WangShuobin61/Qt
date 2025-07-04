@@ -44,6 +44,10 @@ public:
     void setCreationTime(const QDateTime &time);
 
 
+public:
+    // 数据库操作
+    static QMap<QString, turnstile*> loadFromDatabase();
+    
 private:
     // 成员变量
     QString deviceName_;   // 设备名称
@@ -56,6 +60,9 @@ private:
     QString remark_;        // 附加备注
     QString deviceCode_;     // 设备唯一编码
     QDateTime creationTime_; // 设备创建时间
+    
+    // 实例容器
+    static QMap<QString, turnstile*> instances_;
 };
 
 #endif // TURNSTILE_H

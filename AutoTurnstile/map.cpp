@@ -44,9 +44,9 @@ Map::Map(QWidget *parent) : QGraphicsView(parent) {
     setTransformationAnchor(AnchorUnderMouse);
     setResizeAnchor(AnchorUnderMouse);
 
-    addTestMarker(QPointF(50, 50));
-    addTestMarker(QPointF(4000, 200));
-    addTestMarker(QPointF(1100, 2000));
+    addMarker(QPointF(50, 50));
+    addMarker(QPointF(4000, 200));
+    addMarker(QPointF(1100, 2000));
 }
 
 void Map::updateMarkersPosition() {
@@ -56,7 +56,8 @@ void Map::updateMarkersPosition() {
     }
 }
 
-void Map::addTestMarker(const QPointF &position) {
+//添加标记点
+void Map::addMarker(const QPointF &position) {
     QGraphicsEllipseItem *marker = scene->addEllipse(-8, -8, 16, 16, 
         QPen(Qt::red), QBrush(Qt::red));
     marker->setFlag(QGraphicsItem::ItemIgnoresTransformations);
