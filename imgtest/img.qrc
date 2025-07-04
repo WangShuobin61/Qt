@@ -1,6 +1,0 @@
-<RCC>
-    <qresource prefix="/">
-        <file>resources/weather/多云.png</file>
-        <file alias="open">resources/icons/用户头像.png</file>
-    </qresource>
-</RCC>
