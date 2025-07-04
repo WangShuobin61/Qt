@@ -171,6 +171,13 @@ QMap<QString, turnstile*> turnstile::loadFromDatabase() {
             instances_.insert("t_" + device[0], ts);
         }
     }
+    
+    // 测试代码
+    if(instances_.contains("t_123")) {
+        qDebug() << "设备t_123坐标 - 经度:" << instances_["t_123"]->longitude()
+                 << "纬度:" << instances_["t_123"]->latitude();
+    }
+    
     return instances_;
 }
 
