@@ -60,11 +60,11 @@ void Map::updateMarkersPosition() {
 void Map::addMarker(const QPointF &position) {
     QGraphicsEllipseItem *marker = scene->addEllipse(-8, -8, 16, 16, 
         QPen(Qt::red), QBrush(Qt::red));
-    marker->setFlag(QGraphicsItem::ItemIgnoresTransformations);
-    marker->setData(0, position);
-    marker->setPos(sceneToPixel(position));
-    markers.append(marker); 
-}
+    marker->setFlag(QGraphicsItem::ItemIgnoresTransformations);// 忽略视图变换
+    marker->setData(0, position);// 位置数据
+    marker->setPos(sceneToPixel(position));// 位置
+    markers.append(marker); // 标记列表
+ }
 
 void Map::wheelEvent(QWheelEvent *event) {
     // 缩放控制
