@@ -23,10 +23,10 @@ public:
 
     void updateMarkersPosition();
     void updateMarkersPosition_ts();
-    void onDeviceLoaded(double x, double y);
-    void addMarker(const QPointF &position);
+    //void onDeviceLoaded(double x, double y);
     void addMarker_ts(const turnstile &ts);
-    
+    void addMarker(const QPointF &position);
+
 protected:
     void wheelEvent(QWheelEvent *event) override;
     void mousePressEvent(QMouseEvent *event) override;
@@ -38,7 +38,8 @@ private:
     QGraphicsScene *scene;
     QPointF lastPanPoint;
     QList<QGraphicsItem*> markers;
-    QList<QGraphicsItem*> markers_ts;
+    //QList<QGraphicsItem*> markers_ts;
+    //QList<QGraphicsEllipseItem*> markers;
     QPointF sceneToPixel(const QPointF &scenePos) const;
     QList<QPair<QGraphicsItem*, QGraphicsTextItem*>> markerLabelMap;
 };

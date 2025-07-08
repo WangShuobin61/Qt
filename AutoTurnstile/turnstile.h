@@ -21,9 +21,9 @@ public:
     void setDeviceName(const QString &name);
 
     // 地理位置
-    double latitude() const;
-    double longitude() const;
-    void setGeoLocation(double lat, double lng);
+    double y() const;
+    double x() const;
+    void setGeoLocation(double y, double x);
 
     // 网络配置
     QString deviceIP() const;
@@ -57,8 +57,8 @@ signals:
 private:
     // 成员变量
     QString deviceName_;   // 设备名称
-    int latitude_;       // y坐标
-    int longitude_;      // x坐标
+    int x_;               // x坐标
+    int y_;               // y坐标
     QString deviceIP_;      // 设备通信IP
     quint16 devicePort_;    // 设备通信端口
     QString videoIP_;       // 视频流IP

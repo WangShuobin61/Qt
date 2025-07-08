@@ -20,11 +20,6 @@ Index::Index(QWidget *parent)
     setWindowSizeAndPosition(true); // 设置窗口大小并最大化
     setupUI();
 
-    // 初始化Weather对象
-    Weather *weather = new Weather(this);
-    weather->setWeatherInfo("晴", "25°C", "45%", "3级西北风");
-    weather->setWeatherIcon(":/resources/weather/clear_day.png");
-    this->leftLayout->insertWidget(0, weather->weatherIconLabel()->parentWidget());
     //清除所有实例
     turnstile::deleteAllInstances();
     //加载数据库数据，重新实例化对象
@@ -73,15 +68,18 @@ void Index::setupUI()
     leftLayout->setSpacing(10);
     leftLayout->setContentsMargins(0, 0, 0, 10);
 
-    // 添加4个格子
-    for(int i = 0; i < 4; i++)
+    for(int i = 0; i < 3; i++)  // 修改循环次数为3
     {
-        if (i == 0) { // 使用Weather类创建天气组件
-            // 天气模块对象
-            //Weather *weather;
-            // 初始化天气模块
-            //weather = new Weather(leftContainer);
-            //leftLayout->insertWidget(0, weather->weatherIconLabel()->parentWidget());
+        if (i == 0) {
+            // 初始化Weather对象
+            Weather *weather = new Weather(this);
+            weather->setDeviceInfo("G2京沪高速匝道", "NJ-5623", "南京收费站", "192.168.1.101:8000", "rtsp://192.168.1.101:554", "主出入口设备", "2023-08-15 14:30");
+            weather->setWeatherInfo("晴", "28", "65%", "3级", "东南风", "1500", "0.8", "关闭", "关闭");
+            weather->setWeatherIcon(":/resources/weather/clear_day.png");
+            this->leftLayout->addWidget(weather->weatherIconLabel()->parentWidget(), 6);  // 设置拉伸因子为6
+            // QWidget *weatherWidget = new QWidget(leftContainer);
+            // weatherWidget->setStyleSheet("border: 1px solid #2c3c76;");
+            //leftLayout->addWidget(weather, 6);
         }
         else if (i == 1 || i == 2) {
             // 创建饼图容器
@@ -168,15 +166,9 @@ void Index::setupUI()
             chartContainer->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
             QHBoxLayout* chartWrapperLayout = new QHBoxLayout();
             chartWrapperLayout->addWidget(chartContainer, 20);
-            leftLayout->addLayout(chartWrapperLayout, 1);
-        }
-        else { // 其他格子保持原样
-            QWidget *cell = new QWidget(leftContainer);
-            cell->setStyleSheet("border: 1px solid #2c3c76;");
-            leftLayout->addWidget(cell, 1);
+            leftLayout->addLayout(chartWrapperLayout, 3);  // 调整饼图区域比例为25%
         }
     }
-
     contentLayout->addWidget(leftContainer, 15);
 
     // 中间容器（占70%）

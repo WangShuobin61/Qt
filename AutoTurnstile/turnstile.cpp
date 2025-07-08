@@ -12,8 +12,8 @@
 turnstile::turnstile()
     : deviceCode_(""),
       deviceName_(""),
-      latitude_(0.0),
-      longitude_(0.0),
+      x_(0.0),
+      y_(0.0),
       deviceIP_(""),
       devicePort_(0),
       videoIP_(""),
@@ -46,8 +46,8 @@ void turnstile::setDeviceName(const QString &name) {
  * @return 当前纬度值（-90~90度）
  * @note 0.0表示未设置有效位置
  */
-double turnstile::latitude() const {
-    return latitude_;
+double turnstile::y() const {
+    return y_;
 }
 
 /**
@@ -55,8 +55,8 @@ double turnstile::latitude() const {
  * @return 当前经度值（-180~180度）
  * @note 0.0表示未设置有效位置
  */
-double turnstile::longitude() const {
-    return longitude_;
+double turnstile::x() const {
+    return x_;
 }
 
 /**
@@ -65,9 +65,9 @@ double turnstile::longitude() const {
  * @param lng // x轴，原点为图片左下角，向右为正
  * @throw 可添加参数验证（如范围检查）
  */
-void turnstile::setGeoLocation(double lat, double lng) {
-    latitude_ = lat;   // y轴，原点为图片左下角，向上为正
-    longitude_ = lng;  // x轴，原点为图片左下角，向右为正
+void turnstile::setGeoLocation(double y, double x) {
+    y_ = y;   // y轴，原点为图片左下角，向上为正
+    x_ = x;  // x轴，原点为图片左下角，向右为正
 }
 
 // ================= 网络配置访问方法 =================

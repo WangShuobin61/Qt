@@ -39,7 +39,7 @@ void BaseWindow::setWindowSizeAndPosition(bool maximize)
     QRect screenGeometry = primaryScreen->geometry();
 
     // 计算最小尺寸（屏幕短边分辨率的70%）
-    int minEdge = qMin(screenGeometry.width(), screenGeometry.height()) * 0.7;
+    int minEdge = qMin(screenGeometry.width(), screenGeometry.height()) * 0.70;
     int minWidth = static_cast<int>(minEdge * 16.0 / 9.0);
     int minHeight = minEdge;
     setMinimumSize(minWidth, minHeight);
