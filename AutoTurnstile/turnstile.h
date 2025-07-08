@@ -4,6 +4,10 @@
 #include <QString>
 #include <QDateTime>
 #include <QDebug>
+#include <QApplication>
+
+class QApplication;
+class Map;  // 添加前置声明
 
 class turnstile
 {
@@ -47,11 +51,14 @@ public:
     static QMap<QString, turnstile*> loadFromDatabase();
     static void deleteAllInstances();
     
+signals:
+    void markerRequested(const turnstile& ts);  // 新增信号
+
 private:
     // 成员变量
     QString deviceName_;   // 设备名称
-    double latitude_;       // y坐标
-    double longitude_;      // x坐标
+    int latitude_;       // y坐标
+    int longitude_;      // x坐标
     QString deviceIP_;      // 设备通信IP
     quint16 devicePort_;    // 设备通信端口
     QString videoIP_;       // 视频流IP

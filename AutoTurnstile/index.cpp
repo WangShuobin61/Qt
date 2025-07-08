@@ -30,16 +30,16 @@ Index::Index(QWidget *parent)
     //加载数据库数据，重新实例化对象
     auto devices = turnstile::loadFromDatabase();
     qDebug() << "已加载设备数量:" << devices.size();
-    for(auto it = devices.begin(); it != devices.end(); ++it) {
-        qDebug() << "设备" << it.key() << "信息:\n"
-                 << "编码: " << it.value()->deviceCode()
-                 << "名称: " << it.value()->deviceName()
-                 //<< "网络: " << it.value()->deviceIP() << ":" << it.value()->devicePort()
-                 //<< "视频: " << it.value()->videoIP() << ":" << it.value()->videoPort()
-                 << "坐标: " << it.value()->longitude() << "," << it.value()->latitude()
-                 << "备注: " << it.value()->remark()
-                 //<< "创建时间: " << it.value()->creationTime().toString("yyyy-MM-dd hh:mm:ss") 
-    ;}
+    // for(auto it = devices.begin(); it != devices.end(); ++it) {
+    //     qDebug() << "设备" << it.key() << "信息:\n"
+    //              << "编码: " << it.value()->deviceCode()
+    //              << "名称: " << it.value()->deviceName()
+    //              //<< "网络: " << it.value()->deviceIP() << ":" << it.value()->devicePort()
+    //              //<< "视频: " << it.value()->videoIP() << ":" << it.value()->videoPort()
+    //              << "坐标: " << it.value()->longitude() << "," << it.value()->latitude()
+    //              << "备注: " << it.value()->remark()
+    //              << "创建时间: " << it.value()->creationTime().toString("yyyy-MM-dd hh:mm:ss")
+    // ;}
 }
 
 void Index::setupUI()

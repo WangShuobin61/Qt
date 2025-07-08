@@ -175,12 +175,14 @@ QMap<QString, turnstile*> turnstile::loadFromDatabase() {
             ts->setDeviceName(device[1]);
             QStringList geo = device[2].split(',');
             if(geo.count() == 2) {
-                ts->setGeoLocation(geo[0].toDouble(), geo[1].toDouble());
+                ts->setGeoLocation(geo[0].toInt(), geo[1].toInt());
             }
             ts->setNetworkConfig(device[3], device[4].toUShort());
             ts->setVideoConfig(device[5], device[6].toUShort());
             ts->setRemark(device[7]);
             instances_.insert("t_" + device[0], ts);
+            //类的对象传递到map
+            getGlobalMap().addMarker_ts(*ts);
         }
     }
     return instances_;
