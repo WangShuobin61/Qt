@@ -2,6 +2,7 @@
 #define INDEX_H
 
 #include "basewindow.h"
+#include "turnstile.h"
 #include <QPushButton>
 #include <QLabel>
 #include <QGridLayout>
@@ -29,6 +30,10 @@ private slots:
     void onOpenRampClicked();
     void onCloseRampClicked();
     void onOpenAllClicked();
+    void onOpenLightClicked();
+    void onCloseLightClicked();
+    void onStartCallClicked();
+    void onDeviceCheckboxChanged(int state);
 
 private:
     void setupUI();
@@ -42,6 +47,9 @@ private:
     QPieSeries* createClosureReleaseSeries();
     QPieSeries* createFaultAccidentSeries();
 
+    QVector<QCheckBox*> deviceCheckboxes;  // 存储所有设备复选框
+    QMap<QString, turnstile*> selectedDevices; // 存储选中的设备
+    QMap<QString, turnstile*> devices; // 存储所有设备
 public:
         // 天气信息接口方法
         // (方法声明已迁移至Weather类)

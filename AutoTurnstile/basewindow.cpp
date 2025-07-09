@@ -38,14 +38,14 @@ void BaseWindow::setWindowSizeAndPosition(bool maximize)
     QScreen *primaryScreen = QApplication::primaryScreen();
     QRect screenGeometry = primaryScreen->geometry();
 
-    // 计算最小尺寸（屏幕短边分辨率的70%）
-    int minEdge = qMin(screenGeometry.width(), screenGeometry.height()) * 0.70;
+    // 计算最小尺寸（屏幕短边分辨率的80%）
+    int minEdge = qMin(screenGeometry.width(), screenGeometry.height()) * 0.80;
     int minWidth = static_cast<int>(minEdge * 16.0 / 9.0);
     int minHeight = minEdge;
     setMinimumSize(minWidth, minHeight);
 
-    // 计算初始尺寸（屏幕分辨率的80%）
-    int defaultEdge = qMin(screenGeometry.width(), screenGeometry.height()) * 0.8;
+    // 计算初始尺寸（屏幕分辨率的90%）
+    int defaultEdge = qMin(screenGeometry.width(), screenGeometry.height()) * 0.9;
     int defaultWidth = static_cast<int>(defaultEdge * 16.0 / 9.0);
     int defaultHeight = defaultEdge;
 

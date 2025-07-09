@@ -51,7 +51,7 @@ Map::Map(QWidget *parent) : QGraphicsView(parent) {
 
     // addMarker(QPointF(50.54, 50.635));
     //addMarker(QPointF(100, 100));
-    //addMarker(QPointF(500, 500));
+    addMarker(QPointF(500, 500));
     //addMarker(QPointF(1100.5, 2000.54));
 
 }
@@ -90,17 +90,17 @@ void Map::addMarker_ts(const turnstile &ts) {
 }
 
 // 添加标记点
-// void Map::addMarker(const QPointF &position) {
-//     QGraphicsEllipseItem *marker = scene->addEllipse(-8, -8, 16, 16,QPen(Qt::red), QBrush(Qt::red));
-//     marker->setFlag(QGraphicsItem::ItemIgnoresTransformations);// 忽略视图变换
-//     qDebug() << "坐标匹配：" << position;
-//     marker->setData(0, position);// 位置数据
-//     //marker->setData(0, QPointF(500, 500));
-//     //marker->setPos(QPointF(500, 1000));
-//     //marker->setPos(sceneToPixel(QPointF(550, 1100)));
-//     marker->setPos(sceneToPixel(position));// 位置
-//     markers.append(marker); // 标记列表
-//  }
+void Map::addMarker(const QPointF &position) {
+    QGraphicsEllipseItem *marker = scene->addEllipse(-8, -8, 16, 16,QPen(Qt::red), QBrush(Qt::red));
+    marker->setFlag(QGraphicsItem::ItemIgnoresTransformations);// 忽略视图变换
+    qDebug() << "坐标匹配：" << position;
+    marker->setData(0, position);// 位置数据
+    //marker->setData(0, QPointF(500, 500));
+    //marker->setPos(QPointF(500, 1000));
+    //marker->setPos(sceneToPixel(QPointF(550, 1100)));
+    marker->setPos(sceneToPixel(position));// 位置
+    markers.append(marker); // 标记列表
+ }
 
 //鼠标滚轮事件
 void Map::wheelEvent(QWheelEvent *event) {

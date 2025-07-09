@@ -1,6 +1,7 @@
 #include "weather.h"
 #include <QVBoxLayout>
 #include <QFrame>
+#include <QScrollArea> 
 
 Weather::Weather(QWidget *parent)
 {

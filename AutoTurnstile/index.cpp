@@ -2,7 +2,6 @@
 #include "manager.h"
 #include "weather.h"
 #include "map.h"
-#include "turnstile.h"
 #include <QDebug>
 #include <QScreen>
 #include <QApplication>
@@ -18,13 +17,14 @@ Index::Index(QWidget *parent)
 {
     setWindowTitle("匝道口综合管控平台");
     setWindowSizeAndPosition(true); // 设置窗口大小并最大化
-    setupUI();
+    
 
     //清除所有实例
     turnstile::deleteAllInstances();
     //加载数据库数据，重新实例化对象
-    auto devices = turnstile::loadFromDatabase();
+    devices = turnstile::loadFromDatabase();
     qDebug() << "已加载设备数量:" << devices.size();
+    setupUI();
     // for(auto it = devices.begin(); it != devices.end(); ++it) {
     //     qDebug() << "设备" << it.key() << "信息:\n"
     //              << "编码: " << it.value()->deviceCode()
@@ -62,7 +62,7 @@ void Index::setupUI()
     // 添加左右弹性空间确保居中
     contentLayout->addItem(new QSpacerItem(20, 20, QSizePolicy::Expanding, QSizePolicy::Minimum));
 
-    // 左侧容器（占15%）
+    // 左侧容器（占10%）
     QWidget *leftContainer = new QWidget(contentContainer);
     leftLayout = new QVBoxLayout(leftContainer);
     leftLayout->setSpacing(10);
@@ -179,18 +179,55 @@ void Index::setupUI()
     mapWidget->scale(0.5, 0.5);  // 设置缩放
     mapWidget->centerOn(mapWidget->mapToScene(mapWidget->viewport()->rect().center()) + QPointF(700,-260));  // 使用视图坐标系进行偏移
     mapLayout->addWidget(mapWidget);
-    contentLayout->addWidget(centerContainer, 70);
+    contentLayout->addWidget(centerContainer, 80);//中间容器占80%
 
-    // 右侧容器（占15%）
+    // 右侧容器（占10%）
     QWidget *rightContainer = new QWidget(contentContainer);
     QVBoxLayout *rightLayout = new QVBoxLayout(rightContainer);
     rightLayout->setSpacing(10);
     rightLayout->setContentsMargins(0, 0, 0, 0);
 
-    // 第一行占60%
+    // 第一行占70%
     QWidget *rightCell1 = new QWidget(rightContainer);
     rightCell1->setStyleSheet("border: 1px solid #2c3c76;");
-    rightLayout->addWidget(rightCell1, 6);
+    rightLayout->addWidget(rightCell1, 7);
+    QVBoxLayout *deviceListLayout = new QVBoxLayout(rightCell1);//添加垂直布局
+
+    QScrollArea *scrollArea = new QScrollArea(rightCell1);//添加滚动区域
+    scrollArea->setWidgetResizable(true);//设置滚动区域可调整大小是否可调
+    scrollArea->setStyleSheet("border: 1px solidrgb(123, 224, 7)");//设置滚动区域边框
+    //将滚动区域应用到布局
+    //scrollArea->setWidget(deviceListLayout);//将垂直布局添加到滚动区域
+    //将滚动区域添加到垂直布局
+    deviceListLayout->addWidget(scrollArea);//将滚动区域添加到垂直布局
+
+    // 创建列表容器
+    QWidget *listWidget = new QWidget();
+    QVBoxLayout *listLayout = new QVBoxLayout(listWidget);
+    listLayout->setSpacing(5);
+    listLayout->setContentsMargins(5, 5, 5, 5);
+
+    // 添加标题
+    QLabel *titleLabel = new QLabel("设备列表");
+    titleLabel->setStyleSheet("color: white; font-weight: bold; padding: 5px;");
+    deviceListLayout->addWidget(titleLabel);
+    deviceListLayout->addWidget(scrollArea);
+    scrollArea->setWidget(listWidget);//将设备列表添加到滚动区域
+
+    for(auto it = devices.begin(); it != devices.end(); ++it) {
+        turnstile *ts = it.value();
+        QCheckBox *checkBox = new QCheckBox(ts->deviceName());
+        checkBox->setStyleSheet("color: white; padding: 3px;");
+        checkBox->setProperty("deviceId", ts->deviceCode()); // 存储设备ID
+        checkBox->setProperty("devicePtr", QVariant::fromValue(ts)); // 存储设备指针
+        listLayout->addWidget(checkBox);
+        deviceCheckboxes.append(checkBox);
+        // 初始化复选框状态
+        //checkBox->setChecked(true);
+        // 连接复选框状态变化信号
+        connect(checkBox, &QCheckBox::stateChanged, this, &Index::onDeviceCheckboxChanged);
+    }
+    listLayout->addStretch(); // 底部添加弹性空间
 
     // 第二行占30% - 设备控制区域
     QWidget *deviceControlContainer = new QWidget(rightContainer);
@@ -201,7 +238,7 @@ void Index::setupUI()
 
     // 添加设备控制标题
     QLabel *deviceControlTitle = new QLabel("设备控制", deviceControlContainer);
-    deviceControlTitle->setStyleSheet("color: white; font-size: 18px; font-weight: bold;");
+    deviceControlTitle->setStyleSheet("color: white; font-weight: bold; font-size: 12px; border: 1px solid #0f214f;");
     deviceControlTitle->setAlignment(Qt::AlignCenter);
     deviceControlLayout->addWidget(deviceControlTitle);
 
@@ -214,7 +251,7 @@ void Index::setupUI()
 
     // 创建按钮网格布局
     QGridLayout *buttonGridLayout = new QGridLayout();
-    buttonGridLayout->setSpacing(10);
+    buttonGridLayout->setSpacing(10);//按钮间距
 
     // 创建左侧按钮（蓝色）
     QPushButton *selectAllButton = new QPushButton("全选", deviceControlContainer);
@@ -227,7 +264,7 @@ void Index::setupUI()
                               "    color: white;"
                               "    border: none;"
                               "    padding: 8px 15px;"
-                              "    font-size: 14px;"
+                              "    font-size: 11px;"//按钮字体大小
                               "    border-radius: 5px;"
                               "}"
                               "QPushButton:hover {"
@@ -241,10 +278,14 @@ void Index::setupUI()
     invertSelectionButton->setStyleSheet(blueButtonStyle);
     deselectAllButton->setStyleSheet(blueButtonStyle);
 
-    // 创建右侧按钮（绿色）
+    // 创建中间按钮（绿色）
     QPushButton *openRampButton = new QPushButton("开放匝道", deviceControlContainer);
     QPushButton *closeRampButton = new QPushButton("封闭匝道", deviceControlContainer);
-    QPushButton *openAllButton = new QPushButton("一键开放", deviceControlContainer);
+    QPushButton *openAllButton = new QPushButton("打开视频", deviceControlContainer);
+    // 中间按钮
+    QPushButton *openLightBtn = new QPushButton("打开灯光", deviceControlContainer);
+    QPushButton *closeLightBtn = new QPushButton("关闭灯光", deviceControlContainer);
+    QPushButton *startCallBtn = new QPushButton("进行通话", deviceControlContainer);
 
     // 设置右侧按钮样式（绿色）
     QString greenButtonStyle = "QPushButton {"
@@ -252,7 +293,7 @@ void Index::setupUI()
                                "    color: white;"
                                "    border: none;"
                                "    padding: 8px 15px;"
-                               "    font-size: 14px;"
+                               "    font-size: 11px;"
                                "    border-radius: 5px;"
                                "}"
                                "QPushButton:hover {"
@@ -262,26 +303,38 @@ void Index::setupUI()
                                "    background-color: #4d9517;"
                                "}";
 
-    openRampButton->setStyleSheet(greenButtonStyle);
-    closeRampButton->setStyleSheet(greenButtonStyle);
-    openAllButton->setStyleSheet(greenButtonStyle);
+    openRampButton->setStyleSheet(greenButtonStyle);//开放匝道
+    closeRampButton->setStyleSheet(greenButtonStyle);//封闭匝道
+    openAllButton->setStyleSheet(greenButtonStyle);//打开视频
+
+    openLightBtn->setStyleSheet(greenButtonStyle);//打开灯光
+    closeLightBtn->setStyleSheet(greenButtonStyle);//关闭灯光
+    startCallBtn->setStyleSheet(greenButtonStyle);//进行通话
 
     // 添加按钮到网格布局
     buttonGridLayout->addWidget(selectAllButton, 0, 0);
-    buttonGridLayout->addWidget(openRampButton, 0, 1);
     buttonGridLayout->addWidget(invertSelectionButton, 1, 0);
-    buttonGridLayout->addWidget(closeRampButton, 1, 1);
     buttonGridLayout->addWidget(deselectAllButton, 2, 0);
+    
+    // 第二列（中间）
+    buttonGridLayout->addWidget(openRampButton, 0, 1);
+    buttonGridLayout->addWidget(closeRampButton, 1, 1);
     buttonGridLayout->addWidget(openAllButton, 2, 1);
+    
+    // 第三列（右侧）
+    buttonGridLayout->addWidget(openLightBtn, 0, 2);
+    buttonGridLayout->addWidget(closeLightBtn, 1, 2);
+    buttonGridLayout->addWidget(startCallBtn, 2, 2);
 
-    // 添加按钮网格到设备控制布局
+    // 添加按钮到网格布局
     deviceControlLayout->addLayout(buttonGridLayout);
-    rightLayout->addWidget(deviceControlContainer, 3);
+    deviceControlLayout->addStretch();  // 添加垂直弹性空间
+    rightLayout->addWidget(deviceControlContainer, 2);
 
     // 第三行占10% - 容纳两个按钮
     QWidget *buttonRow = new QWidget(rightContainer);
     QHBoxLayout *buttonRowLayout = new QHBoxLayout(buttonRow);
-    buttonRowLayout->setSpacing(10);
+    buttonRowLayout->setSpacing(5);
     buttonRowLayout->setContentsMargins(5, 5, 5, 5);
 
     // 创建管理页面按钮
@@ -290,7 +343,7 @@ void Index::setupUI()
                                  "    background-color: #2ecc71;"
                                  "    color: white;"
                                  "    border: none;"
-                                 "    padding: 8px 15px;"
+                                 "    padding: 8px 10px;"//管理页面按钮大小
                                  "    font-size: 16px;"
                                  "    border-radius: 8px;"
                                  "}"
@@ -308,7 +361,7 @@ void Index::setupUI()
                               "    background-color: #e74c3c;"
                               "    color: white;"
                               "    border: none;"
-                              "    padding: 8px 15px;"
+                              "    padding: 8px 10px;"
                               "    font-size: 16px;"
                               "    border-radius: 8px;"
                               "}"
@@ -338,7 +391,10 @@ void Index::setupUI()
         deselectAllButton,
         openRampButton,
         closeRampButton,
-        openAllButton
+        openAllButton,
+        openLightBtn,
+        closeLightBtn,
+        startCallBtn,
     };
 
     for (QPushButton* button : allButtons) {
@@ -354,6 +410,10 @@ void Index::setupUI()
     connect(openRampButton, &QPushButton::clicked, this, &Index::onOpenRampClicked);
     connect(closeRampButton, &QPushButton::clicked, this, &Index::onCloseRampClicked);
     connect(openAllButton, &QPushButton::clicked, this, &Index::onOpenAllClicked);
+    // 连接新增按钮信号槽
+    connect(openLightBtn, &QPushButton::clicked, this, &Index::onOpenLightClicked);
+    connect(closeLightBtn, &QPushButton::clicked, this, &Index::onCloseLightClicked);
+    connect(startCallBtn, &QPushButton::clicked, this, &Index::onStartCallClicked);
 }
 
 
@@ -371,33 +431,71 @@ void Index::onExitButtonClicked()
     close();
 }
 
-void Index::onSelectAllClicked()
-{
+// 全选按钮实现
+void Index::onSelectAllClicked() {
     qDebug() << "全选按钮被点击";
+    for(QCheckBox *checkBox : deviceCheckboxes) {
+        checkBox->setChecked(true);
+    }
 }
 
-void Index::onInvertSelectionClicked()
-{
+// 反选按钮实现
+void Index::onInvertSelectionClicked() {
     qDebug() << "反选按钮被点击";
+    for(QCheckBox *checkBox : deviceCheckboxes) {
+        checkBox->setChecked(!checkBox->isChecked());
+    }
 }
 
-void Index::onDeselectAllClicked()
-{
+// 全不选按钮实现
+void Index::onDeselectAllClicked() {
     qDebug() << "全不选按钮被点击";
+    for(QCheckBox *checkBox : deviceCheckboxes) {
+        checkBox->setChecked(false);
+    }
 }
 
-void Index::onOpenRampClicked()
-{
-    qDebug() << "开放匝道按钮被点击";
+// 开放匝道按钮实现
+void Index::onOpenRampClicked() {
+    for(turnstile *device : selectedDevices.values()) {
+        //device->openRamp(); // 假设turnstile类有此方法
+        qDebug() << "开放匝道: " << device->deviceName();
+    }
 }
 
-void Index::onCloseRampClicked()
-{
-    qDebug() << "封闭匝道按钮被点击";
+// 关闭匝道按钮实现
+void Index::onCloseRampClicked() {
+    for(turnstile *device : selectedDevices.values()) {
+        //device->closeRamp(); // 假设turnstile类有此方法
+        qDebug() << "关闭匝道: " << device->deviceName();
+    }
 }
-
 void Index::onOpenAllClicked()
 {
-    qDebug() << "一键开放按钮被点击";
+    qDebug() << "打开视频按钮被点击";
 }
+void Index::onOpenLightClicked()
+{
+    qDebug() << "打开灯光按钮被点击";
+}
+void Index::onCloseLightClicked()
+{
+    qDebug() << "关闭灯光按钮被点击";
+}
+void Index::onStartCallClicked()
+{
+    qDebug() << "进行通话按钮被点击";
+}
+void Index::onDeviceCheckboxChanged(int state) {
+    QCheckBox *checkBox = qobject_cast<QCheckBox*>(sender());
+    if(!checkBox) return;
 
+    QString deviceId = checkBox->property("deviceId").toString();
+    turnstile *device = checkBox->property("devicePtr").value<turnstile*>();
+
+    if(state == Qt::Checked) {
+        selectedDevices[deviceId] = device;
+    } else {
+        selectedDevices.remove(deviceId);
+    }
+}
