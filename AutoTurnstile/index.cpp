@@ -65,8 +65,8 @@ void Index::setupUI()
     // 左侧容器（占10%）
     QWidget *leftContainer = new QWidget(contentContainer);
     leftLayout = new QVBoxLayout(leftContainer);
-    leftLayout->setSpacing(10);
-    leftLayout->setContentsMargins(0, 0, 0, 10);
+    leftLayout->setSpacing(10);//左侧垂直布局间距
+    leftLayout->setContentsMargins(0, 0, 0, 10);//左侧垂直布局边距
 
     for(int i = 0; i < 3; i++)  // 修改循环次数为3
     {
@@ -189,7 +189,7 @@ void Index::setupUI()
 
     // 第一行占70%
     QWidget *rightCell1 = new QWidget(rightContainer);
-    rightCell1->setStyleSheet("border: 1px solid #2c3c76;");
+    rightCell1->setStyleSheet("border: 1px solid #fffdd8;");//   #2c3c76   #fffdd8
     rightLayout->addWidget(rightCell1, 7);
     QVBoxLayout *deviceListLayout = new QVBoxLayout(rightCell1);//添加垂直布局
 
@@ -198,8 +198,8 @@ void Index::setupUI()
     scrollArea->setStyleSheet("border: 1px solidrgb(123, 224, 7)");//设置滚动区域边框
     //将滚动区域应用到布局
     //scrollArea->setWidget(deviceListLayout);//将垂直布局添加到滚动区域
-    //将滚动区域添加到垂直布局
-    deviceListLayout->addWidget(scrollArea);//将滚动区域添加到垂直布局
+    //
+    //deviceListLayout->addWidget(scrollArea);//将滚动区域添加到垂直布局
 
     // 创建列表容器
     QWidget *listWidget = new QWidget();
@@ -209,9 +209,18 @@ void Index::setupUI()
 
     // 添加标题
     QLabel *titleLabel = new QLabel("设备列表");
-    titleLabel->setStyleSheet("color: white; font-weight: bold; padding: 5px;");
+    //titleLabel->setStyleSheet("color: white; font-weight: bold; padding: 5px; border: 1px solid #0f214f;");
+    titleLabel->setStyleSheet(
+        "color: white; "
+        "font-weight: bold; "
+        "padding: 5px; "
+        "border-top: 1px solid #0f214f; "
+        "border-right: 1px solid #0f214f; "
+        "border-bottom: 1px solid #2c3c76; "
+        "border-left: 1px solid #0f214f;"
+    );
     deviceListLayout->addWidget(titleLabel);
-    deviceListLayout->addWidget(scrollArea);
+    deviceListLayout->addWidget(scrollArea);//将滚动区域添加到垂直布局
     scrollArea->setWidget(listWidget);//将设备列表添加到滚动区域
 
     for(auto it = devices.begin(); it != devices.end(); ++it) {

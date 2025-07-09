@@ -11,32 +11,43 @@ Weather::Weather(QWidget *parent)
 void Weather::createWeatherWidget(QWidget *parent)
 {
     QWidget *weatherWidget = new QWidget(parent);
-    weatherWidget->setStyleSheet("border: 1px solid #2c3c76;");
+    weatherWidget->setStyleSheet("border: 1px solid #fffdd7;");//  #2c3c76  #fffdd7
     QVBoxLayout *weatherLayout = new QVBoxLayout(weatherWidget);
-
+    //滚动区域
+    QScrollArea *weatherScrollArea = new QScrollArea(weatherWidget);
+    weatherScrollArea->setWidgetResizable(true);
+    weatherScrollArea->setStyleSheet("border: 1px solid #ee1111;");//  #2c3c76  #fffdd7
+    weatherLayout->addWidget(weatherScrollArea);//滚动区域添加到天气垂直布局
     // 设备基本信息标题
-    QLabel *deviceTitleLabel = new QLabel("设备基本信息", weatherWidget);
-    deviceTitleLabel->setStyleSheet("color: white; font-size: 14px; font-weight: bold; border: 1px solid #0f214f; text-align: center;");
-    deviceTitleLabel->setFixedHeight(30);
+    QLabel *deviceTitleLabel = new QLabel("设备基本信息");
+    //deviceTitleLabel->setStyleSheet("color: white; font-size: 14px; font-weight: bold; border: 1px solid #0f214f; text-align: center;");
+    deviceTitleLabel->setStyleSheet(
+        "color: white; "
+        "font-weight: bold; "
+        "padding: 5px; "
+        "border: 1px solid #32fc00; "
+    );
+    weatherScrollArea->setWidget(deviceTitleLabel);
+    //deviceTitleLabel->setFixedHeight(30);
 
     // 设备信息内容
     QVBoxLayout *deviceInfoLayout = new QVBoxLayout();
     QString deviceStyle = "color: white; font-size: 12px; border: 1px solid #0f214f;";
 
-    m_deviceName = new QLabel("设备名称：--", weatherWidget);
-    m_deviceCode = new QLabel("设备编码：--", weatherWidget);
-    m_deviceLocation = new QLabel("设备位置：--", weatherWidget);
-    m_deviceAddress = new QLabel("设备地址：--", weatherWidget);
-    m_videoAddress = new QLabel("视频地址：--", weatherWidget);
-    m_deviceRemark = new QLabel("设备备注：--", weatherWidget);
-    m_creationTime = new QLabel("创建时间：--", weatherWidget);
+    m_deviceName = new QLabel("设备名称：--");
+    m_deviceCode = new QLabel("设备编码：--");
+    m_deviceLocation = new QLabel("设备位置：--");
+    m_deviceAddress = new QLabel("设备地址：--");
+    m_videoAddress = new QLabel("视频地址：--");
+    m_deviceRemark = new QLabel("设备备注：--");
+    m_creationTime = new QLabel("创建时间：--");
 
     // 应用样式
-    QVector<QLabel*> deviceLabels = {m_deviceName, m_deviceCode, m_deviceLocation, 
-                                  m_deviceAddress, m_videoAddress, m_deviceRemark, m_creationTime};
-    for(QLabel* label : deviceLabels) {
-        label->setStyleSheet(deviceStyle);
-    }
+    // QVector<QLabel*> deviceLabels = {m_deviceName, m_deviceCode, m_deviceLocation, 
+    //                               m_deviceAddress, m_videoAddress, m_deviceRemark, m_creationTime};
+    // for(QLabel* label : deviceLabels) {
+    //     label->setStyleSheet(deviceStyle);
+    // }
 
     // 添加设备信息
     deviceInfoLayout->addWidget(deviceTitleLabel);
