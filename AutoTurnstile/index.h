@@ -2,6 +2,7 @@
 #define INDEX_H
 
 #include "basewindow.h"
+#include "weather.h"
 #include "turnstile.h"
 #include <QPushButton>
 #include <QLabel>
@@ -42,7 +43,8 @@ private:
     QPushButton *managerButton;
     QPushButton *exitButton;
     // 天气模块
-    // Weather *weather;
+    Weather *weather; // 天气组件成员变量
+    QString lastSelectedDeviceID; // 最近选中的设备ID
     // 饼图相关成员函数
     QPieSeries* createClosureReleaseSeries();
     QPieSeries* createFaultAccidentSeries();

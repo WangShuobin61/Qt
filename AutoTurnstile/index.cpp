@@ -77,13 +77,14 @@ void Index::setupUI()
     {
         if (i == 0) {
             // 初始化Weather对象
-            Weather *weather = new Weather(leftContainer);
+            this->weather = new Weather(leftContainer);
             
             // 获取第一个闸机设备信息
             // 获取第一个设备的信息（保持原有逻辑）
             DeviceInfo info;
             if (!devices.isEmpty()) {
                 QString firstDeviceID = devices.keys().first();
+                qDebug() << "第一个设备ID: " << firstDeviceID;
                 info = getDeviceInfoByID(firstDeviceID);
             } else {
                 info = getDeviceInfoByID(""); // 使用空ID获取默认信息
@@ -243,7 +244,7 @@ void Index::setupUI()
         turnstile *ts = it.value();
         QCheckBox *checkBox = new QCheckBox(ts->deviceName());
         checkBox->setStyleSheet("color: white; padding: 3px;");
-        checkBox->setProperty("deviceId", ts->deviceCode()); // 存储设备ID
+        checkBox->setProperty("deviceId", it.key()); // 存储设备ID
         checkBox->setProperty("devicePtr", QVariant::fromValue(ts)); // 存储设备指针
         listLayout->addWidget(checkBox);
         deviceCheckboxes.append(checkBox);
@@ -444,7 +445,7 @@ void Index::setupUI()
 
 void Index::onManagerButtonClicked()
 {
-    qDebug() << "管理页面按钮被点击";
+    qDebug() << QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss") << "管理页面按钮被点击";
     Manager *managerWindow = new Manager();
     managerWindow->show();
     close();
@@ -452,13 +453,13 @@ void Index::onManagerButtonClicked()
 
 void Index::onExitButtonClicked()
 {
-    qDebug() << "退出系统按钮被点击";
+    qDebug() << QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss") << "退出系统按钮被点击";
     close();
 }
 
 // 全选按钮实现
 void Index::onSelectAllClicked() {
-    qDebug() << "全选按钮被点击";
+    qDebug() << QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss") << "全选按钮被点击";
     for(QCheckBox *checkBox : deviceCheckboxes) {
         checkBox->setChecked(true);
     }
@@ -466,7 +467,7 @@ void Index::onSelectAllClicked() {
 
 // 反选按钮实现
 void Index::onInvertSelectionClicked() {
-    qDebug() << "反选按钮被点击";
+    qDebug() << QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss") << "反选按钮被点击";
     for(QCheckBox *checkBox : deviceCheckboxes) {
         checkBox->setChecked(!checkBox->isChecked());
     }
@@ -474,7 +475,7 @@ void Index::onInvertSelectionClicked() {
 
 // 全不选按钮实现
 void Index::onDeselectAllClicked() {
-    qDebug() << "全不选按钮被点击";
+    qDebug() << QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss") << "全不选按钮被点击";
     for(QCheckBox *checkBox : deviceCheckboxes) {
         checkBox->setChecked(false);
     }
@@ -484,7 +485,7 @@ void Index::onDeselectAllClicked() {
 void Index::onOpenRampClicked() {
     for(turnstile *device : selectedDevices.values()) {
         //device->openRamp(); // 假设turnstile类有此方法
-        qDebug() << "开放匝道: " << device->deviceCode() << device->deviceName();
+        qDebug() << QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss") << "开放匝道: " << device->deviceCode() << device->deviceName();
     }
 }
 
@@ -492,7 +493,8 @@ void Index::onOpenRampClicked() {
 void Index::onCloseRampClicked() {
     for(turnstile *device : selectedDevices.values()) {
         //device->closeRamp(); // 假设turnstile类有此方法
-        qDebug() << "关闭匝道: " << device->deviceCode() << device->deviceName();
+        qDebug() << QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss") << "关闭匝道: " << device->deviceCode() << device->deviceName();
+
     }
 }
 void Index::onOpenAllClicked()
@@ -520,6 +522,12 @@ void Index::onDeviceCheckboxChanged(int state) {
 
     if(state == Qt::Checked) {
         selectedDevices[deviceId] = device;
+        // 更新最近选中的设备ID并刷新天气组件信息
+        lastSelectedDeviceID = deviceId;
+        qDebug() << "选中设备: " << deviceId;
+  
+        DeviceInfo info = getDeviceInfoByID(lastSelectedDeviceID);
+        weather->setDeviceInfo(info.deviceName, info.deviceCode, info.position, info.deviceAddress, info.videoAddress, info.remark, info.creationTime);
     } else {
         selectedDevices.remove(deviceId);
     }
