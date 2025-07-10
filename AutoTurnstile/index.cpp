@@ -25,16 +25,6 @@ Index::Index(QWidget *parent)
     devices = turnstile::loadFromDatabase();
     qDebug() << "已加载设备数量:" << devices.size();
     setupUI();
-    // for(auto it = devices.begin(); it != devices.end(); ++it) {
-    //     qDebug() << "设备" << it.key() << "信息:\n"
-    //              << "编码: " << it.value()->deviceCode()
-    //              << "名称: " << it.value()->deviceName()
-    //              //<< "网络: " << it.value()->deviceIP() << ":" << it.value()->devicePort()
-    //              //<< "视频: " << it.value()->videoIP() << ":" << it.value()->videoPort()
-    //              << "坐标: " << it.value()->longitude() << "," << it.value()->latitude()
-    //              << "备注: " << it.value()->remark()
-    //              << "创建时间: " << it.value()->creationTime().toString("yyyy-MM-dd hh:mm:ss")
-    // ;}
 }
 
 void Index::setupUI()
@@ -72,8 +62,26 @@ void Index::setupUI()
     {
         if (i == 0) {
             // 初始化Weather对象
-            Weather *weather = new Weather(this);
-            weather->setDeviceInfo("G2京沪高速匝道", "NJ-5623", "南京收费站", "192.168.1.101:8000", "rtsp://192.168.1.101:554", "主出入口设备", "2023-08-15 14:30");
+            Weather *weather = new Weather(leftContainer);
+            
+            // 获取第一个闸机设备信息
+            turnstile* firstDevice = nullptr;
+            if (!devices.isEmpty()) {
+                firstDevice = devices.begin().value();
+            }
+            // 提取设备属性
+            QString originalName = firstDevice ? firstDevice->deviceName() : "未知设备";
+            QString deviceName = originalName.length() > 11 ? originalName.left(11) + "..." : originalName;
+            QString deviceCode = firstDevice ? firstDevice->deviceCode() : "未知编码";
+            QString position = firstDevice ? QString("%1,%2").arg(firstDevice->x()).arg(firstDevice->y()) : "未知位置";
+            QString deviceAddress = firstDevice ? QString("%1:%2").arg(firstDevice->deviceIP()).arg(firstDevice->devicePort()) : "未知地址";
+            QString videoAddress = firstDevice ? QString("%1:%2").arg(firstDevice->videoIP()).arg(firstDevice->videoPort()) : "未知视频地址";
+            QString originalRemark = firstDevice ? firstDevice->remark() : "无备注";
+            QString remark = originalRemark.length() > 11 ? originalRemark.left(11) + "..." : originalRemark;
+            QString creationTime = firstDevice ? firstDevice->creationTime().toString("yyyy-MM-dd hh:mm:ss") : "未知时间";
+            
+            weather->setDeviceInfo(deviceName, deviceCode, position, deviceAddress, videoAddress, remark, creationTime);
+            
             weather->setWeatherInfo("晴", "28", "65%", "3级", "东南风", "1500", "0.8", "关闭", "关闭");
             weather->setWeatherIcon(":/resources/weather/clear_day.png");
             this->leftLayout->addWidget(weather->weatherIconLabel()->parentWidget(), 6);  // 设置拉伸因子为6
@@ -171,15 +179,15 @@ void Index::setupUI()
     }
     contentLayout->addWidget(leftContainer, 15);
 
-    // 中间容器（占70%）
+    // 中间容器（占80%）
     QWidget *centerContainer = new QWidget(contentContainer);
     QVBoxLayout *mapLayout = new QVBoxLayout(centerContainer);
     Map *mapWidget = new Map(centerContainer);
-    mapWidget->setMinimumSize(800, 600);
+    //mapWidget->setMinimumSize(750, 600);
     mapWidget->scale(0.5, 0.5);  // 设置缩放
     mapWidget->centerOn(mapWidget->mapToScene(mapWidget->viewport()->rect().center()) + QPointF(700,-260));  // 使用视图坐标系进行偏移
     mapLayout->addWidget(mapWidget);
-    contentLayout->addWidget(centerContainer, 80);//中间容器占80%
+    contentLayout->addWidget(centerContainer, 70);//中间容器占70%
 
     // 右侧容器（占10%）
     QWidget *rightContainer = new QWidget(contentContainer);
@@ -189,7 +197,7 @@ void Index::setupUI()
 
     // 第一行占70%
     QWidget *rightCell1 = new QWidget(rightContainer);
-    rightCell1->setStyleSheet("border: 1px solid #fffdd8;");//   #2c3c76   #fffdd8
+    rightCell1->setStyleSheet("border: 1px solid #2c3c76;");//   #2c3c76   #fffdd8
     rightLayout->addWidget(rightCell1, 7);
     QVBoxLayout *deviceListLayout = new QVBoxLayout(rightCell1);//添加垂直布局
 
@@ -468,7 +476,7 @@ void Index::onDeselectAllClicked() {
 void Index::onOpenRampClicked() {
     for(turnstile *device : selectedDevices.values()) {
         //device->openRamp(); // 假设turnstile类有此方法
-        qDebug() << "开放匝道: " << device->deviceName();
+        qDebug() << "开放匝道: " << device->deviceCode() << device->deviceName();
     }
 }
 
@@ -476,7 +484,7 @@ void Index::onOpenRampClicked() {
 void Index::onCloseRampClicked() {
     for(turnstile *device : selectedDevices.values()) {
         //device->closeRamp(); // 假设turnstile类有此方法
-        qDebug() << "关闭匝道: " << device->deviceName();
+        qDebug() << "关闭匝道: " << device->deviceCode() << device->deviceName();
     }
 }
 void Index::onOpenAllClicked()

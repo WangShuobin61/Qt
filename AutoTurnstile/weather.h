@@ -17,6 +17,7 @@ public:
     void setDeviceInfo(const QString &name, const QString &code, const QString &location, 
                      const QString &address, const QString &video, const QString &remark, const QString &time);
     void setWeatherIcon(const QString &iconPath);
+    void adjustListWidgetSize();
     
     // Getter方法
     QString currentWeather() const { return m_weather; }
