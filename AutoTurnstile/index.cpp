@@ -27,6 +27,21 @@ Index::Index(QWidget *parent)
     setupUI();
 }
 
+Index::DeviceInfo Index::getDeviceInfoByID(const QString& deviceID) {
+    DeviceInfo info;
+    turnstile* device = devices.value(deviceID, nullptr);
+    QString originalName = device ? device->deviceName() : "未知设备";
+    info.deviceName = originalName.length() > 11 ? originalName.left(11) + "..." : originalName;
+    info.deviceCode = device ? device->deviceCode() : "未知编码";
+    info.position = device ? QString("%1,%2").arg(device->x()).arg(device->y()) : "未知位置";
+    info.deviceAddress = device ? QString("%1:%2").arg(device->deviceIP()).arg(device->devicePort()) : "未知地址";
+    info.videoAddress = device ? QString("%1:%2").arg(device->videoIP()).arg(device->videoPort()) : "未知视频地址";
+    QString originalRemark = device ? device->remark() : "无备注";
+    info.remark = originalRemark.length() > 11 ? originalRemark.left(11) + "..." : originalRemark;
+    info.creationTime = device ? device->creationTime().toString("yyyy-MM-dd hh:mm:ss") : "未知时间";
+    return info;
+}
+
 void Index::setupUI()
 {
     // 创建顶部标题标签
@@ -65,22 +80,15 @@ void Index::setupUI()
             Weather *weather = new Weather(leftContainer);
             
             // 获取第一个闸机设备信息
-            turnstile* firstDevice = nullptr;
+            // 获取第一个设备的信息（保持原有逻辑）
+            DeviceInfo info;
             if (!devices.isEmpty()) {
-                firstDevice = devices.begin().value();
+                QString firstDeviceID = devices.keys().first();
+                info = getDeviceInfoByID(firstDeviceID);
+            } else {
+                info = getDeviceInfoByID(""); // 使用空ID获取默认信息
             }
-            // 提取设备属性
-            QString originalName = firstDevice ? firstDevice->deviceName() : "未知设备";
-            QString deviceName = originalName.length() > 11 ? originalName.left(11) + "..." : originalName;
-            QString deviceCode = firstDevice ? firstDevice->deviceCode() : "未知编码";
-            QString position = firstDevice ? QString("%1,%2").arg(firstDevice->x()).arg(firstDevice->y()) : "未知位置";
-            QString deviceAddress = firstDevice ? QString("%1:%2").arg(firstDevice->deviceIP()).arg(firstDevice->devicePort()) : "未知地址";
-            QString videoAddress = firstDevice ? QString("%1:%2").arg(firstDevice->videoIP()).arg(firstDevice->videoPort()) : "未知视频地址";
-            QString originalRemark = firstDevice ? firstDevice->remark() : "无备注";
-            QString remark = originalRemark.length() > 11 ? originalRemark.left(11) + "..." : originalRemark;
-            QString creationTime = firstDevice ? firstDevice->creationTime().toString("yyyy-MM-dd hh:mm:ss") : "未知时间";
-            
-            weather->setDeviceInfo(deviceName, deviceCode, position, deviceAddress, videoAddress, remark, creationTime);
+            weather->setDeviceInfo(info.deviceName, info.deviceCode, info.position, info.deviceAddress, info.videoAddress, info.remark, info.creationTime);
             
             weather->setWeatherInfo("晴", "28", "65%", "3级", "东南风", "1500", "0.8", "关闭", "关闭");
             weather->setWeatherIcon(":/resources/weather/clear_day.png");

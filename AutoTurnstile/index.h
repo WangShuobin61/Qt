@@ -48,6 +48,18 @@ private:
     QPieSeries* createFaultAccidentSeries();
 
     QVector<QCheckBox*> deviceCheckboxes;  // 存储所有设备复选框
+
+    struct DeviceInfo {
+        QString deviceName;
+        QString deviceCode;
+        QString position;
+        QString deviceAddress;
+        QString videoAddress;
+        QString remark;
+        QString creationTime;
+    };
+    DeviceInfo getDeviceInfoByID(const QString& deviceID);
+    
     QMap<QString, turnstile*> selectedDevices; // 存储选中的设备
     QMap<QString, turnstile*> devices; // 存储所有设备
 public:
