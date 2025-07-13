@@ -61,7 +61,11 @@ void Weather::createWeatherWidget(QWidget *parent)
     m_deviceCode = new QLabel("设备编码：--");
     m_deviceLocation = new QLabel("设备位置：--");
     m_deviceAddress = new QLabel("设备地址：--");
+    m_deviceAddress->setTextInteractionFlags(Qt::TextBrowserInteraction);
+    m_deviceAddress->setOpenExternalLinks(true);
     m_videoAddress = new QLabel("视频地址：--");
+    m_videoAddress->setTextInteractionFlags(Qt::TextBrowserInteraction);
+    m_videoAddress->setOpenExternalLinks(true);
     m_deviceRemark = new QLabel("设备备注：--");
     m_creationTime = new QLabel("创建时间：--");
 
@@ -173,8 +177,10 @@ void Weather::setDeviceInfo(const QString &name, const QString &code, const QStr
     m_deviceName->setText("设备名称：" + name);
     m_deviceCode->setText("设备编码：" + code);
     m_deviceLocation->setText("设备位置：" + location);
-    m_deviceAddress->setText("设备地址：" + address);
-    m_videoAddress->setText("视频地址：" + video);
+    QString formattedDeviceAddress = QString("设备地址：<a href='http://%1' style='text-decoration:none;color:#FFD700;'>%1</a>").arg(address);
+    m_deviceAddress->setText(formattedDeviceAddress);
+    QString formattedVideoAddress = QString("视频地址：<a href='http://%1' style='text-decoration:none; color:#FFD700;'>%1</a>").arg(video);
+    m_videoAddress->setText(formattedVideoAddress);
     m_deviceRemark->setText("设备备注：" + remark);
     m_creationTime->setText("创建时间：" + time);
 
