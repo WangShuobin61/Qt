@@ -33,6 +33,7 @@ qt_add_executable(AutoTurnstile
     map.h map.cpp
     img.qrc
     weather.h weather.cpp
+    mvcamera.h mvcamera.cpp
 )
 
 target_link_libraries(AutoTurnstile
