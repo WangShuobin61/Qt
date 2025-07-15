@@ -44,13 +44,10 @@ private:
     QPushButton *exitButton;
     // 天气模块
     Weather *weather; // 天气组件成员变量
-    QString lastSelectedDeviceID; // 最近选中的设备ID
+    
     // 饼图相关成员函数
     QPieSeries* createClosureReleaseSeries();
     QPieSeries* createFaultAccidentSeries();
-
-    QVector<QCheckBox*> deviceCheckboxes;  // 存储所有设备复选框
-
     struct DeviceInfo {
         QString deviceName;
         QString deviceCode;
@@ -60,13 +57,12 @@ private:
         QString remark;
         QString creationTime;
     };
-    DeviceInfo getDeviceInfoByID(const QString& deviceID);
-    
+    DeviceInfo getDeviceInfoByID(const QString& deviceID); // 根据设备ID获取设备信息
+    QVector<QCheckBox*> deviceCheckboxes;  // 存储所有设备复选框
     QMap<QString, turnstile*> selectedDevices; // 存储选中的设备
     QMap<QString, turnstile*> devices; // 存储所有设备
+    QString lastSelectedDeviceID; // 最近选中的设备ID
 public:
-        // 天气信息接口方法
-        // (方法声明已迁移至Weather类)
 };
 
 #endif // INDEX_H

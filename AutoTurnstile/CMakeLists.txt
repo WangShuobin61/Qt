@@ -10,6 +10,10 @@ set(CMAKE_AUTOMOC ON)       # 自动处理moc
 set(CMAKE_AUTORCC ON)       # 自动处理资源文件
 set(CMAKE_AUTOUIC ON)       # 自动处理UI文件
 
+# 添加头文件和库路径
+include_directories(${CMAKE_CURRENT_SOURCE_DIR}/MVS/include)
+link_directories(${CMAKE_CURRENT_SOURCE_DIR}/MVS/lib)
+
 # 添加资源文件
 set(RESOURCES
     resources.qrc
@@ -36,12 +40,26 @@ qt_add_executable(AutoTurnstile
     mvcamera.h mvcamera.cpp
 )
 
+# 1. 添加HCNetSDK的库目录
+target_link_directories(AutoTurnstile PRIVATE "D:/astu/Qt/AutoTurnstile/bin")
+
 target_link_libraries(AutoTurnstile
     PRIVATE
         Qt6::Core
         Qt6::Widgets
         Qt6::Charts
         Qt6::Sql
+        HCNetSDK
+)
+
+# 链接库文件
+# target_link_libraries(AutoTurnstile PRIVATE HCNetSDK)
+
+# 3. 确保构建时复制DLL到输出目录（关键步骤）
+add_custom_command(TARGET AutoTurnstile POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+    "D:/astu/Qt/AutoTurnstile/bin/HCNetSDK.dll"
+    $<TARGET_FILE_DIR:AutoTurnstile>
 )
 
 include(GNUInstallDirs)
