@@ -320,8 +320,8 @@ void Manager::setupUI()
     userTable->setHorizontalHeaderLabels(headers);
 
     // 设置创建时间列格式
-    userTable->setColumnWidth(9, 150); // 时间列宽度
-    userTable->horizontalHeader()->setSectionResizeMode(9, QHeaderView::Fixed);
+    userTable->setColumnWidth(8, 150); // 时间列宽度
+    userTable->horizontalHeader()->setSectionResizeMode(8, QHeaderView::Fixed);
     userTable->setHorizontalHeaderLabels(headers);
     userTable->horizontalHeader()->setStretchLastSection(true);
     userTable->setSizeAdjustPolicy(QTableWidget::AdjustToContents);

@@ -14,6 +14,15 @@
 #include <QSqlQuery>
 
 //QT_CHARTS_USE_NAMESPACE // 使用 QtCharts 命名空间
+class VideoWindow : public QWidget
+{
+    Q_OBJECT
+public:
+    explicit VideoWindow(QWidget *parent = nullptr) : QWidget(parent) {}
+protected:
+    void resizeEvent(QResizeEvent *event) override;
+};
+
 class Index : public BaseWindow
 {
     Q_OBJECT

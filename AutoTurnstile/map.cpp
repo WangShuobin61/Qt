@@ -51,7 +51,7 @@ Map::Map(QWidget *parent) : QGraphicsView(parent) {
 
     // addMarker(QPointF(50.54, 50.635));
     //addMarker(QPointF(100, 100));
-    addMarker(QPointF(500, 500));
+    //addMarker(QPointF(500, 500));
     //addMarker(QPointF(1100.5, 2000.54));
 
 }
@@ -70,15 +70,17 @@ void Map::updateMarkersPosition() {
 // }
 
 void Map::addMarker_ts(const turnstile &ts) {
-    qDebug() << "成员信息已传递:";
+    //qDebug() << "成员信息已传递:";
     QGraphicsEllipseItem *marker = scene->addEllipse(-15, -15, 30, 30, QPen(Qt::blue), QBrush(Qt::blue)); //作用：添加一个表示路口的椭圆形标记
     marker->setFlag(QGraphicsItem::ItemIgnoresTransformations);// 忽略视图变换
     QPointF position(ts.y(),ts.x());// 闸机点位坐标
-    qDebug() << "X:"<<ts.y()<<"Y:"<<ts.x();
-    if(position.x() < 0 || position.x() > scene->width() || position.y() < 0 || position.y() > scene->height()) {
-        qWarning() << "坐标越界：" << position;
-    } else {
-        qDebug() << "坐标正常：" << position;}
+
+    // qDebug() << "X:"<<ts.y()<<"Y:"<<ts.x();
+    // if(position.x() < 0 || position.x() > scene->width() || position.y() < 0 || position.y() > scene->height()) {
+    //     qWarning() << "坐标越界：" << position;
+    // } else {
+    //     qDebug() << "坐标正常：" << position;}
+
     //addMarker(QPointF(ts.x(), ts.y()));
     //addMarker(QPointF(500, 500));
     marker->setZValue(10);//标记点置顶

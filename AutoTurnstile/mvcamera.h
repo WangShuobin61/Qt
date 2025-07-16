@@ -61,7 +61,7 @@ class mvcamera : public QObject
 
     Q_OBJECT
 public:
-    static mvcamera* GetInstance()
+    static mvcamera* GetInstance() //获取实例
     {
         static mvcamera s_Instance;
         return &s_Instance;

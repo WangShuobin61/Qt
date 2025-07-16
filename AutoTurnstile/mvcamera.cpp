@@ -15,13 +15,17 @@ mvcamera::mvcamera()
 {
     // 初始化
     NET_DVR_Init();
+    // 设置连接超时时间3秒，重试1次
+    NET_DVR_SetConnectTime(15000, 1);
+    // 设置自动重连
+    NET_DVR_SetReconnect(10000, true);
 }
 mvcamera::~mvcamera()
 {
     NET_DVR_Logout(m_struDeviceInfo.lLoginID);
     NET_DVR_Cleanup();
 }
-
+//登录
 bool mvcamera::login(const QString &ip, int port, const QString &username, const QString &password)
 {
     NET_DVR_DEVICEINFO_V30 DeviceInfoTmp;
@@ -34,7 +38,10 @@ bool mvcamera::login(const QString &ip, int port, const QString &username, const
     if(lLoginID == -1)
     {
         DWORD err=NET_DVR_GetLastError();
-        qDebug()<<"错误代码："<<err;
+        LONG errorCode = NET_DVR_GetLastError();
+        const char* errMsg = NET_DVR_GetErrorMsg(&errorCode);
+        if (!errMsg) errMsg = "未知错误";
+        qDebug()<<"登录失败，错误代码："<<err<<"，错误信息："<<errMsg;
         return false;
     }
 

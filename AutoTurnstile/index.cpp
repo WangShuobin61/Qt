@@ -2,6 +2,7 @@
 #include "manager.h"
 #include "weather.h"
 #include "map.h"
+#include "mvcamera.h"
 #include <QDebug>
 #include <QScreen>
 #include <QApplication>
@@ -243,7 +244,25 @@ void Index::setupUI()
     for(auto it = devices.begin(); it != devices.end(); ++it) {
         turnstile *ts = it.value();
         QCheckBox *checkBox = new QCheckBox(ts->deviceName());
-        checkBox->setStyleSheet("color: white; padding: 3px;");
+        checkBox->setStyleSheet(
+            // 设置整个复选框的样式（文本颜色和内边距）
+            "QCheckBox { color: white; padding: 3px; }"
+    
+            // 设置复选框指示器（小方框）的默认样式
+            "QCheckBox::indicator {"
+            "    width: 12px;"
+            "    height: 12px;"
+            "    border: 1px solid #5b6996;"  // 边框
+            "    border-radius: 2px;"
+            "}" 
+    
+            // 设置复选框选中状态的样式
+            "QCheckBox::indicator:checked {"
+            "    background-color: #c8cce7;"  // 浅蓝色填充
+            "    border: 1px solid #fffdd7;"  // 保持深蓝色边框
+            "}"
+        );//复选样式
+
         checkBox->setProperty("deviceId", it.key()); // 存储设备ID
         checkBox->setProperty("devicePtr", QVariant::fromValue(ts)); // 存储设备指针
         listLayout->addWidget(checkBox);
@@ -497,9 +516,60 @@ void Index::onCloseRampClicked() {
 
     }
 }
+
+//视频窗口
+void VideoWindow::resizeEvent(QResizeEvent *event)
+{
+    QSize newSize = event->size();
+    newSize.setHeight(newSize.width() * 9 / 16); // 保持16:9比例
+    if (newSize != event->size()) {
+        resize(newSize);
+        return;
+    }
+    QWidget::resizeEvent(event);
+}
+
+//打开视频
 void Index::onOpenAllClicked()
 {
-    qDebug() << "打开视频按钮被点击";
+    if (lastSelectedDeviceID.isEmpty()) {
+        qDebug() << "未选择设备";
+        return;
+    }
+
+    turnstile *device = devices.value(lastSelectedDeviceID);
+    if (!device) {
+        qDebug() << "设备不存在";
+        return;
+    }
+
+    QString videoAddress = QString("%1:%2").arg(device->videoIP()).arg(device->videoPort());
+    QStringList parts = videoAddress.split(":");
+    if (parts.size() != 2) {
+        qDebug() << "视频地址格式错误";
+        return;
+    }
+
+    QString ip = parts[0];
+    int port = parts[1].toInt();
+    qDebug() << ip << port;
+
+    // 登录设备
+    bool loginSuccess = mvcamera::GetInstance()->login(ip, 8000, "admin", "BJjywz12.3");
+    if (!loginSuccess) {
+        qDebug() << "登录失败";
+        return;
+    }
+
+    // 创建视频窗口
+    VideoWindow *videoWindow = new VideoWindow();
+    videoWindow->setWindowTitle("视频播放");
+    videoWindow->resize(800, 450);
+    videoWindow->setMinimumSize(400, 225);
+    videoWindow->show();
+
+    // 开始播放视频
+    mvcamera::GetInstance()->startPlay(0, (int)videoWindow->winId());
 }
 void Index::onOpenLightClicked()
 {
