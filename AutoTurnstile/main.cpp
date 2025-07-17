@@ -1,3 +1,7 @@
+﻿#ifdef _WIN32
+#include <windows.h>
+#endif
+
 #include "widget.h"
 #include "map.h"
 #include <QApplication>

@@ -91,7 +91,7 @@ void Index::setupUI()
                 info = getDeviceInfoByID(""); // 使用空ID获取默认信息
             }
             weather->setDeviceInfo(info.deviceName, info.deviceCode, info.position, info.deviceAddress, info.videoAddress, info.remark, info.creationTime);
-            
+            // 天气信息              天气   温度   湿度   风速     风向     能见度  降雨量 闸门状态 灯光状态
             weather->setWeatherInfo("晴", "28", "65%", "3级", "东南风", "1500", "0.8", "关闭", "关闭");
             weather->setWeatherIcon(":/resources/weather/clear_day.png");
             this->leftLayout->addWidget(weather->weatherIconLabel()->parentWidget(), 6);  // 设置拉伸因子为6

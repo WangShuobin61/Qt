@@ -1,38 +1,11 @@
-cmake_minimum_required(VERSION 3.19)
+﻿cmake_minimum_required(VERSION 3.19)
 project(AutoTurnstile LANGUAGES CXX)
 
-# #设置 ROS2 路径
-# set(ROS2_ROOT "D:/Apps/ros2-windows") # 修改为实际路径
-
-# set(AMENT_PREFIX_PATH ${ROS2_ROOT})
-# set(CMAKE_PREFIX_PATH "${ROS2_ROOT};${CMAKE_PREFIX_PATH}")
-# set(ament_cmake_DIR "\${ROS2_ROOT}/share/ament_cmake/cmake")
-# set(rclcpp_DIR "\${ROS2_ROOT}/share/rclcpp/cmake")
-
-# # 配置包搜索策略
-# set(CMAKE_FIND_PACKAGE_PREFER_CONFIG ON) # 优先使用配置模式
-# set(CMAKE_SKIP_INSTALL_RPATH OFF)
-
-# # 必须包含的目录
-# include_directories(
-#     "${ROS2_ROOT}/include"
-#     "${ROS2_ROOT}/include/rosidl_runtime_c"
-#     "${ROS2_ROOT}/include/rcutils"
-# )
-
-# # 查找 ROS2 包
-# find_package(ament_cmake_core REQUIRED)
-# find_package(ament_cmake REQUIRED CONFIG)
-# find_package(ament_cmake_core REQUIRED)
-# find_package(rclcpp REQUIRED CONFIG)
-# find_package(std_msgs REQUIRED CONFIG)
-
 #查找Qt
-find_package(Qt6 6.5 REQUIRED COMPONENTS Core Widgets Charts Sql)
+find_package(Qt6 6.5 REQUIRED COMPONENTS Core Widgets Charts Sql network)
 
-set(CMAKE_CXX_STANDARD 17)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
-
+set(CMAKE_CXX_STANDARD 17)       # 设置C++标准为17
+set(CMAKE_CXX_STANDARD_REQUIRED ON)       # 强制要求C++标准为17
 set(CMAKE_AUTOMOC ON)       # 自动处理moc
 set(CMAKE_AUTORCC ON)       # 自动处理资源文件
 set(CMAKE_AUTOUIC ON)       # 自动处理UI文件
@@ -46,7 +19,7 @@ set(RESOURCES
     resources.qrc
 )
 
-qt_standard_project_setup()
+qt_standard_project_setup()       # 标准项目设置
 
 qt_add_executable(AutoTurnstile
     WIN32 MACOSX_BUNDLE
@@ -67,12 +40,6 @@ qt_add_executable(AutoTurnstile
     mvcamera.h mvcamera.cpp
 )
 
-
-# # ROS2依赖导出
-# ament_export_dependencies(rclcpp std_msgs)
-# ament_package()
-
-
 #添加HCNetSDK的库目录
 target_link_directories(AutoTurnstile PRIVATE "D:/astu/Qt/AutoTurnstile/bin")
 # 链接库文件
@@ -83,8 +50,6 @@ target_link_libraries(AutoTurnstile
         Qt6::Charts
         Qt6::Sql
         HCNetSDK
-        # rclcpp::rclcpp
-        # std_msgs::std_msgs
 )
 
 
@@ -95,19 +60,34 @@ add_custom_command(TARGET AutoTurnstile POST_BUILD
     $<TARGET_FILE_DIR:AutoTurnstile>
 )
 
-include(GNUInstallDirs)
+include(GNUInstallDirs)       # 包含GNU安装目录
 
+# 安装目标
 install(TARGETS AutoTurnstile
     BUNDLE  DESTINATION .
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
 )
-
+# 安装资源文件
+install(DIRECTORY resources/
+    DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/AutoTurnstile
+)
+# 安装Qt插件
+install(DIRECTORY ${Qt6_DIR}/plugins/
+    DESTINATION ${CMAKE_INSTALL_PREFIX}/plugins
+    FILES_MATCHING PATTERN "*.dll"
+)
+# 安装Qt翻译文件
+install(DIRECTORY ${Qt6_DIR}/translations/
+    DESTINATION ${CMAKE_INSTALL_PREFIX}/translations
+)
+# 生成部署应用脚本
 qt_generate_deploy_app_script(
     TARGET AutoTurnstile
     OUTPUT_SCRIPT deploy_script
     NO_UNSUPPORTED_PLATFORM_ERROR
 )
+# 安装部署应用脚本
 install(SCRIPT ${deploy_script})
 
 
