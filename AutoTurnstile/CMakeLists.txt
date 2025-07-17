@@ -1,6 +1,33 @@
 cmake_minimum_required(VERSION 3.19)
 project(AutoTurnstile LANGUAGES CXX)
 
+# #设置 ROS2 路径
+# set(ROS2_ROOT "D:/Apps/ros2-windows") # 修改为实际路径
+
+# set(AMENT_PREFIX_PATH ${ROS2_ROOT})
+# set(CMAKE_PREFIX_PATH "${ROS2_ROOT};${CMAKE_PREFIX_PATH}")
+# set(ament_cmake_DIR "\${ROS2_ROOT}/share/ament_cmake/cmake")
+# set(rclcpp_DIR "\${ROS2_ROOT}/share/rclcpp/cmake")
+
+# # 配置包搜索策略
+# set(CMAKE_FIND_PACKAGE_PREFER_CONFIG ON) # 优先使用配置模式
+# set(CMAKE_SKIP_INSTALL_RPATH OFF)
+
+# # 必须包含的目录
+# include_directories(
+#     "${ROS2_ROOT}/include"
+#     "${ROS2_ROOT}/include/rosidl_runtime_c"
+#     "${ROS2_ROOT}/include/rcutils"
+# )
+
+# # 查找 ROS2 包
+# find_package(ament_cmake_core REQUIRED)
+# find_package(ament_cmake REQUIRED CONFIG)
+# find_package(ament_cmake_core REQUIRED)
+# find_package(rclcpp REQUIRED CONFIG)
+# find_package(std_msgs REQUIRED CONFIG)
+
+#查找Qt
 find_package(Qt6 6.5 REQUIRED COMPONENTS Core Widgets Charts Sql)
 
 set(CMAKE_CXX_STANDARD 17)
@@ -40,9 +67,15 @@ qt_add_executable(AutoTurnstile
     mvcamera.h mvcamera.cpp
 )
 
-# 1. 添加HCNetSDK的库目录
-target_link_directories(AutoTurnstile PRIVATE "D:/astu/Qt/AutoTurnstile/bin")
 
+# # ROS2依赖导出
+# ament_export_dependencies(rclcpp std_msgs)
+# ament_package()
+
+
+#添加HCNetSDK的库目录
+target_link_directories(AutoTurnstile PRIVATE "D:/astu/Qt/AutoTurnstile/bin")
+# 链接库文件
 target_link_libraries(AutoTurnstile
     PRIVATE
         Qt6::Core
@@ -50,12 +83,12 @@ target_link_libraries(AutoTurnstile
         Qt6::Charts
         Qt6::Sql
         HCNetSDK
+        # rclcpp::rclcpp
+        # std_msgs::std_msgs
 )
 
-# 链接库文件
-# target_link_libraries(AutoTurnstile PRIVATE HCNetSDK)
 
-# 3. 确保构建时复制DLL到输出目录（关键步骤）
+#确保构建时复制DLL到输出目录（关键步骤）
 add_custom_command(TARGET AutoTurnstile POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_if_different
     "D:/astu/Qt/AutoTurnstile/bin/HCNetSDK.dll"
@@ -76,3 +109,5 @@ qt_generate_deploy_app_script(
     NO_UNSUPPORTED_PLATFORM_ERROR
 )
 install(SCRIPT ${deploy_script})
+
+
