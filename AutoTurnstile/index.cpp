@@ -1,8 +1,9 @@
-#include "index.h"
+﻿#include "index.h"
 #include "manager.h"
 #include "weather.h"
 #include "map.h"
 #include "mvcamera.h"
+#include "networker.h"
 #include <QDebug>
 #include <QScreen>
 #include <QApplication>
@@ -502,18 +503,35 @@ void Index::onDeselectAllClicked() {
 
 // 开放匝道按钮实现
 void Index::onOpenRampClicked() {
+    networker net;
     for(turnstile *device : selectedDevices.values()) {
         //device->openRamp(); // 假设turnstile类有此方法
         qDebug() << QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss") << "开放匝道: " << device->deviceCode() << device->deviceName();
+        QString ip = device->deviceIP();
+        int port = device->devicePort();
+        bool success = net.sendCommand(ip, port, QByteArray("A"));
+        if (success) {
+            qDebug() << "发送开门命令成功:" << ip << port;
+        } else {
+            qDebug() << "发送开门命令失败:" << ip << port;
+        }
     }
 }
 
 // 关闭匝道按钮实现
 void Index::onCloseRampClicked() {
+    networker net;
     for(turnstile *device : selectedDevices.values()) {
         //device->closeRamp(); // 假设turnstile类有此方法
         qDebug() << QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss") << "关闭匝道: " << device->deviceCode() << device->deviceName();
-
+        QString ip = device->deviceIP();
+        int port = device->devicePort();
+        bool success = net.sendCommand(ip, port, QByteArray("B"));
+        if (success) {
+            qDebug() << "发送关门命令成功:" << ip << port;
+        } else {
+            qDebug() << "发送关门命令失败:" << ip << port;
+        }
     }
 }
 
@@ -554,22 +572,22 @@ void Index::onOpenAllClicked()
     int port = parts[1].toInt();
     qDebug() << ip << port;
 
-    // 登录设备
-    bool loginSuccess = mvcamera::GetInstance()->login(ip, 8000, "admin", "BJjywz12.3");
-    if (!loginSuccess) {
-        qDebug() << "登录失败";
-        return;
-    }
+    // // 登录设备
+    // bool loginSuccess = mvcamera::GetInstance()->login(ip, 8000, "admin", "BJjywz12.3");
+    // if (!loginSuccess) {
+    //     qDebug() << "登录失败";
+    //     return;
+    // }
 
-    // 创建视频窗口
-    VideoWindow *videoWindow = new VideoWindow();
-    videoWindow->setWindowTitle("视频播放");
-    videoWindow->resize(800, 450);
-    videoWindow->setMinimumSize(400, 225);
-    videoWindow->show();
+    // // 创建视频窗口
+    // VideoWindow *videoWindow = new VideoWindow();
+    // videoWindow->setWindowTitle("视频播放");
+    // videoWindow->resize(800, 450);
+    // videoWindow->setMinimumSize(400, 225);
+    // videoWindow->show();
 
-    // 开始播放视频
-    mvcamera::GetInstance()->startPlay(0, (int)videoWindow->winId());
+    // // 开始播放视频
+    // mvcamera::GetInstance()->startPlay(0, (int)videoWindow->winId());
 }
 void Index::onOpenLightClicked()
 {
@@ -596,9 +614,9 @@ void Index::onDeviceCheckboxChanged(int state) {
         lastSelectedDeviceID = deviceId;
         qDebug() << "选中设备: " << deviceId;
   
-        DeviceInfo info = getDeviceInfoByID(lastSelectedDeviceID);
-        weather->setDeviceInfo(info.deviceName, info.deviceCode, info.position, info.deviceAddress, info.videoAddress, info.remark, info.creationTime);
+        DeviceInfo info = getDeviceInfoByID(lastSelectedDeviceID);//根据设备ID获取设备信息
+        weather->setDeviceInfo(info.deviceName, info.deviceCode, info.position, info.deviceAddress, info.videoAddress, info.remark, info.creationTime);//更新设备基本信息
     } else {
-        selectedDevices.remove(deviceId);
+        selectedDevices.remove(deviceId);//从选中设备列表中移除设备
     }
 }

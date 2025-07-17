@@ -64,7 +64,8 @@ QList<QStringList> database::getDevices(int limit) {
     if(query.exec()) {
         while(query.next()) {
             QStringList row;
-            for(int i=0; i<9; i++) {
+            for(int i=0; i<9; i++) //遍历数据库字段
+            {
                 row << query.value(i).toString();
             }
             result.append(row);

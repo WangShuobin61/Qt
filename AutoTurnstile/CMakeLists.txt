@@ -2,7 +2,7 @@
 project(AutoTurnstile LANGUAGES CXX)
 
 #查找Qt
-find_package(Qt6 6.5 REQUIRED COMPONENTS Core Widgets Charts Sql network)
+find_package(Qt6 6.5 REQUIRED COMPONENTS Core Widgets Charts Sql Network)
 
 set(CMAKE_CXX_STANDARD 17)       # 设置C++标准为17
 set(CMAKE_CXX_STANDARD_REQUIRED ON)       # 强制要求C++标准为17
@@ -10,9 +10,9 @@ set(CMAKE_AUTOMOC ON)       # 自动处理moc
 set(CMAKE_AUTORCC ON)       # 自动处理资源文件
 set(CMAKE_AUTOUIC ON)       # 自动处理UI文件
 
-# 添加头文件和库路径
-include_directories(${CMAKE_CURRENT_SOURCE_DIR}/MVS/include)
-link_directories(${CMAKE_CURRENT_SOURCE_DIR}/MVS/lib)
+# # 添加头文件和库路径
+# include_directories(${CMAKE_CURRENT_SOURCE_DIR}/MVS/include)
+# link_directories(${CMAKE_CURRENT_SOURCE_DIR}/MVS/lib)
 
 # 添加资源文件
 set(RESOURCES
@@ -33,6 +33,7 @@ qt_add_executable(AutoTurnstile
     turnstile.h turnstile.cpp
     resources.qrc
     database.h database.cpp
+    networker.h networker.cpp
 
     map.h map.cpp
     img.qrc
@@ -49,16 +50,17 @@ target_link_libraries(AutoTurnstile
         Qt6::Widgets
         Qt6::Charts
         Qt6::Sql
-        HCNetSDK
+        Qt6::Network
+        #HCNetSDK
 )
 
 
-#确保构建时复制DLL到输出目录（关键步骤）
-add_custom_command(TARGET AutoTurnstile POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different
-    "D:/astu/Qt/AutoTurnstile/bin/HCNetSDK.dll"
-    $<TARGET_FILE_DIR:AutoTurnstile>
-)
+# #确保构建时复制DLL到输出目录（关键步骤）
+# add_custom_command(TARGET AutoTurnstile POST_BUILD
+#     COMMAND ${CMAKE_COMMAND} -E copy_if_different
+#     "D:/astu/Qt/AutoTurnstile/bin/HCNetSDK.dll"
+#     $<TARGET_FILE_DIR:AutoTurnstile>
+# )
 
 include(GNUInstallDirs)       # 包含GNU安装目录
 
