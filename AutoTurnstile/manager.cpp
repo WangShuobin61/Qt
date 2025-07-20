@@ -22,23 +22,42 @@ Manager::Manager(QWidget *parent)
     setupUI();
 }
 
-//作用：加载数据库中的设备数据
+//作用：加载数据库中的设备数据到设备表格
 void Manager::loadDeviceData() {
     database db;
     if(db.initDatabase()) {
-        QList<QStringList> devices = db.getDevices();
+        QList<QStringList> devices = db.getDevices();//获取设备数据
         userTable->setRowCount(0);
 
         for(const QStringList &row : devices) {
             int currentRow = userTable->rowCount();
             userTable->insertRow(currentRow);
 
-            for(int col=0; col<row.size(); col++) {
+            for(int col=0; col<row.size(); col++) {//遍历设备数据
                 QTableWidgetItem *item = new QTableWidgetItem(row[col]);
                 item->setTextAlignment(Qt::AlignCenter);
                 userTable->setItem(currentRow, col, item);
             }
         }
+        
+        // 设置所有列自动适应内容和标题宽度
+        userTable->horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
+        userTable->setSizeAdjustPolicy(QTableWidget::AdjustToContents);
+        
+        // 延迟执行宽度调整，确保内容自适应完成
+        QTimer::singleShot(100, this, [this]() {
+            // 先将调整模式改为固定，避免自动调整覆盖手动设置
+            userTable->horizontalHeader()->setSectionResizeMode(QHeaderView::Fixed);
+            
+            // 为每列增加50px宽度
+            for (int i = 0; i < userTable->columnCount(); ++i) {
+                int currentWidth = userTable->columnWidth(i);
+                userTable->setColumnWidth(i, currentWidth + 20);
+            }
+            
+            // 最后将调整模式改为交互式，允许用户手动调整
+            userTable->horizontalHeader()->setSectionResizeMode(QHeaderView::Interactive);
+        });
     }
 }
 
@@ -301,7 +320,7 @@ void Manager::setupUI()
     tableLayout->setContentsMargins(10, 10, 10, 10);
 
     // 创建表格
-    userTable = new QTableWidget(0, 9, tableContainer);  // 初始化行数为0
+    userTable = new QTableWidget(0, 19, tableContainer);  // 初始化行数为0
     userTable->setStyleSheet("QTableWidget {"
                              "    background-color: white;"
                              "    color: black;"
@@ -316,21 +335,13 @@ void Manager::setupUI()
 
     // 设置表格表头
     QStringList headers = {"设备编码", "设备名称", "相对位置", "设备IP", "设备端口",
-                           "视频IP", "视频端口", "备注", "创建时间"};
+                           "视频IP", "视频端口", "备注", "创建时间", "天气", "温度", "湿度", "风速", "风向", "能见度", "降雨量", "闸门状态", "灯光状态", "最近传感器数据更新"};
     userTable->setHorizontalHeaderLabels(headers);
-
-    // 设置创建时间列格式
-    userTable->setColumnWidth(8, 150); // 时间列宽度
-    userTable->horizontalHeader()->setSectionResizeMode(8, QHeaderView::Fixed);
-    userTable->setHorizontalHeaderLabels(headers);
-    userTable->horizontalHeader()->setStretchLastSection(true);
-    userTable->setSizeAdjustPolicy(QTableWidget::AdjustToContents);
-    userTable->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
 
     tableLayout->addWidget(userTable);
     rightLayout->addWidget(tableContainer, 1); // 占50%高度
 
-    contentLayout->addWidget(rightContainer, 9); // 占90%宽度
+    contentLayout->addWidget(rightContainer, 9); 
     mainLayout->addWidget(contentContainer, 1); // 占剩余空间
 
     // 为返回按钮设置动画

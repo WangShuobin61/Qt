@@ -40,15 +40,25 @@ bool database::initDatabase() {
 
     QSqlQuery query;
     bool ok = query.exec("CREATE TABLE IF NOT EXISTS devices ("
-                         "id INTEGER PRIMARY KEY,"
-                         "name TEXT NOT NULL,"
-                         "location TEXT,"
-                         "dev_ip TEXT NOT NULL,"
-                         "dev_port INTEGER NOT NULL,"
-                         "video_ip TEXT,"
-                         "video_port INTEGER,"
-                         "remark TEXT,"
-                         "create_time DATETIME DEFAULT CURRENT_TIMESTAMP)");
+                     "id INTEGER PRIMARY KEY," // 设备ID
+                     "name TEXT NOT NULL," // 设备名称
+                     "location TEXT," // 设备位置
+                     "dev_ip TEXT NOT NULL," // 设备IP
+                     "dev_port INTEGER NOT NULL," // 设备端口
+                     "video_ip TEXT," // 视频IP
+                     "video_port INTEGER," // 视频端口
+                     "remark TEXT," // 备注
+                     "create_time DATETIME DEFAULT CURRENT_TIMESTAMP," // 创建时间
+                     "weather TEXT," // 天气
+                     "temperature TEXT," // 温度
+                     "humidity TEXT," // 湿度
+                     "wind_speed TEXT," // 风速
+                     "wind_direction TEXT," // 风向
+                     "visibility TEXT," // 能见度
+                     "rainfall TEXT," // 降雨量
+                     "gate_status TEXT," // 门状态
+                     "light_status TEXT," //灯状态
+                     "log_time DATETIME)"); // 录入时间
 
     if (!ok) qDebug() << "Create table error:" << query.lastError();
     return ok;
@@ -64,7 +74,7 @@ QList<QStringList> database::getDevices(int limit) {
     if(query.exec()) {
         while(query.next()) {
             QStringList row;
-            for(int i=0; i<9; i++) //遍历数据库字段
+            for(int i=0; i<19; i++) //遍历数据库字段
             {
                 row << query.value(i).toString();
             }
