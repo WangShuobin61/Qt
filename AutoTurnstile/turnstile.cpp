@@ -19,7 +19,19 @@ turnstile::turnstile()
       videoIP_(""),
       videoPort_(0),
       remark_(""),
-      creationTime_(QDateTime::currentDateTime()) {}
+      creationTime_(QDateTime::currentDateTime()) ,
+      weather_(""),
+      temperature_(0.0),
+      humidity_(0.0),
+      windSpeed_(0.0),
+      windDirection_(""),
+      visibility_(0),
+      rainfall_(0.0),
+      gateStatus_(""),
+      lightStatus_(""),
+      enterCar_(0),
+      leaveCar_(0),
+      logTime_(QDateTime::currentDateTime()) {}
 
 // ================= 设备名称访问方法 =================
 /**
@@ -155,6 +167,210 @@ void turnstile::setDeviceCode(const QString &code) {
     deviceCode_ = code;
 }
 
+// ================= 天气信息访问方法 =================
+/**
+ * @brief 获取天气信息
+ * @return 天气信息字符串
+ */
+QString turnstile::weather() const {
+    return weather_;
+}
+
+/**
+ * @brief 设置天气信息
+ * @param weather 天气信息字符串
+ */
+void turnstile::setWeather(const QString &weather) {
+    weather_ = weather;
+}
+
+// ================= 温度信息访问方法 =================
+/**
+ * @brief 获取温度信息
+ * @return 温度信息字符串
+ */
+QString turnstile::temperature() const {
+    return QString::number(temperature_);
+}
+
+/**
+ * @brief 设置温度信息
+ * @param temperature 温度信息字符串
+ */
+void turnstile::setTemperature(double temperature) {
+    temperature_ = temperature;
+}
+
+// ================= 湿度信息访问方法 =================
+/**
+ * @brief 获取湿度信息
+ * @return 湿度信息字符串
+ */
+QString turnstile::humidity() const {
+    return QString::number(humidity_);
+}
+
+/**
+ * @brief 设置湿度信息
+ * @param humidity 湿度信息字符串
+ */
+void turnstile::setHumidity(double humidity) {
+    humidity_ = humidity;
+}
+
+// ================= 风速信息访问方法 =================
+/**
+ * @brief 获取风速信息
+ * @return 风速信息字符串
+ */
+QString turnstile::windSpeed() const {
+    return QString::number(windSpeed_);
+}
+
+/**
+ * @brief 设置风速信息
+ * @param windSpeed 风速信息字符串
+ */
+void turnstile::setWindSpeed(double windSpeed) {
+    windSpeed_ = windSpeed;
+}
+
+// ================= 风向信息访问方法 =================
+/**
+ * @brief 获取风向信息
+ * @return 风向信息字符串
+ */
+QString turnstile::windDirection() const {
+    return windDirection_;
+}
+
+/**
+ * @brief 设置风向信息
+ * @param windDirection 风向信息字符串
+ */
+void turnstile::setWindDirection(const QString &windDirection) {
+    windDirection_ = windDirection;
+}
+
+// ================= 能见度信息访问方法 =================
+/**
+ * @brief 获取能见度信息
+ * @return 能见度信息字符串
+ */
+QString turnstile::visibility() const {
+    return QString::number(visibility_);
+}
+
+/**
+ * @brief 设置能见度信息
+ * @param visibility 能见度信息字符串
+ */
+void turnstile::setVisibility(int visibility) {
+    visibility_ = visibility;
+}
+
+// ================= 降雨量信息访问方法 =================
+/**
+ * @brief 获取降雨量信息
+ * @return 降雨量信息字符串
+ */
+QString turnstile::rainfall() const {
+    return QString::number(rainfall_);
+}
+
+/**
+ * @brief 设置降雨量信息
+ * @param rainfall 降雨量信息字符串
+ */
+void turnstile::setRainfall(double rainfall) {
+    rainfall_ = rainfall;
+}
+
+// ================= 门状态信息访问方法 =================
+/**
+ * @brief 获取门状态信息
+ * @return 门状态信息字符串
+ */
+QString turnstile::gateStatus() const {
+    return gateStatus_;
+}
+
+/**
+ * @brief 设置门状态信息
+ * @param gateStatus 门状态信息字符串
+ */
+void turnstile::setGateStatus(const QString &gateStatus) {
+    gateStatus_ = gateStatus;
+}
+
+// ================= 灯状态信息访问方法 =================
+/**
+ * @brief 获取灯状态信息
+ * @return 灯状态信息字符串
+ */
+QString turnstile::lightStatus() const {
+    return lightStatus_;
+}
+
+/**
+ * @brief 设置灯状态信息
+ * @param lightStatus 灯状态信息字符串
+ */
+void turnstile::setLightStatus(const QString &lightStatus) {
+    lightStatus_ = lightStatus;
+}
+
+// ================= 进入车信息访问方法 =================
+/**
+ * @brief 获取进入车信息
+ * @return 进入车信息字符串
+ */
+QString turnstile::enterCar() const {
+    return QString::number(enterCar_);
+}
+
+/**
+ * @brief 设置进入车信息
+ * @param enterCar 进入车信息字符串
+ */
+void turnstile::setEnterCar(int enterCar) {
+    enterCar_ = enterCar;
+}
+
+// ================= 离开车信息访问方法 =================
+/**
+ * @brief 获取离开车信息
+ * @return 离开车信息字符串
+ */
+QString turnstile::leaveCar() const {
+    return QString::number(leaveCar_);
+}
+
+/**
+ * @brief 设置离开车信息
+ * @param leaveCar 离开车信息字符串
+ */
+void turnstile::setLeaveCar(int leaveCar) {
+    leaveCar_ = leaveCar;
+}
+
+// ================= 录入时间信息访问方法 =================
+/**
+ * @brief 获取录入时间信息
+ * @return 录入时间信息字符串
+ */
+QString turnstile::logTime() const {
+    return logTime_.toString("yyyy-MM-dd hh:mm:ss");
+}
+
+/**
+ * @brief 设置录入时间信息
+ * @param logTime 录入时间信息字符串
+ */
+void turnstile::setLogTime(const QDateTime &logTime) {
+    logTime_ = logTime;
+}
+
 // 静态成员初始化
 QMap<QString, turnstile*> turnstile::instances_;
 
@@ -180,6 +396,18 @@ QMap<QString, turnstile*> turnstile::loadFromDatabase() {
             ts->setNetworkConfig(device[3], device[4].toUShort());
             ts->setVideoConfig(device[5], device[6].toUShort());
             ts->setRemark(device[7]);
+            ts->setCreationTime(QDateTime::fromString(device[8], "yyyy-MM-dd hh:mm:ss"));
+            ts->setWeather(device[9]);
+            ts->setTemperature(device[10].toDouble());
+            ts->setHumidity(device[11].toDouble());
+            ts->setWindSpeed(device[12].toDouble());
+            ts->setWindDirection(device[13]);
+            ts->setVisibility(device[14].toInt());
+            ts->setRainfall(device[15].toDouble());
+            ts->setGateStatus(device[16]);
+            ts->setLightStatus(device[17]);
+            ts->setEnterCar(device[18].toInt());
+            ts->setLeaveCar(device[19].toInt());
             instances_.insert("t_" + device[0], ts);
             //类的对象传递到map
             getGlobalMap().addMarker_ts(*ts);

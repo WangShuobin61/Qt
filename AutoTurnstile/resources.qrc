@@ -11,5 +11,7 @@
         <file>resources/weather/cloudy_day.png</file>
         <file>resources/weather/moderate_rain.png</file>
         <file>resources/map/CN_map_low.jpg</file>
+        <file>resources/images/autoturnstile.png</file>
+        <file>resources/images/ai_logo.png</file>
     </qresource>
 </RCC>

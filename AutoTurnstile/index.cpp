@@ -572,22 +572,22 @@ void Index::onOpenAllClicked()
     int port = parts[1].toInt();
     qDebug() << ip << port;
 
-    // // 登录设备
-    // bool loginSuccess = mvcamera::GetInstance()->login(ip, 8000, "admin", "BJjywz12.3");
-    // if (!loginSuccess) {
-    //     qDebug() << "登录失败";
-    //     return;
-    // }
+    // 登录设备
+    bool loginSuccess = mvcamera::GetInstance()->login(ip, 8000, "admin", "BJjywz12.3");
+    if (!loginSuccess) {
+        qDebug() << "登录失败";
+        return;
+    }
 
-    // // 创建视频窗口
-    // VideoWindow *videoWindow = new VideoWindow();
-    // videoWindow->setWindowTitle("视频播放");
-    // videoWindow->resize(800, 450);
-    // videoWindow->setMinimumSize(400, 225);
-    // videoWindow->show();
+    // 创建视频窗口
+    VideoWindow *videoWindow = new VideoWindow();
+    videoWindow->setWindowTitle("视频播放");
+    videoWindow->resize(800, 450);
+    videoWindow->setMinimumSize(400, 225);
+    videoWindow->show();
 
-    // // 开始播放视频
-    // mvcamera::GetInstance()->startPlay(0, (int)videoWindow->winId());
+    // 开始播放视频
+    mvcamera::GetInstance()->startPlay(0, (int)videoWindow->winId());
 }
 void Index::onOpenLightClicked()
 {
