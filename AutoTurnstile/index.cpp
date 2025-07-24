@@ -272,7 +272,7 @@ void Index::setupUI()
     setDeviceInfo(initialDeviceInfo.deviceName, initialDeviceInfo.deviceCode, initialDeviceInfo.position, 
                  initialDeviceInfo.deviceAddress, initialDeviceInfo.videoAddress, initialDeviceInfo.remark, initialDeviceInfo.creationTime);
 
-    // 分割线
+    // 分割线 我是一条分割线
     QFrame *divider = new QFrame();
     divider->setFrameShape(QFrame::HLine);
     divider->setStyleSheet("background-color: #2c3c76; margin:5px 0;");
