@@ -58,8 +58,7 @@ bool database::initDatabase() {
                      "rainfall REAL," // 降雨量
                      "gate_status TEXT," // 门状态
                      "light_status TEXT," //灯状态
-                     "enter_car INTEGER," // 进入车（辆/小时）
-                     "leave_car INTEGER," // 离开车（辆/小时）
+                     "enter_car INTEGER," // 车流量（每小时）
                      "log_time DATETIME)"); // 录入时间
 
     if (!ok) qDebug() << "Create table error:" << query.lastError();
@@ -76,7 +75,7 @@ QList<QStringList> database::getDevices(int limit) {
     if(query.exec()) {
         while(query.next()) {
             QStringList row;
-            for(int i=0; i<21; i++) //遍历数据库字段
+            for(int i=0; i<20; i++) //遍历数据库字段
             {
                 row << query.value(i).toString();
             }

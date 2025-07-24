@@ -30,7 +30,6 @@ turnstile::turnstile()
       gateStatus_(""),
       lightStatus_(""),
       enterCar_(0),
-      leaveCar_(0),
       logTime_(QDateTime::currentDateTime()) {}
 
 // ================= 设备名称访问方法 =================
@@ -322,7 +321,7 @@ void turnstile::setLightStatus(const QString &lightStatus) {
 
 // ================= 进入车信息访问方法 =================
 /**
- * @brief 获取进入车信息
+ * @brief 获取进入车信息，车流量
  * @return 进入车信息字符串
  */
 QString turnstile::enterCar() const {
@@ -335,23 +334,6 @@ QString turnstile::enterCar() const {
  */
 void turnstile::setEnterCar(int enterCar) {
     enterCar_ = enterCar;
-}
-
-// ================= 离开车信息访问方法 =================
-/**
- * @brief 获取离开车信息
- * @return 离开车信息字符串
- */
-QString turnstile::leaveCar() const {
-    return QString::number(leaveCar_);
-}
-
-/**
- * @brief 设置离开车信息
- * @param leaveCar 离开车信息字符串
- */
-void turnstile::setLeaveCar(int leaveCar) {
-    leaveCar_ = leaveCar;
 }
 
 // ================= 录入时间信息访问方法 =================
@@ -407,7 +389,8 @@ QMap<QString, turnstile*> turnstile::loadFromDatabase() {
             ts->setGateStatus(device[16]);
             ts->setLightStatus(device[17]);
             ts->setEnterCar(device[18].toInt());
-            ts->setLeaveCar(device[19].toInt());
+            ts->setLogTime(QDateTime::fromString(device[19], "yyyy-MM-dd hh:mm:ss"));
+            
             instances_.insert("t_" + device[0], ts);
             //类的对象传递到map
             getGlobalMap().addMarker_ts(*ts);

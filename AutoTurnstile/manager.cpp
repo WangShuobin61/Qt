@@ -320,7 +320,7 @@ void Manager::setupUI()
     tableLayout->setContentsMargins(10, 10, 10, 10);
 
     // 创建表格
-    userTable = new QTableWidget(0, 21, tableContainer);  // 初始化行数为0
+    userTable = new QTableWidget(0, 20, tableContainer);  // 初始化行数为0
     userTable->setStyleSheet("QTableWidget {"
                              "    background-color: white;"
                              "    color: black;"
@@ -335,7 +335,7 @@ void Manager::setupUI()
 
     // 设置表格表头
     QStringList headers = {"设备编码", "设备名称", "相对位置", "设备IP", "设备端口",
-                           "视频IP", "视频端口", "备注", "创建时间", "天气", "温度（℃）", "湿度（%）", "风速（m/s）", "风向", "能见度（m）", "降雨量（mm/h）", "闸门状态", "灯光状态", "进入车（辆/小时）", "离开车（辆/小时）", "最近传感器数据更新"};
+                           "视频IP", "视频端口", "备注", "创建时间", "天气", "温度(℃)", "湿度(%)", "风速(m/s)", "风向", "能见度(m)", "降雨量(mm/h)", "闸门状态", "灯光状态", "车流量(每小时)", "最近传感器数据更新"};
     userTable->setHorizontalHeaderLabels(headers);
 
     tableLayout->addWidget(userTable);
