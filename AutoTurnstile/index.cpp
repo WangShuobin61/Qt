@@ -100,7 +100,7 @@ void Index::setupUI()
             this->initialDeviceInfo = info;
             // 天气信息              天气   温度   湿度   风速     风向     能见度  降雨量 闸门状态 灯光状态
             weather->setWeatherInfo("晴", "28", "65%", "3级", "东南风", "1500", "0.8", "关闭", "关闭");
-            weather->setWeatherIcon(":/resources/weather/clear_day.png");
+            //weather->setWeatherIcon(":/resources/weather/clear_day.png");
             this->leftLayout->addWidget(weather->weatherIconLabel()->parentWidget(), 6);  // 设置拉伸因子为6
             // QWidget *weatherWidget = new QWidget(leftContainer);
             // weatherWidget->setStyleSheet("border: 1px solid #2c3c76;");
@@ -185,14 +185,49 @@ void Index::setupUI()
     }
     contentLayout->addWidget(leftContainer, 15);
 
-    // 中间容器（占80%）
+    // 中间容器（占70%）
     QWidget *centerContainer = new QWidget(contentContainer);
-    QVBoxLayout *mapLayout = new QVBoxLayout(centerContainer);
-    Map *mapWidget = new Map(centerContainer);
-    //mapWidget->setMinimumSize(750, 600);
+    //centerContainer->setStyleSheet("border: 1px solid yellow;"); //solid #2c3c76;
+    QVBoxLayout *centerLayout = new QVBoxLayout(centerContainer);
+    centerLayout->setContentsMargins(0, 0, 0, 10);
+
+    // 上半部分容器（占50%高度）
+    QWidget *topContainer = new QWidget(centerContainer);
+    topContainer->setStyleSheet("border: 1px solid #2c3c76;");
+    QVBoxLayout *topLayout = new QVBoxLayout(topContainer);
+    topLayout->setContentsMargins(0, 0, 0, 0);
+    Map *mapWidget = new Map(topContainer);
     mapWidget->scale(0.5, 0.5);  // 设置缩放
     mapWidget->centerOn(mapWidget->mapToScene(mapWidget->viewport()->rect().center()) + QPointF(700,-260));  // 使用视图坐标系进行偏移
-    mapLayout->addWidget(mapWidget);
+    topLayout->addWidget(mapWidget);
+    centerLayout->addWidget(topContainer, 1);  // 上半部分占50%
+
+    // 下半部分容器（占50%高度）
+    QWidget *bottomContainer = new QWidget(centerContainer);
+    bottomContainer->setStyleSheet("border: 1px solid #2c3c76;");
+    QVBoxLayout *bottomLayout = new QVBoxLayout(bottomContainer);
+    bottomLayout->setContentsMargins(0, 0, 0, 0);
+
+    // 创建网格布局容器
+    QWidget *gridContainer = new QWidget(bottomContainer);
+    QGridLayout *gridLayout = new QGridLayout(gridContainer);
+    gridLayout->setContentsMargins(0, 0, 0, 0);
+    gridLayout->setSpacing(0);
+
+    // 创建8个视频容器
+    for(int i = 0; i < 8; i++) {
+        QWidget *videoCon = new QWidget(gridContainer);
+        videoCon->setObjectName(QString("videoCon%1").arg(i+1));
+        videoCon->setStyleSheet("border: 1px solid #2c3c76;");
+        int row = i / 4;
+        int col = i % 4;
+        gridLayout->addWidget(videoCon, row, col);
+    }
+
+    bottomLayout->addWidget(gridContainer);
+    // 下半部分可以留空或添加其他内容
+    centerLayout->addWidget(bottomContainer, 1);  // 下半部分占50%
+
     contentLayout->addWidget(centerContainer, 70);//中间容器占70%
 
     // 右侧容器（占10%）
@@ -669,9 +704,9 @@ void Index::setDeviceInfo(const QString &name, const QString &code, const QStrin
     m_deviceName->setText("设备名称：" + name);
     m_deviceCode->setText("设备编码：" + code);
     m_deviceLocation->setText("设备位置：" + location);
-    QString formattedDeviceAddress = QString("设备地址：<a href='http://%1' style='text-decoration:none;color:#FFD700;'>%1</a>");
+    QString formattedDeviceAddress = QString("设备地址：<a href='http://%1' style='text-decoration:none;color:#FFD700;'>%1</a>").arg(address);
     m_deviceAddress->setText(formattedDeviceAddress);
-    QString formattedVideoAddress = QString("视频地址：<a href='http://%1' style='text-decoration:none; color:#FFD700;'>%1</a>");
+    QString formattedVideoAddress = QString("视频地址：<a href='http://%1' style='text-decoration:none; color:#FFD700;'>%1</a>").arg(video);
     m_videoAddress->setText(formattedVideoAddress);
     m_deviceRemark->setText("设备备注：" + remark);
     m_creationTime->setText("创建时间：" + time);

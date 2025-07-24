@@ -92,7 +92,8 @@ void Manager::setupUI()
     leftLayout->setContentsMargins(10, 10, 10, 10);
 
     // 添加菜单项
-    QStringList menuTitles = {"设备管理", "管控记录", "事故记录", "故障记录", "关于"};
+    // QStringList menuTitles = {"设备管理", "管控记录", "事故记录", "故障记录", "关于"};
+    QStringList menuTitles = {"设备管理", "管控记录", "关于"};
     for (const QString &title : menuTitles) {
         QLabel *menuItem = new QLabel(title, leftContainer);
         menuItem->setStyleSheet("QLabel {"
