@@ -49,40 +49,6 @@ void Weather::createWeatherWidget(QWidget *parent)
         listWidget->setFixedWidth(scrollArea->viewport()->width());
     });
 
-    // 设备基本信息标题
-    QLabel *deviceTitleLabel = new QLabel("设备基本信息");
-    deviceTitleLabel->setStyleSheet("color: white; font-size: 14px; font-weight: bold; border: 1px solid #0f214f; text-align: center;");
-    listLayout->addWidget(deviceTitleLabel);
-
-    // 设备信息内容
-    QString deviceStyle = "color: white; font-size: 12px; border: 1px solid #0f214f;";
-
-    m_deviceName = new QLabel("设备名称：--");
-    m_deviceCode = new QLabel("设备编码：--");
-    m_deviceLocation = new QLabel("设备位置：--");
-    m_deviceAddress = new QLabel("设备地址：--");
-    m_deviceAddress->setTextInteractionFlags(Qt::TextBrowserInteraction);
-    m_deviceAddress->setOpenExternalLinks(true);
-    m_videoAddress = new QLabel("视频地址：--");
-    m_videoAddress->setTextInteractionFlags(Qt::TextBrowserInteraction);
-    m_videoAddress->setOpenExternalLinks(true);
-    m_deviceRemark = new QLabel("设备备注：--");
-    m_creationTime = new QLabel("创建时间：--");
-
-    // 应用样式并添加到列表布局
-    QVector<QLabel*> deviceLabels = {m_deviceName, m_deviceCode, m_deviceLocation, 
-                                  m_deviceAddress, m_videoAddress, m_deviceRemark, m_creationTime};
-    for(QLabel* label : deviceLabels) {
-        label->setStyleSheet(deviceStyle);
-        label->setMinimumHeight(20); // 设置最小高度防止重叠
-        listLayout->addWidget(label);
-    }
-
-    // 分割线
-    QFrame *divider = new QFrame();
-    divider->setFrameShape(QFrame::HLine);
-    divider->setStyleSheet("background-color: #2c3c76; margin:5px 0;");
-    listLayout->addWidget(divider);
 
     // 传感器信息标题
     QLabel *titleLabel = new QLabel("传感器信息");
@@ -171,20 +137,6 @@ void Weather::setWeatherInfo(const QString &weather, const QString &temp, const 
 
 }
 
-void Weather::setDeviceInfo(const QString &name, const QString &code, const QString &location,
-                     const QString &address, const QString &video, const QString &remark, const QString &time)
-{
-    m_deviceName->setText("设备名称：" + name);
-    m_deviceCode->setText("设备编码：" + code);
-    m_deviceLocation->setText("设备位置：" + location);
-    QString formattedDeviceAddress = QString("设备地址：<a href='http://%1' style='text-decoration:none;color:#FFD700;'>%1</a>").arg(address);
-    m_deviceAddress->setText(formattedDeviceAddress);
-    QString formattedVideoAddress = QString("视频地址：<a href='http://%1' style='text-decoration:none; color:#FFD700;'>%1</a>").arg(video);
-    m_videoAddress->setText(formattedVideoAddress);
-    m_deviceRemark->setText("设备备注：" + remark);
-    m_creationTime->setText("创建时间：" + time);
-
-}
 
 void Weather::setWeatherIcon(const QString &iconPath)
 {

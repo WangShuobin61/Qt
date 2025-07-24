@@ -14,8 +14,6 @@ public:
     void setWeatherInfo(const QString &weather, const QString &temp, const QString &humidity,
                          const QString &wind, const QString &windDirection, const QString &visibility,
                          const QString &rainfall, const QString &gateStatus, const QString &lightStatus);
-    void setDeviceInfo(const QString &name, const QString &code, const QString &location, 
-                     const QString &address, const QString &video, const QString &remark, const QString &time);
     void setWeatherIcon(const QString &iconPath);
     void adjustListWidgetSize();
     
@@ -34,15 +32,6 @@ public:
 
 private:
     void createWeatherWidget(QWidget *parent);
-    
-    // 设备信息成员
-    QLabel *m_deviceName;     // 设备名称
-    QLabel *m_deviceCode;     // 设备编码
-    QLabel *m_deviceLocation; // 设备位置
-    QLabel *m_deviceAddress;  // 设备地址
-    QLabel *m_videoAddress;   // 视频流地址
-    QLabel *m_deviceRemark;   // 设备备注
-    QLabel *m_creationTime;   // 创建时间
     
     // 天气数据成员
     QString m_weather;       // 天气

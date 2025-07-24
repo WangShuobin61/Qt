@@ -1,4 +1,4 @@
-#ifndef INDEX_H
+﻿#ifndef INDEX_H
 #define INDEX_H
 
 #include "basewindow.h"
@@ -6,6 +6,7 @@
 #include "turnstile.h"
 #include <QPushButton>
 #include <QLabel>
+#include <QPointer>
 #include <QGridLayout>
 #include <QFrame>
 #include <QtCharts>
@@ -26,25 +27,6 @@ protected:
 class Index : public BaseWindow
 {
     Q_OBJECT
-
-public:
-    explicit Index(QWidget *parent = nullptr);
-    ~Index() = default;
-
-private slots:
-    void onManagerButtonClicked();
-    void onExitButtonClicked();
-    void onSelectAllClicked();
-    void onInvertSelectionClicked();
-    void onDeselectAllClicked();
-    void onOpenRampClicked();
-    void onCloseRampClicked();
-    void onOpenAllClicked();
-    void onOpenLightClicked();
-    void onCloseLightClicked();
-    void onStartCallClicked();
-    void onDeviceCheckboxChanged(int state);
-
 private:
     void setupUI();
     QLabel *titleLabel;
@@ -53,6 +35,14 @@ private:
     QPushButton *exitButton;
     // 天气模块
     Weather *weather; // 天气组件成员变量
+    // 设备信息成员
+    QPointer<QLabel> m_deviceName;     // 设备名称
+    QPointer<QLabel> m_deviceCode;     // 设备编码
+    QPointer<QLabel> m_deviceLocation; // 设备位置
+    QPointer<QLabel> m_deviceAddress;  // 设备地址
+    QPointer<QLabel> m_videoAddress;   // 视频流地址
+    QPointer<QLabel> m_deviceRemark;   // 设备备注
+    QPointer<QLabel> m_creationTime;   // 创建时间
     
     // 饼图相关成员函数
     QPieSeries* createClosureReleaseSeries();
@@ -71,7 +61,28 @@ private:
     QMap<QString, turnstile*> selectedDevices; // 存储选中的设备
     QMap<QString, turnstile*> devices; // 存储所有设备
     QString lastSelectedDeviceID; // 最近选中的设备ID
+    DeviceInfo initialDeviceInfo; // 初始设备信息缓存
+
 public:
+    explicit Index(QWidget *parent = nullptr);
+    ~Index() = default;
+    void setDeviceInfo(const QString &name, const QString &code, const QString &location, const QString &address, const QString &video, const QString &remark, const QString &time);
+
+private slots:
+    void onManagerButtonClicked();
+    void onExitButtonClicked();
+    void onSelectAllClicked();
+    void onInvertSelectionClicked();
+    void onDeselectAllClicked();
+    void onOpenRampClicked();
+    void onCloseRampClicked();
+    void onOpenAllClicked();
+    void onOpenLightClicked();
+    void onCloseLightClicked();
+    void onStartCallClicked();
+    void onDeviceCheckboxChanged(int state);
+
+
 };
 
 #endif // INDEX_H

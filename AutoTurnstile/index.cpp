@@ -15,12 +15,17 @@
 #include <QtCharts>
 
 Index::Index(QWidget *parent)
-    : BaseWindow(parent)
+    : BaseWindow(parent),
+      m_deviceName(nullptr),
+      m_deviceCode(nullptr),
+      m_deviceLocation(nullptr),
+      m_deviceAddress(nullptr),
+      m_videoAddress(nullptr),
+      m_deviceRemark(nullptr),
+      m_creationTime(nullptr)
 {
     setWindowTitle("匝道口综合管控平台");
     setWindowSizeAndPosition(true); // 设置窗口大小并最大化
-    
-
     //清除所有实例
     turnstile::deleteAllInstances();
     //加载数据库数据，重新实例化对象
@@ -91,7 +96,8 @@ void Index::setupUI()
             } else {
                 info = getDeviceInfoByID(""); // 使用空ID获取默认信息
             }
-            weather->setDeviceInfo(info.deviceName, info.deviceCode, info.position, info.deviceAddress, info.videoAddress, info.remark, info.creationTime);
+            // 暂存设备信息，待UI初始化完成后设置
+            this->initialDeviceInfo = info;
             // 天气信息              天气   温度   湿度   风速     风向     能见度  降雨量 闸门状态 灯光状态
             weather->setWeatherInfo("晴", "28", "65%", "3级", "东南风", "1500", "0.8", "关闭", "关闭");
             weather->setWeatherIcon(":/resources/weather/clear_day.png");
@@ -127,20 +133,9 @@ void Index::setupUI()
 
             } else if (i == 2) {
                 // "故障/事故统计"饼图
-                chartTitle = "故障/事故统计";
+                chartTitle = "车流量统计";
 
-                // 添加图例数据
-                QPieSlice *sliceError = series->append("通信异常", 15);
-                sliceError->setColor(QColor(0xf1c40f)); // 黄色
-                sliceError->setLabelVisible(true);
-
-                QPieSlice *sliceFault = series->append("故障", 10);
-                sliceFault->setColor(QColor(0xe67e22)); // 橙色
-                sliceFault->setLabelVisible(true);
-
-                QPieSlice *sliceNormal = series->append("正常", 75);
-                sliceNormal->setColor(QColor(0x27ae60)); // 深绿
-                sliceNormal->setLabelVisible(true);
+                //代码
             }
 
             // 设置饼图标签样式
@@ -239,6 +234,50 @@ void Index::setupUI()
         "border-left: 1px solid #0f214f;"
     );
     deviceListLayout->addWidget(titleLabel);
+    // 设备基本信息标题
+    QLabel *deviceTitleLabel = new QLabel("设备基本信息");
+    deviceTitleLabel->setStyleSheet("color: white; font-size: 14px; font-weight: bold; border: 1px solid #0f214f; text-align: center;");
+    deviceListLayout->addWidget(deviceTitleLabel);
+
+    // 获取设备信息（使用第一个设备的信息）
+    DeviceInfo info;
+    if (!devices.isEmpty()) {
+        QString firstDeviceID = devices.keys().first();
+        info = getDeviceInfoByID(firstDeviceID);
+    } else {
+        info = getDeviceInfoByID("");
+    }
+
+    // 设备信息内容
+    QString deviceStyle = "color: white; font-size: 12px; border: 1px solid #0f214f;";
+
+    // 创建标签时指定父对象，确保内存正确管理
+    m_deviceName = new QLabel("设备名称：" + info.deviceName, rightCell1);
+    m_deviceCode = new QLabel("设备编码：" + info.deviceCode, rightCell1);
+    m_deviceLocation = new QLabel("设备位置：" + info.position, rightCell1);
+    m_deviceAddress = new QLabel("设备地址：" + info.deviceAddress, rightCell1);
+    m_videoAddress = new QLabel("视频地址：" + info.videoAddress, rightCell1);
+    m_deviceRemark = new QLabel("设备备注：" + info.remark, rightCell1);
+    m_creationTime = new QLabel("创建时间：" + info.creationTime, rightCell1);
+
+    QVector<QLabel*> deviceLabels = {m_deviceName, m_deviceCode, m_deviceLocation, 
+                                     m_deviceAddress, m_videoAddress, m_deviceRemark, m_creationTime};
+    for(QLabel* label : deviceLabels) {
+        label->setStyleSheet(deviceStyle);
+        label->setMinimumHeight(20);
+        deviceListLayout->addWidget(label);
+    }
+
+    // 初始化设备信息显示
+    setDeviceInfo(initialDeviceInfo.deviceName, initialDeviceInfo.deviceCode, initialDeviceInfo.position, 
+                 initialDeviceInfo.deviceAddress, initialDeviceInfo.videoAddress, initialDeviceInfo.remark, initialDeviceInfo.creationTime);
+
+    // 分割线
+    QFrame *divider = new QFrame();
+    divider->setFrameShape(QFrame::HLine);
+    divider->setStyleSheet("background-color: #2c3c76; margin:5px 0;");
+
+    deviceListLayout->addWidget(divider);
     deviceListLayout->addWidget(scrollArea);//将滚动区域添加到垂直布局
     scrollArea->setWidget(listWidget);//将设备列表添加到滚动区域
 
@@ -289,11 +328,11 @@ void Index::setupUI()
     deviceControlLayout->addWidget(deviceControlTitle);
 
     // 添加分割线
-    QFrame *divider = new QFrame(deviceControlContainer);
-    divider->setFrameShape(QFrame::HLine);
-    divider->setFrameShadow(QFrame::Sunken);
-    divider->setStyleSheet("background-color: #2c3c76;");
-    deviceControlLayout->addWidget(divider);
+    QFrame *divider2 = new QFrame(deviceControlContainer);
+    divider2->setFrameShape(QFrame::HLine);
+    divider2->setFrameShadow(QFrame::Sunken);
+    divider2->setStyleSheet("background-color: #2c3c76;");
+    deviceControlLayout->addWidget(divider2);
 
     // 创建按钮网格布局
     QGridLayout *buttonGridLayout = new QGridLayout();
@@ -572,22 +611,22 @@ void Index::onOpenAllClicked()
     int port = parts[1].toInt();
     qDebug() << ip << port;
 
-    // 登录设备
-    bool loginSuccess = mvcamera::GetInstance()->login(ip, 8000, "admin", "BJjywz12.3");
-    if (!loginSuccess) {
-        qDebug() << "登录失败";
-        return;
-    }
+    // // 登录设备
+    // bool loginSuccess = mvcamera::GetInstance()->login(ip, 8000, "admin", "BJjywz12.3");
+    // if (!loginSuccess) {
+    //     qDebug() << "登录失败";
+    //     return;
+    // }
 
-    // 创建视频窗口
-    VideoWindow *videoWindow = new VideoWindow();
-    videoWindow->setWindowTitle("视频播放");
-    videoWindow->resize(800, 450);
-    videoWindow->setMinimumSize(400, 225);
-    videoWindow->show();
+    // // 创建视频窗口
+    // VideoWindow *videoWindow = new VideoWindow();
+    // videoWindow->setWindowTitle("视频播放");
+    // videoWindow->resize(800, 450);
+    // videoWindow->setMinimumSize(400, 225);
+    // videoWindow->show();
 
-    // 开始播放视频
-    mvcamera::GetInstance()->startPlay(0, (int)videoWindow->winId());
+    // // 开始播放视频
+    // mvcamera::GetInstance()->startPlay(0, (int)videoWindow->winId());
 }
 void Index::onOpenLightClicked()
 {
@@ -615,8 +654,25 @@ void Index::onDeviceCheckboxChanged(int state) {
         qDebug() << "选中设备: " << deviceId;
   
         DeviceInfo info = getDeviceInfoByID(lastSelectedDeviceID);//根据设备ID获取设备信息
-        weather->setDeviceInfo(info.deviceName, info.deviceCode, info.position, info.deviceAddress, info.videoAddress, info.remark, info.creationTime);//更新设备基本信息
+        setDeviceInfo(info.deviceName, info.deviceCode, info.position, info.deviceAddress, info.videoAddress, info.remark, info.creationTime);//更新设备基本信息
     } else {
         selectedDevices.remove(deviceId);//从选中设备列表中移除设备
     }
+}
+
+void Index::setDeviceInfo(const QString &name, const QString &code, const QString &location, const QString &address, const QString &video, const QString &remark, const QString &time)
+{
+    if (m_deviceName.isNull() || m_deviceCode.isNull() || m_deviceLocation.isNull() || m_deviceAddress.isNull() || m_videoAddress.isNull() || m_deviceRemark.isNull() || m_creationTime.isNull()) {
+        qCritical() << "设备信息标签未正确初始化！";
+        return;
+    }
+    m_deviceName->setText("设备名称：" + name);
+    m_deviceCode->setText("设备编码：" + code);
+    m_deviceLocation->setText("设备位置：" + location);
+    QString formattedDeviceAddress = QString("设备地址：<a href='http://%1' style='text-decoration:none;color:#FFD700;'>%1</a>");
+    m_deviceAddress->setText(formattedDeviceAddress);
+    QString formattedVideoAddress = QString("视频地址：<a href='http://%1' style='text-decoration:none; color:#FFD700;'>%1</a>");
+    m_videoAddress->setText(formattedVideoAddress);
+    m_deviceRemark->setText("设备备注：" + remark);
+    m_creationTime->setText("创建时间：" + time);
 }
