@@ -83,6 +83,8 @@ void Index::setupUI() {
 
   // 左侧容器（占10%）
   QWidget *leftContainer = new QWidget(contentContainer);
+    //leftContainer->setStyleSheet("border: 1px solid yellow;");
+
   leftLayout = new QVBoxLayout(leftContainer);
   leftLayout->setSpacing(10);                  // 左侧垂直布局间距
   leftLayout->setContentsMargins(0, 0, 0, 10); // 左侧垂直布局边距
@@ -104,23 +106,23 @@ void Index::setupUI() {
       }
       // 暂存设备信息，待UI初始化完成后设置
       this->initialDeviceInfo = info;
-      weather->setWeatherInfo("晴", "28", "65%", "3级", "东南风", "1500", "0.8", "关闭", "关闭");
-      weather->setWeatherIcon(":/resources/weather/clear_day.png");
-      this->leftLayout->addWidget(weather->weatherIconLabel()->parentWidget(),15); // 设置拉伸因子为15
+      weather->setWeatherInfo("28", "65%", "3级", "东南风", "1500", "0.8", "关闭", "关闭");
+      //weather->setWeatherIcon(":/resources/weather/clear_day.png");
+      this->leftLayout->addWidget(weather,15); // 设置拉伸因子为15，将天气部件添加到左侧区域
     }
 
     // 第二个格子：封闭放行饼图容器（占35%）
     if (i == 1) {
       // 创建饼图容器
-      QWidget *chartContainer = new QWidget(leftContainer);
+      QGroupBox *chartContainer = new QGroupBox("封闭/放行统计", leftContainer);
       chartContainer->setStyleSheet(
-          "border: 1px solid #2c3c76; background: transparent;");
+          "QGroupBox { border: 1px solid #2c3c76; border-radius: 3px; margin-top: 10px; color: white; font-size: 14px; font-weight: bold; background: transparent; }"
+          "QGroupBox::title { subcontrol-origin: margin; left: 10px; padding: 0 3px 0 3px; }");
       QVBoxLayout *chartLayout = new QVBoxLayout(chartContainer);
       chartLayout->setSpacing(5);
       chartLayout->setContentsMargins(0, 0, 0, 0);
 
-      // 创建标题标签
-      QString chartTitle = "封闭/放行统计";
+      // 创建图例数据
       QPieSeries *series = new QPieSeries();
 
       // 添加图例数据
@@ -151,24 +153,7 @@ void Index::setupUI() {
       chartView->setRenderHint(QPainter::Antialiasing);
       chartView->setStyleSheet("background: transparent; border: none;");
 
-      // 创建标题标签
-      QLabel *titleLabel = new QLabel(chartTitle, chartContainer);
-      titleLabel->setStyleSheet(
-          "color: white; font-size: 14px; font-weight: bold; background: "
-          "transparent; border: 1px solid #0f214f; margin: 5px 1px 1px 1px;");
-      titleLabel->setContentsMargins(0, 0, 0, 0);
-      titleLabel->setAlignment(Qt::AlignCenter);
-      titleLabel->setMinimumHeight(25);
-
-      // 分隔线
-      QFrame *divider = new QFrame(chartContainer);
-      divider->setFrameShape(QFrame::HLine);
-      divider->setStyleSheet("background-color: #2c3c76; margin:0 5px;");
-      divider->setFixedHeight(1);
-
       // 添加组件到布局
-      chartLayout->addWidget(titleLabel);
-      chartLayout->addWidget(divider);
       chartLayout->addWidget(chartView);
 
       // 设置饼图容器比例
@@ -176,69 +161,34 @@ void Index::setupUI() {
                                     QSizePolicy::Expanding);
       QHBoxLayout *chartWrapperLayout = new QHBoxLayout();
       chartWrapperLayout->addWidget(chartContainer, 20);
+
       leftLayout->addWidget(chartContainer, 35); // 调整饼图区域比例为35%
     }
 
     // 第三个格子：车流量统计（25%）
     if (i == 2) {
-      QWidget *chartContainer = new QWidget(leftContainer);
+      QGroupBox *chartContainer = new QGroupBox("车流量统计", leftContainer);
       chartContainer->setStyleSheet(
-          "border: 1px solid #2c3c76; background: transparent;");
+          "QGroupBox { border: 1px solid #2c3c76; border-radius: 3px; margin-top: 10px; color: white; font-size: 14px; font-weight: bold; background: transparent; }"
+          "QGroupBox::title { subcontrol-origin: margin; left: 10px; padding: 0 3px 0 3px; }"
+      );
       QVBoxLayout *chartLayout = new QVBoxLayout(chartContainer);
       chartLayout->setSpacing(5);
       chartLayout->setContentsMargins(0, 0, 0, 0);
-
-      // 创建标题标签
-      QString chartTitle = "车流量统计";
-      QLabel *titleLabel = new QLabel(chartTitle, chartContainer);
-      titleLabel->setStyleSheet(
-          "color: white; font-size: 14px; font-weight: bold; background: "
-          "transparent; border: 1px solid #0f214f; margin: 5px 1px 1px 1px;");
-      titleLabel->setContentsMargins(0, 0, 0, 0);
-      titleLabel->setAlignment(Qt::AlignCenter);
-      titleLabel->setMinimumHeight(25);
-
-      // 分隔线
-      QFrame *divider = new QFrame(chartContainer);
-      divider->setFrameShape(QFrame::HLine);
-      divider->setStyleSheet("background-color: #2c3c76; margin:0 5px;");
-      divider->setFixedHeight(1);
-
-      // 添加组件到布局
-      chartLayout->addWidget(titleLabel);
-      chartLayout->addWidget(divider);
 
       leftLayout->addWidget(chartContainer, 25); // 占25%
     }
 
     // 第四个格子：管控记录（25%）
     if (i == 3) {
-      QWidget *chartContainer = new QWidget(leftContainer);
+      QGroupBox *chartContainer = new QGroupBox("管控记录", leftContainer);
       chartContainer->setStyleSheet(
-          "border: 1px solid #2c3c76; background: transparent;");
+          "QGroupBox { border: 1px solid #2c3c76; border-radius: 3px; margin-top: 10px; color: white; font-size: 14px; font-weight: bold; background: transparent; }"
+          "QGroupBox::title { subcontrol-origin: margin; left: 10px; padding: 0 3px 0 3px; }"
+      );
       QVBoxLayout *chartLayout = new QVBoxLayout(chartContainer);
       chartLayout->setSpacing(5);
       chartLayout->setContentsMargins(0, 0, 0, 0);
-
-      // 创建标题标签
-      QString chartTitle = "管控记录";
-      QLabel *titleLabel = new QLabel(chartTitle, chartContainer);
-      titleLabel->setStyleSheet(
-          "color: white; font-size: 14px; font-weight: bold; background: "
-          "transparent; border: 1px solid #0f214f; margin: 5px 1px 1px 1px;");
-      titleLabel->setContentsMargins(0, 0, 0, 0);
-      titleLabel->setAlignment(Qt::AlignCenter);
-      titleLabel->setMinimumHeight(25);
-
-      // 分隔线
-      QFrame *divider = new QFrame(chartContainer);
-      divider->setFrameShape(QFrame::HLine);
-      divider->setStyleSheet("background-color: #2c3c76; margin:0 5px;");
-      divider->setFixedHeight(1);
-
-      // 添加组件到布局
-      chartLayout->addWidget(titleLabel);
-      chartLayout->addWidget(divider);
 
       leftLayout->addWidget(chartContainer, 25); // 占25%
     }
