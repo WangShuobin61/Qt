@@ -91,15 +91,15 @@ void Weather::createWeatherWidget(QWidget *parent)
     QVBoxLayout *sensorInfoLayout = new QVBoxLayout();
     sensorInfoLayout->setSpacing(5);
     sensorInfoLayout->setContentsMargins(2, 2, 2, 2);
-    sensorInfoLayout->addWidget(m_weatherInfo);
-    sensorInfoLayout->addWidget(m_temperatureInfo);
-    sensorInfoLayout->addWidget(m_humidityInfo);
-    sensorInfoLayout->addWidget(m_windInfo);
-    sensorInfoLayout->addWidget(m_windDirectionInfo);
-    sensorInfoLayout->addWidget(m_visibilityInfo);
-    sensorInfoLayout->addWidget(m_rainfallInfo);
-    sensorInfoLayout->addWidget(m_gateStatusInfo);
-    sensorInfoLayout->addWidget(m_lightStatusInfo);
+    sensorInfoLayout->addWidget(m_weatherInfo);        // 天气
+    sensorInfoLayout->addWidget(m_temperatureInfo);    // 温度
+    sensorInfoLayout->addWidget(m_humidityInfo);       // 湿度
+    sensorInfoLayout->addWidget(m_windInfo);          // 风速
+    sensorInfoLayout->addWidget(m_windDirectionInfo); // 风向
+    sensorInfoLayout->addWidget(m_visibilityInfo);    // 能见度
+    sensorInfoLayout->addWidget(m_rainfallInfo);      // 降雨量
+    sensorInfoLayout->addWidget(m_gateStatusInfo);    // 闸门状态
+    sensorInfoLayout->addWidget(m_lightStatusInfo);   // 灯光状态
     //sensorInfoLayout->addStretch();
 
     // 添加到水平布局
