@@ -241,7 +241,6 @@ void Index::setupUI() {
   bottomLayout->addWidget(gridContainer);
   // 下半部分可以留空或添加其他内容
   centerLayout->addWidget(bottomContainer, 1); // 下半部分占50%
-
   contentLayout->addWidget(centerContainer, 70); // 中间容器占70%
 
   // 右侧容器（占10%）
@@ -251,44 +250,24 @@ void Index::setupUI() {
   rightLayout->setContentsMargins(0, 0, 0, 0);
 
   // 第一行占70%
-  QWidget *rightCell1 = new QWidget(rightContainer);
-  rightCell1->setStyleSheet("border: 1px solid #2c3c76;"); //   #2c3c76 #fffdd8
+  QGroupBox *rightCell1 = new QGroupBox("设备列表", rightContainer);
+  rightCell1->setStyleSheet(
+        "QGroupBox { border: 1px solid #2c3c76; border-radius: 3px; margin-top: 10px; color: white; font-size: 14px; font-weight: bold; }"
+        "QGroupBox::title { subcontrol-origin: margin; left: 10px; padding: 0 3px 0 3px; }");
+  //rightCell1->setContentsMargins(5, 20, 5, 5);
   rightLayout->addWidget(rightCell1, 7);
   QVBoxLayout *deviceListLayout = new QVBoxLayout(rightCell1); // 添加垂直布局
-
+  deviceListLayout->setContentsMargins(5, 12, 5, 5);
   QScrollArea *scrollArea = new QScrollArea(rightCell1); // 添加滚动区域
   scrollArea->setWidgetResizable(true); // 设置滚动区域可调整大小是否可调
   scrollArea->setStyleSheet(
       "border: 1px solidrgb(123, 224, 7)"); // 设置滚动区域边框
-  // 将滚动区域应用到布局
-  // scrollArea->setWidget(deviceListLayout);//将垂直布局添加到滚动区域
-  //
-  // deviceListLayout->addWidget(scrollArea);//将滚动区域添加到垂直布局
 
   // 创建列表容器
   QWidget *listWidget = new QWidget();
   QVBoxLayout *listLayout = new QVBoxLayout(listWidget);
   listLayout->setSpacing(5);
-  listLayout->setContentsMargins(5, 5, 5, 5);
-
-  // 添加标题
-  QLabel *titleLabel = new QLabel("设备列表");
-  // titleLabel->setStyleSheet("color: white; font-weight: bold; padding: 5px;
-  // border: 1px solid #0f214f;");
-  titleLabel->setStyleSheet("color: white; "
-                            "font-weight: bold; "
-                            "padding: 5px; "
-                            "border-top: 1px solid #0f214f; "
-                            "border-right: 1px solid #0f214f; "
-                            "border-bottom: 1px solid #2c3c76; "
-                            "border-left: 1px solid #0f214f;");
-  deviceListLayout->addWidget(titleLabel);
-  // 设备基本信息标题
-  QLabel *deviceTitleLabel = new QLabel("设备基本信息");
-  deviceTitleLabel->setStyleSheet(
-      "color: white; font-size: 14px; font-weight: bold; border: 1px solid "
-      "#0f214f; text-align: center;");
-  deviceListLayout->addWidget(deviceTitleLabel);
+  listLayout->setContentsMargins(0, 0, 0, 0);
 
   // 获取设备信息（使用第一个设备的信息）
   DeviceInfo info;

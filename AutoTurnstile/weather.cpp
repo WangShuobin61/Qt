@@ -71,8 +71,6 @@ void Weather::createWeatherWidget()
 
     listLayout->addLayout(sensorInfoLayout);
 
-    // 添加底部拉伸空间
-    //listLayout->addStretch();
 }
 
 Weather::~Weather()
