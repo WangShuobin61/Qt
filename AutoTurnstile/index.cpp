@@ -13,7 +13,11 @@
 #include <QTimer>
 #include <QVBoxLayout>
 #include <QtCharts>
-
+#include <QtCharts/QChartView>
+#include <QtCharts/QLineSeries>
+#include <QtCharts/QDateTimeAxis>
+#include <QtCharts/QValueAxis>
+#include <QDateTime>
 
 Index::Index(QWidget *parent)
     : BaseWindow(parent), m_deviceName(nullptr), m_deviceCode(nullptr),
@@ -174,7 +178,65 @@ void Index::setupUI() {
       );
       QVBoxLayout *chartLayout = new QVBoxLayout(chartContainer);
       chartLayout->setSpacing(5);
-      chartLayout->setContentsMargins(0, 0, 0, 0);
+      chartLayout->setContentsMargins(10, 15, 10, 10);
+
+      // 添加车流量信息标签
+      QLabel *hourlyLabel = new QLabel("近一小时车流量：----", chartContainer);
+      hourlyLabel->setStyleSheet("color: white; font-size: 12px;");
+      chartLayout->addWidget(hourlyLabel);
+
+      QLabel *dailyLabel = new QLabel("今日总车流量：----", chartContainer);
+      dailyLabel->setStyleSheet("color: white; font-size: 12px;");
+      chartLayout->addWidget(dailyLabel);
+
+      // 创建折线图
+      QLineSeries *series = new QLineSeries();
+      series->setName("车流量趋势");
+
+      // 添加示例数据 (时间, 车流量)
+      QDateTime now = QDateTime::currentDateTime();
+      series->append(now.addSecs(-3600).toMSecsSinceEpoch(), 120);
+      series->append(now.addSecs(-3000).toMSecsSinceEpoch(), 150);
+      series->append(now.addSecs(-2400).toMSecsSinceEpoch(), 90);
+      series->append(now.addSecs(-1800).toMSecsSinceEpoch(), 210);
+      series->append(now.addSecs(-1200).toMSecsSinceEpoch(), 180);
+      series->append(now.addSecs(-600).toMSecsSinceEpoch(), 240);
+      series->append(now.toMSecsSinceEpoch(), 190);
+
+      // 创建图表并添加系列
+      QChart *chart = new QChart();
+      chart->addSeries(series);
+      //chart->setTitle("车流量趋势图");
+      chart->setBackgroundBrush(QBrush(QColor(24, 35, 79)));
+      chart->setTitleBrush(QBrush(Qt::white));
+      chart->legend()->setLabelColor(Qt::white);
+
+      // 创建坐标轴
+      QDateTimeAxis *axisX = new QDateTimeAxis();
+      axisX->setFormat("HH:mm");
+      axisX->setTitleText("时间");
+      axisX->setLabelsColor(Qt::white);
+      axisX->setTitleBrush(QBrush(Qt::white));
+      chart->addAxis(axisX, Qt::AlignBottom);
+      series->attachAxis(axisX);
+
+      QValueAxis *axisY = new QValueAxis();
+      axisY->setTitleText("车流量");
+      axisY->setLabelsColor(Qt::white);
+      axisY->setTitleBrush(QBrush(Qt::white));
+      axisY->setMin(0);
+      chart->addAxis(axisY, Qt::AlignLeft);
+      series->attachAxis(axisY);
+
+      // 创建图表视图并添加到布局
+      QChartView *chartView = new QChartView(chart, chartContainer);
+      chartView->setRenderHint(QPainter::Antialiasing);
+      chartView->setStyleSheet("border: 1px solid red;");
+      chartView->setMinimumHeight(200);
+      chartLayout->addWidget(chartView);
+
+      // 添加弹性空间使内容靠上
+      chartLayout->addStretch();
 
       leftLayout->addWidget(chartContainer, 25); // 占25%
     }
@@ -188,8 +250,21 @@ void Index::setupUI() {
       );
       QVBoxLayout *chartLayout = new QVBoxLayout(chartContainer);
       chartLayout->setSpacing(5);
-      chartLayout->setContentsMargins(0, 0, 0, 0);
+      chartLayout->setContentsMargins(0, 5, 0, 0);
 
+      // 添加管控记录多行文本
+     
+      QTextEdit *controlLogTextEdit = new QTextEdit(chartContainer);
+      controlLogTextEdit->setReadOnly(true);
+      controlLogTextEdit->setStyleSheet("background-color: #18234F; color: white; border: 1px solid #0f214f; padding: 5px;");
+      controlLogTextEdit->setMinimumHeight(100);
+      chartLayout->addWidget(controlLogTextEdit);
+      controlLogTextEdit->append("··[2025/07/27 14:52:58]<system>:系统启动");
+      controlLogTextEdit->append("··[2025/07/27 14:53:12]<system>:用户尝试登录失败，密码错误");
+      controlLogTextEdit->append("··[2025/07/27 14:53:21][admin]:用户admin登录成功");
+      controlLogTextEdit->append("··[2025/07/27 14:54:15][admin]:设备”t_1“被选中");
+      controlLogTextEdit->append("··[2025/07/27 14:54:17][admin]:开放匝道按钮被点击，受指令影响设备有”t_1“");
+      controlLogTextEdit->append("··[2025/07/27 14:54:30]<t_1>:error04，通信失败");
       leftLayout->addWidget(chartContainer, 25); // 占25%
     }
   }
@@ -230,12 +305,30 @@ void Index::setupUI() {
 
   // 创建8个视频容器
   for (int i = 0; i < 8; i++) {
-    QWidget *videoCon = new QWidget(gridContainer);
-    videoCon->setObjectName(QString("videoCon%1").arg(i + 1));
-    videoCon->setStyleSheet("border: 1px solid #2c3c76;");
-    int row = i / 4;
-    int col = i % 4;
-    gridLayout->addWidget(videoCon, row, col);
+  QWidget *videoCon = new QWidget(gridContainer);
+  videoCon->setObjectName(QString("videoCon%1").arg(i + 1));
+  videoCon->setStyleSheet("border: 1px solid #2c3c76;");
+  
+  // 添加视频加载失败提示文字
+  QVBoxLayout *layout = new QVBoxLayout(videoCon);
+  layout->setSpacing(2); // 减小控件间距
+  layout->addStretch(); // 上部弹性空间
+  
+  QLabel *label = new QLabel("视频加载失败", videoCon);
+  label->setAlignment(Qt::AlignCenter);
+  label->setStyleSheet("color: white; font-size:16px; border: 1px solid #0f214f;");
+  layout->addWidget(label);
+  
+  // 添加错误信息行
+  QLabel *errorLabel = new QLabel("错误：404", videoCon);
+  errorLabel->setAlignment(Qt::AlignCenter);
+  errorLabel->setStyleSheet("color: white; font-size: 14px; border: 1px solid #0f214f;");
+  layout->addWidget(errorLabel);
+  
+  layout->addStretch(); // 下部弹性空间
+  int row = i / 4;
+  int col = i % 4;
+  gridLayout->addWidget(videoCon, row, col);
   }
 
   bottomLayout->addWidget(gridContainer);

@@ -1,4 +1,4 @@
-#ifndef TURNSTILE_H
+﻿#ifndef TURNSTILE_H
 #define TURNSTILE_H
 
 #include <QString>
