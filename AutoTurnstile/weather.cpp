@@ -52,7 +52,7 @@ void Weather::createWeatherWidget()
     for(QLabel* label : sensorLabels) {
         label->setStyleSheet(infoStyle);
         label->setMinimumHeight(20); // 设置最小高度防止重叠
-        label->setMinimumWidth(150); // 设置最小宽度确保两列布局美观
+        //label->setMinimumWidth(50); // 设置最小宽度确保两列布局美观
     }
 
     // 传感器信息网格布局 (4行2列)
