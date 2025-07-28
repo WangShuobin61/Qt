@@ -13,5 +13,6 @@
         <file>resources/map/CN_map_low.jpg</file>
         <file>resources/images/autoturnstile.png</file>
         <file>resources/images/ai_logo.png</file>
+        <file>resources/map/changshu_gd.jpg</file>
     </qresource>
 </RCC>

@@ -1,4 +1,4 @@
-#include "map.h"
+﻿#include "map.h"
 #include "widget.h"
 #include <QGraphicsPixmapItem>
 #include <QScrollBar>
@@ -18,7 +18,7 @@ Map::Map(QWidget *parent) : QGraphicsView(parent) {
     QPixmap chinaMap;
     QImage image;
     //QFile file("D:\\astu\\Qt\\AutoTurnstile\\resources\\map\\CN_map.jpg");
-    QFile file(":/resources/map/CN_map_low.jpg");
+    QFile file(":/resources/map/changshu_gd.jpg");
     if (file.open(QIODevice::ReadOnly)) {
         QByteArray data = file.readAll();
         image = QImage::fromData(data);
@@ -48,11 +48,6 @@ Map::Map(QWidget *parent) : QGraphicsView(parent) {
     setDragMode(ScrollHandDrag);
     setTransformationAnchor(AnchorUnderMouse);
     setResizeAnchor(AnchorUnderMouse);
-
-    // addMarker(QPointF(50.54, 50.635));
-    //addMarker(QPointF(100, 100));
-    //addMarker(QPointF(500, 500));
-    //addMarker(QPointF(1100.5, 2000.54));
 
 }
 

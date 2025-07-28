@@ -169,7 +169,7 @@ void Index::setupUI() {
       leftLayout->addWidget(chartContainer, 35); // 调整饼图区域比例为35%
     }
 
-    // 第三个格子：车流量统计（25%）
+    // 第三个格子：车流量统计（10%）
     if (i == 2) {
       QGroupBox *chartContainer = new QGroupBox("车流量统计", leftContainer);
       chartContainer->setStyleSheet(
@@ -180,68 +180,63 @@ void Index::setupUI() {
       chartLayout->setSpacing(5);
       chartLayout->setContentsMargins(10, 15, 10, 10);
 
-      // 添加车流量信息标签
-      QLabel *hourlyLabel = new QLabel("近一小时车流量：----", chartContainer);
-      hourlyLabel->setStyleSheet("color: white; font-size: 12px;");
-      chartLayout->addWidget(hourlyLabel);
-
-      QLabel *dailyLabel = new QLabel("今日总车流量：----", chartContainer);
+      QLabel *dailyLabel = new QLabel("今日车流量：--", chartContainer);
       dailyLabel->setStyleSheet("color: white; font-size: 12px;");
       chartLayout->addWidget(dailyLabel);
 
-      // 创建折线图
-      QLineSeries *series = new QLineSeries();
-      series->setName("车流量趋势");
+      // // 创建折线图
+      // QLineSeries *series = new QLineSeries();
+      // series->setName("车流量趋势");
 
-      // 添加示例数据 (时间, 车流量)
-      QDateTime now = QDateTime::currentDateTime();
-      series->append(now.addSecs(-3600).toMSecsSinceEpoch(), 120);
-      series->append(now.addSecs(-3000).toMSecsSinceEpoch(), 150);
-      series->append(now.addSecs(-2400).toMSecsSinceEpoch(), 90);
-      series->append(now.addSecs(-1800).toMSecsSinceEpoch(), 210);
-      series->append(now.addSecs(-1200).toMSecsSinceEpoch(), 180);
-      series->append(now.addSecs(-600).toMSecsSinceEpoch(), 240);
-      series->append(now.toMSecsSinceEpoch(), 190);
+      // // 添加示例数据 (时间, 车流量)
+      // QDateTime now = QDateTime::currentDateTime();
+      // series->append(now.addSecs(-3600).toMSecsSinceEpoch(), 120);
+      // series->append(now.addSecs(-3000).toMSecsSinceEpoch(), 150);
+      // series->append(now.addSecs(-2400).toMSecsSinceEpoch(), 90);
+      // series->append(now.addSecs(-1800).toMSecsSinceEpoch(), 210);
+      // series->append(now.addSecs(-1200).toMSecsSinceEpoch(), 180);
+      // series->append(now.addSecs(-600).toMSecsSinceEpoch(), 240);
+      // series->append(now.toMSecsSinceEpoch(), 190);
 
-      // 创建图表并添加系列
-      QChart *chart = new QChart();
-      chart->addSeries(series);
-      //chart->setTitle("车流量趋势图");
-      chart->setBackgroundBrush(QBrush(QColor(24, 35, 79)));
-      chart->setTitleBrush(QBrush(Qt::white));
-      chart->legend()->setLabelColor(Qt::white);
+      // // 创建图表并添加系列
+      // QChart *chart = new QChart();
+      // chart->addSeries(series);
+      // //chart->setTitle("车流量趋势图");
+      // chart->setBackgroundBrush(QBrush(QColor(24, 35, 79)));
+      // chart->setTitleBrush(QBrush(Qt::white));
+      // chart->legend()->setLabelColor(Qt::white);
 
-      // 创建坐标轴
-      QDateTimeAxis *axisX = new QDateTimeAxis();
-      axisX->setFormat("HH:mm");
-      axisX->setTitleText("时间");
-      axisX->setLabelsColor(Qt::white);
-      axisX->setTitleBrush(QBrush(Qt::white));
-      chart->addAxis(axisX, Qt::AlignBottom);
-      series->attachAxis(axisX);
+      // // 创建坐标轴
+      // QDateTimeAxis *axisX = new QDateTimeAxis();
+      // axisX->setFormat("HH:mm");
+      // axisX->setTitleText("时间");
+      // axisX->setLabelsColor(Qt::white);
+      // axisX->setTitleBrush(QBrush(Qt::white));
+      // chart->addAxis(axisX, Qt::AlignBottom);
+      // series->attachAxis(axisX);
 
-      QValueAxis *axisY = new QValueAxis();
-      axisY->setTitleText("车流量");
-      axisY->setLabelsColor(Qt::white);
-      axisY->setTitleBrush(QBrush(Qt::white));
-      axisY->setMin(0);
-      chart->addAxis(axisY, Qt::AlignLeft);
-      series->attachAxis(axisY);
+      // QValueAxis *axisY = new QValueAxis();
+      // axisY->setTitleText("车流量");
+      // axisY->setLabelsColor(Qt::white);
+      // axisY->setTitleBrush(QBrush(Qt::white));
+      // axisY->setMin(0);
+      // chart->addAxis(axisY, Qt::AlignLeft);
+      // series->attachAxis(axisY);
 
-      // 创建图表视图并添加到布局
-      QChartView *chartView = new QChartView(chart, chartContainer);
-      chartView->setRenderHint(QPainter::Antialiasing);
-      chartView->setStyleSheet("border: 1px solid red;");
-      chartView->setMinimumHeight(200);
-      chartLayout->addWidget(chartView);
+      // // 创建图表视图并添加到布局
+      // QChartView *chartView = new QChartView(chart, chartContainer);
+      // chartView->setRenderHint(QPainter::Antialiasing);
+      // chartView->setStyleSheet("border: 1px solid red;");
+      // chartView->setMinimumHeight(200);
+      // chartLayout->addWidget(chartView);
 
       // 添加弹性空间使内容靠上
       chartLayout->addStretch();
 
-      leftLayout->addWidget(chartContainer, 25); // 占25%
+      leftLayout->addWidget(chartContainer, 10); // 占25%
     }
 
-    // 第四个格子：管控记录（25%）
+    // 第四个格子：管控记录（40%）
     if (i == 3) {
       QGroupBox *chartContainer = new QGroupBox("管控记录", leftContainer);
       chartContainer->setStyleSheet(
@@ -265,7 +260,7 @@ void Index::setupUI() {
       controlLogTextEdit->append("··[2025/07/27 14:54:15][admin]:设备”t_1“被选中");
       controlLogTextEdit->append("··[2025/07/27 14:54:17][admin]:开放匝道按钮被点击，受指令影响设备有”t_1“");
       controlLogTextEdit->append("··[2025/07/27 14:54:30]<t_1>:error04，通信失败");
-      leftLayout->addWidget(chartContainer, 25); // 占25%
+      leftLayout->addWidget(chartContainer, 40); // 占40%
     }
   }
 
@@ -281,14 +276,43 @@ void Index::setupUI() {
   // 上半部分容器（占50%高度）
   QWidget *topContainer = new QWidget(centerContainer);
   topContainer->setStyleSheet("border: 1px solid #2c3c76;");
-  QVBoxLayout *topLayout = new QVBoxLayout(topContainer);
+  QHBoxLayout *topLayout = new QHBoxLayout(topContainer);
   topLayout->setContentsMargins(0, 0, 0, 0);
-  Map *mapWidget = new Map(topContainer);
+
+  // 左侧容器
+  QWidget *leftContainer1 = new QWidget(topContainer);
+  leftContainer1->setStyleSheet("border: 1px solid #2c3c76;");
+  QVBoxLayout *leftLayout = new QVBoxLayout(leftContainer1);
+  leftLayout->setContentsMargins(0, 0, 0, 0);
+  Map *mapWidget = new Map(leftContainer1);
   mapWidget->scale(0.5, 0.5); // 设置缩放
   mapWidget->centerOn(
       mapWidget->mapToScene(mapWidget->viewport()->rect().center()) +
       QPointF(700, -260)); // 使用视图坐标系进行偏移
-  topLayout->addWidget(mapWidget);
+  leftLayout->addWidget(mapWidget);
+  topLayout->addWidget(leftContainer1, 1);
+
+  // 右侧主视频容器
+  QWidget *rightContainer1 = new QWidget(topContainer);
+  rightContainer1->setStyleSheet("border: 1px solid #2c3c76;");
+  QVBoxLayout *rightLayout1 = new QVBoxLayout(rightContainer1);
+  rightLayout1->setContentsMargins(5, 5, 5, 5);
+  rightLayout1->setSpacing(2);
+  rightLayout1->addStretch();
+
+  QLabel *mainVideoLabel = new QLabel("主视频加载中...", rightContainer1);
+  mainVideoLabel->setAlignment(Qt::AlignCenter);
+  mainVideoLabel->setStyleSheet("color: white; font-size:16px; border: 1px solid #0f214f;");
+  rightLayout1->addWidget(mainVideoLabel);
+
+  QLabel *mainVideoErrorLabel = new QLabel("等待连接...", rightContainer1);
+  mainVideoErrorLabel->setAlignment(Qt::AlignCenter);
+  mainVideoErrorLabel->setStyleSheet("color: white; font-size: 14px; border: 1px solid #0f214f;");
+  rightLayout1->addWidget(mainVideoErrorLabel);
+
+  rightLayout1->addStretch();
+  topLayout->addWidget(rightContainer1, 1);
+
   centerLayout->addWidget(topContainer, 1); // 上半部分占50%
 
   // 下半部分容器（占50%高度）
