@@ -12,6 +12,13 @@
 #include <QSqlQuery>
 #include <QSpinBox>
 #include <QTextEdit>
+#include <QSqlDatabase>
+#include <QHeaderView>
+#include <QGridLayout>
+#include <QHBoxLayout>
+#include <QVBoxLayout>
+#include <QFrame>
+#include <QTimer>
 
 class Manager : public BaseWindow
 {

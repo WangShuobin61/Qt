@@ -1,6 +1,8 @@
 #include "turnstile.h"
 #include "database.h"
 #include "map.h"
+#include <QDebug>
+#include <qdebug.h>
 
 /**
  * @brief 默认构造函数，初始化所有成员变量为安全默认值
@@ -200,6 +202,14 @@ void turnstile::setTemperature(double temperature) {
     temperature_ = temperature;
 }
 
+/**
+ * @brief 判断闸机是否处于关闭状态
+ * @return 如果状态为"关闭"返回true，否则返回false
+ */
+bool turnstile::isClosed() const {
+    return gateStatus_ == "关闭";
+}
+
 // ================= 湿度信息访问方法 =================
 /**
  * @brief 获取湿度信息
@@ -394,7 +404,9 @@ QMap<QString, turnstile*> turnstile::loadFromDatabase() {
             instances_.insert("t_" + device[0], ts);
             //类的对象传递到map
             getGlobalMap().addMarker_ts(*ts);
+            //qDebug() << "闸机编码:" << ts->deviceCode() << ", 名称:" << ts->deviceName() << ", 状态:" << ts->gateStatus() << ", 温度:" << ts->temperature() << ", 湿度:" << ts->humidity() << ", 风速:" << ts->windSpeed();
         }
+       
     }
     return instances_;
 }

@@ -1,4 +1,4 @@
-﻿#ifndef INDEX_H
+#ifndef INDEX_H
 #define INDEX_H
 
 #include "basewindow.h"
@@ -13,8 +13,18 @@
 #include <QSqlDatabase>
 #include <QSqlError>
 #include <QSqlQuery>
+#include <QApplication>
+#include <QFrame>
+#include <QGridLayout>
+#include <QHBoxLayout>
+#include <QScreen>
+#include <QTimer>
+#include <QVBoxLayout>
+#include <QtCharts>
+#include <QDateTime>
 
 //QT_CHARTS_USE_NAMESPACE // 使用 QtCharts 命名空间
+
 class VideoWindow : public QWidget
 {
     Q_OBJECT
@@ -66,7 +76,7 @@ private:
 public:
     explicit Index(QWidget *parent = nullptr);
     ~Index() = default;
-    void setDeviceInfo(const QString &name, const QString &code, const QString &location, const QString &address, const QString &video, const QString &remark, const QString &time);
+    void setDeviceInfo(const QString &name, const QString &video, const QString &remark, const QString &time);
 
 private slots:
     void onManagerButtonClicked();

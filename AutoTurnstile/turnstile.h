@@ -47,6 +47,9 @@ public:
     QDateTime creationTime() const;
     void setCreationTime(const QDateTime &time);
 
+    // 状态判断方法
+    bool isClosed() const;
+
     // 数据库操作
     static QMap<QString, turnstile*> loadFromDatabase();
     static void deleteAllInstances();

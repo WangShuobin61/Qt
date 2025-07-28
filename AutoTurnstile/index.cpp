@@ -4,20 +4,7 @@
 #include "mvcamera.h"
 #include "networker.h"
 #include "weather.h"
-#include <QApplication>
 #include <QDebug>
-#include <QFrame>
-#include <QGridLayout>
-#include <QHBoxLayout>
-#include <QScreen>
-#include <QTimer>
-#include <QVBoxLayout>
-#include <QtCharts>
-#include <QtCharts/QChartView>
-#include <QtCharts/QLineSeries>
-#include <QtCharts/QDateTimeAxis>
-#include <QtCharts/QValueAxis>
-#include <QDateTime>
 
 Index::Index(QWidget *parent)
     : BaseWindow(parent), m_deviceName(nullptr), m_deviceCode(nullptr),
@@ -50,12 +37,20 @@ Index::DeviceInfo Index::getDeviceInfoByID(const QString &deviceID) {
   info.videoAddress =
       device ? QString("%1:%2").arg(device->videoIP()).arg(device->videoPort())
              : "未知视频地址";
-  QString originalRemark = device ? device->remark() : "无备注";
+  QString originalRemark = (device && !device->remark().isEmpty()) ? device->remark() : "无备注";
   info.remark = originalRemark.length() > 11 ? originalRemark.left(11) + "..."
                                              : originalRemark;
   info.creationTime =
       device ? device->creationTime().toString("yyyy-MM-dd hh:mm:ss")
              : "未知时间";
+  //info.temperature = device ? device->temperature() : "未知温度";
+  // info.humidity = device ? device->humidity() : "未知湿度";
+  // info.windSpeed = device ? device->windSpeed() : "未知风速";
+  // info.windDirection = device ? device->windDirection() : "未知风向";
+  // info.visibility = device ? device->visibility() : "未知能见度";
+  // info.rainfall = device ? device->rainfall() : "未知降水量";
+  // info.gateStatus = device ? device->gateStatus() : "未知闸机状态";
+  // info.lightStatus = device ? device->lightStatus() : "未知灯光状态";
   return info;
 }
 
@@ -129,17 +124,31 @@ void Index::setupUI() {
       // 创建图例数据
       QPieSeries *series = new QPieSeries();
 
+      int close = 0;
+      int open = 0;
+
+      // 遍历设备列表，统计封闭和放行的数量
+      for (auto it = devices.begin(); it != devices.end(); ++it) {
+          if (it.value()->isClosed()) {
+              close++;
+          } else {
+              open++;
+          }
+      }
+
       // 添加图例数据
-      QPieSlice *sliceClose = series->append("匝道封闭", 35);
+      QPieSlice *sliceClose = series->append(QString("封闭(%1)(%2%)").arg(close).arg((close * 100.0) / (close + open), 0, 'f', 1), close);
       sliceClose->setColor(QColor(0xe74c3c)); // 红色
       sliceClose->setLabelVisible(true);
+      sliceClose->setLabelColor(Qt::white);
 
-      QPieSlice *sliceOpen = series->append("匝道放行", 65);
+      QPieSlice *sliceOpen = series->append(QString("放行(%1)(%2%)").arg(open).arg((open * 100.0) / (close + open), 0, 'f', 1), open);
       sliceOpen->setColor(QColor(0x2ecc71)); // 绿色
       sliceOpen->setLabelVisible(true);
+      sliceOpen->setLabelColor(Qt::white);
 
       // 设置饼图标签样式
-      series->setLabelsVisible(false);
+      series->setLabelsVisible(true);
       series->setLabelsPosition(QPieSlice::LabelOutside);
 
       // 创建图表
@@ -147,7 +156,7 @@ void Index::setupUI() {
       chart->addSeries(series);     // 设置图表大小
       chart->setTitleFont(QFont("微软雅黑", 10, QFont::Bold));
       chart->setTitleBrush(Qt::white);
-      chart->legend()->setVisible(true); // 设置图例不可见
+      chart->legend()->setVisible(false); // 隐藏图例标签
       chart->legend()->setAlignment(Qt::AlignBottom);
       chart->legend()->setLabelColor(Qt::white);
       chart->setBackgroundVisible(false); // 设置图表背景透明
@@ -183,52 +192,6 @@ void Index::setupUI() {
       QLabel *dailyLabel = new QLabel("今日车流量：--", chartContainer);
       dailyLabel->setStyleSheet("color: white; font-size: 12px;");
       chartLayout->addWidget(dailyLabel);
-
-      // // 创建折线图
-      // QLineSeries *series = new QLineSeries();
-      // series->setName("车流量趋势");
-
-      // // 添加示例数据 (时间, 车流量)
-      // QDateTime now = QDateTime::currentDateTime();
-      // series->append(now.addSecs(-3600).toMSecsSinceEpoch(), 120);
-      // series->append(now.addSecs(-3000).toMSecsSinceEpoch(), 150);
-      // series->append(now.addSecs(-2400).toMSecsSinceEpoch(), 90);
-      // series->append(now.addSecs(-1800).toMSecsSinceEpoch(), 210);
-      // series->append(now.addSecs(-1200).toMSecsSinceEpoch(), 180);
-      // series->append(now.addSecs(-600).toMSecsSinceEpoch(), 240);
-      // series->append(now.toMSecsSinceEpoch(), 190);
-
-      // // 创建图表并添加系列
-      // QChart *chart = new QChart();
-      // chart->addSeries(series);
-      // //chart->setTitle("车流量趋势图");
-      // chart->setBackgroundBrush(QBrush(QColor(24, 35, 79)));
-      // chart->setTitleBrush(QBrush(Qt::white));
-      // chart->legend()->setLabelColor(Qt::white);
-
-      // // 创建坐标轴
-      // QDateTimeAxis *axisX = new QDateTimeAxis();
-      // axisX->setFormat("HH:mm");
-      // axisX->setTitleText("时间");
-      // axisX->setLabelsColor(Qt::white);
-      // axisX->setTitleBrush(QBrush(Qt::white));
-      // chart->addAxis(axisX, Qt::AlignBottom);
-      // series->attachAxis(axisX);
-
-      // QValueAxis *axisY = new QValueAxis();
-      // axisY->setTitleText("车流量");
-      // axisY->setLabelsColor(Qt::white);
-      // axisY->setTitleBrush(QBrush(Qt::white));
-      // axisY->setMin(0);
-      // chart->addAxis(axisY, Qt::AlignLeft);
-      // series->attachAxis(axisY);
-
-      // // 创建图表视图并添加到布局
-      // QChartView *chartView = new QChartView(chart, chartContainer);
-      // chartView->setRenderHint(QPainter::Antialiasing);
-      // chartView->setStyleSheet("border: 1px solid red;");
-      // chartView->setMinimumHeight(200);
-      // chartLayout->addWidget(chartView);
 
       // 添加弹性空间使内容靠上
       chartLayout->addStretch();
@@ -281,14 +244,12 @@ void Index::setupUI() {
 
   // 左侧容器
   QWidget *leftContainer1 = new QWidget(topContainer);
-  leftContainer1->setStyleSheet("border: 1px solid #2c3c76;");
+  leftContainer1->setStyleSheet("border: 1px solid #2c3c76; background-color: #ffffff;");
   QVBoxLayout *leftLayout = new QVBoxLayout(leftContainer1);
   leftLayout->setContentsMargins(0, 0, 0, 0);
   Map *mapWidget = new Map(leftContainer1);
   mapWidget->scale(0.5, 0.5); // 设置缩放
-  mapWidget->centerOn(
-      mapWidget->mapToScene(mapWidget->viewport()->rect().center()) +
-      QPointF(700, -260)); // 使用视图坐标系进行偏移
+  mapWidget->centerOn(mapWidget->mapToScene(mapWidget->viewport()->rect().center()) + QPointF(-500,180));
   leftLayout->addWidget(mapWidget);
   topLayout->addWidget(leftContainer1, 1);
 
@@ -401,26 +362,21 @@ void Index::setupUI() {
 
   // 创建标签时指定父对象，确保内存正确管理
   m_deviceName = new QLabel("设备名称：" + info.deviceName, rightCell1);
-  m_deviceCode = new QLabel("设备编码：" + info.deviceCode, rightCell1);
-  m_deviceLocation = new QLabel("设备位置：" + info.position, rightCell1);
-  m_deviceAddress = new QLabel("设备地址：" + info.deviceAddress, rightCell1);
   m_videoAddress = new QLabel("视频地址：" + info.videoAddress, rightCell1);
   m_deviceRemark = new QLabel("设备备注：" + info.remark, rightCell1);
   m_creationTime = new QLabel("创建时间：" + info.creationTime, rightCell1);
 
   QVector<QLabel *> deviceLabels = {
-      m_deviceName,   m_deviceCode,   m_deviceLocation, m_deviceAddress,
-      m_videoAddress, m_deviceRemark, m_creationTime};
+      m_deviceName, m_videoAddress, m_deviceRemark, m_creationTime};
   for (QLabel *label : deviceLabels) {
     label->setStyleSheet(deviceStyle);
     label->setMinimumHeight(20);
     deviceListLayout->addWidget(label);
   }
-
   // 初始化设备信息显示
-  setDeviceInfo(initialDeviceInfo.deviceName, initialDeviceInfo.deviceCode,
-                initialDeviceInfo.position, initialDeviceInfo.deviceAddress,
-                initialDeviceInfo.videoAddress, initialDeviceInfo.remark,
+  setDeviceInfo(initialDeviceInfo.deviceName,
+                initialDeviceInfo.videoAddress,
+                initialDeviceInfo.remark,
                 initialDeviceInfo.creationTime);
 
   // 分割线 我是一条分割线
@@ -795,9 +751,42 @@ void Index::onOpenAllClicked() {
   // // 开始播放视频
   // mvcamera::GetInstance()->startPlay(0, (int)videoWindow->winId());
 }
-void Index::onOpenLightClicked() { qDebug() << "打开灯光按钮被点击"; }
-void Index::onCloseLightClicked() { qDebug() << "关闭灯光按钮被点击"; }
+void Index::onOpenLightClicked() { 
+  qDebug() << "打开灯光按钮被点击";
+  networker net;
+  for (turnstile *device : selectedDevices.values()) {
+    // device->closeRamp(); // 假设turnstile类有此方法
+    qDebug() << QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")
+             << "打开灯光: " << device->deviceCode() << device->deviceName();
+    QString ip = device->deviceIP();
+    int port = device->devicePort();
+    bool success = net.sendCommand(ip, port, QByteArray("C"));
+    if (success) {
+      qDebug() << "发送开灯命令成功:" << ip << port;
+    } else {
+      qDebug() << "发送开灯命令失败:" << ip << port;
+    }
+  }
+}
+void Index::onCloseLightClicked() { 
+  qDebug() << "关闭灯光按钮被点击";
+  networker net;
+  for (turnstile *device : selectedDevices.values()) {
+    // device->closeRamp(); // 假设turnstile类有此方法
+    qDebug() << QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")
+             << "关闭灯光: " << device->deviceCode() << device->deviceName();
+    QString ip = device->deviceIP();
+    int port = device->devicePort();
+    bool success = net.sendCommand(ip, port, QByteArray("D"));
+    if (success) {
+      qDebug() << "发送关灯命令成功:" << ip << port;
+    } else {
+      qDebug() << "发送关灯命令失败:" << ip << port;
+    }
+  }
+}
 void Index::onStartCallClicked() { qDebug() << "进行通话按钮被点击"; }
+
 void Index::onDeviceCheckboxChanged(int state) {
   QCheckBox *checkBox = qobject_cast<QCheckBox *>(sender());
   if (!checkBox)
@@ -812,39 +801,31 @@ void Index::onDeviceCheckboxChanged(int state) {
     lastSelectedDeviceID = deviceId;
     qDebug() << "选中设备: " << deviceId;
 
-    DeviceInfo info =
-        getDeviceInfoByID(lastSelectedDeviceID); // 根据设备ID获取设备信息
-    setDeviceInfo(info.deviceName, info.deviceCode, info.position,
-                  info.deviceAddress, info.videoAddress, info.remark,
-                  info.creationTime); // 更新设备基本信息
+    DeviceInfo info = getDeviceInfoByID(lastSelectedDeviceID); // 根据设备ID获取设备信息
+    setDeviceInfo(info.deviceName, info.videoAddress, info.remark, info.creationTime); // 更新设备基本信息
+    //weather->setWeatherInfo("28", "65%", "3级", "东南风", "1500", "0.8", "关闭", "关闭");
+    //weather->setWeatherInfo(info.temperature, info.humidity, info.windSpeed, info.windDirection, info.visibility, info.rainfall, info.gateStatus, info.lightStatus);
   } else {
     selectedDevices.remove(deviceId); // 从选中设备列表中移除设备
   }
 }
 
-void Index::setDeviceInfo(const QString &name, const QString &code,
-                          const QString &location, const QString &address,
-                          const QString &video, const QString &remark,
-                          const QString &time) {
-  if (m_deviceName.isNull() || m_deviceCode.isNull() ||
-      m_deviceLocation.isNull() || m_deviceAddress.isNull() ||
-      m_videoAddress.isNull() || m_deviceRemark.isNull() ||
-      m_creationTime.isNull()) {
+void Index::setDeviceInfo(const QString &name, 
+                          const QString &video, const QString &remark, const QString &time) {
+  if (m_deviceName.isNull() || m_videoAddress.isNull() || m_deviceRemark.isNull() ) {
     qCritical() << "设备信息标签未正确初始化！";
     return;
   }
   m_deviceName->setText("设备名称：" + name);
-  m_deviceCode->setText("设备编码：" + code);
-  m_deviceLocation->setText("设备位置：" + location);
-  QString formattedDeviceAddress =
-      QString("设备地址：<a href='http://%1' "
-              "style='text-decoration:none;color:#FFD700;'>%1</a>")
-          .arg(address);
-  m_deviceAddress->setText(formattedDeviceAddress);
+  //m_deviceCode->setText("设备编码：" + code);
+  // m_deviceLocation->setText("设备位置：" + location);
+  // QString formattedDeviceAddress =
+  //     QString("设备地址：<a href='http://%1' "
+  //             "style='text-decoration:none;color:#FFD700;'>%1</a>").arg(address);
+  //m_deviceAddress->setText(formattedDeviceAddress);
   QString formattedVideoAddress =
       QString("视频地址：<a href='http://%1' style='text-decoration:none; "
-              "color:#FFD700;'>%1</a>")
-          .arg(video);
+              "color:#FFD700;'>%1</a>").arg(video);
   m_videoAddress->setText(formattedVideoAddress);
   m_deviceRemark->setText("设备备注：" + remark);
   m_creationTime->setText("创建时间：" + time);

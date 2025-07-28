@@ -1,10 +1,6 @@
 ﻿#include "map.h"
-#include "widget.h"
-#include <QGraphicsPixmapItem>
-#include <QScrollBar>
+//#include "widget.h"
 #include <QDebug>
-#include <QFile>
-#include <QGraphicsView>
 
 class Widget;
 
@@ -18,7 +14,7 @@ Map::Map(QWidget *parent) : QGraphicsView(parent) {
     QPixmap chinaMap;
     QImage image;
     //QFile file("D:\\astu\\Qt\\AutoTurnstile\\resources\\map\\CN_map.jpg");
-    QFile file(":/resources/map/changshu_gd.jpg");
+    QFile file(":/resources/map/chaungshu_202503.jpg");
     if (file.open(QIODevice::ReadOnly)) {
         QByteArray data = file.readAll();
         image = QImage::fromData(data);

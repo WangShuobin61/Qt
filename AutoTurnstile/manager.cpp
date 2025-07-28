@@ -1,4 +1,4 @@
-// manager.cpp
+﻿// manager.cpp
 #include "manager.h"
 #include "basewindow.h"
 #include "index.h"
@@ -6,13 +6,6 @@
 #include "map.h"
 #include "turnstile.h"
 #include <QDebug>
-#include <QSqlDatabase>
-#include <QHeaderView>
-#include <QGridLayout>
-#include <QHBoxLayout>
-#include <QVBoxLayout>
-#include <QFrame>
-#include <QTimer>
 
 Manager::Manager(QWidget *parent)
     : BaseWindow(parent)
@@ -306,7 +299,7 @@ void Manager::setupUI()
     Map *mapWidget = new Map(rightActionCol);
     //mapWidget->setMinimumSize(800, 600);
     mapWidget->scale(0.5, 0.5);
-    mapWidget->centerOn(mapWidget->mapToScene(mapWidget->viewport()->rect().center()) + QPointF(700,-260));
+    //mapWidget->centerOn(mapWidget->mapToScene(mapWidget->viewport()->rect().center()) + QPointF(700,-260));
     mapLayout->addWidget(mapWidget);
 
     rightActionCol->setStyleSheet("background-color: transparent;");
