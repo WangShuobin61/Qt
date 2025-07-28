@@ -43,7 +43,7 @@ Index::DeviceInfo Index::getDeviceInfoByID(const QString &deviceID) {
   info.creationTime =
       device ? device->creationTime().toString("yyyy-MM-dd hh:mm:ss")
              : "未知时间";
-  //info.temperature = device ? device->temperature() : "未知温度";
+  // info.temperature = device ? device->temperature() : "未知温度";
   // info.humidity = device ? device->humidity() : "未知湿度";
   // info.windSpeed = device ? device->windSpeed() : "未知风速";
   // info.windDirection = device ? device->windDirection() : "未知风向";
