@@ -4,7 +4,7 @@
 #include <QObject>
 #include <QString>
 #include <QByteArray>
-#include "networkworker.h"
+
 
 class networker : public QObject
 {

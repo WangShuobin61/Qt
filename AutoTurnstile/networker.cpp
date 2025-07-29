@@ -1,4 +1,5 @@
 ﻿#include "networker.h"
+#include "networkworker.h"
 #include <QDebug>
 #include <QNetworkProxy>
 #include <QTcpSocket>
