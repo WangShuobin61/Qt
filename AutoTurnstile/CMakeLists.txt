@@ -36,6 +36,8 @@ qt_add_executable(AutoTurnstile
     map.h map.cpp
     weather.h weather.cpp
     mvcamera.h mvcamera.cpp
+    controllog.h controllog.cpp
+    loopthread.h loopthread.cpp
 )
 
 #添加HCNetSDK的库目录

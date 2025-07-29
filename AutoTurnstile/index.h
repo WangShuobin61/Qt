@@ -23,6 +23,7 @@
 #include <QtCharts>
 #include <QDateTime>
 #include <qobject.h>
+#include "loopthread.h"
 
 //QT_CHARTS_USE_NAMESPACE // 使用 QtCharts 命名空间
 //QT_CHARTS_USE_NAMESPACE // 使用 QtCharts 命名空间
@@ -59,7 +60,7 @@ private:
     // 饼图组件
     QChart *m_pieChart;
     QChartView *m_pieChartView;
-    
+    LoopThread *readLogThread;
    
 
     

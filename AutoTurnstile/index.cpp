@@ -4,22 +4,25 @@
 #include "mvcamera.h"
 #include "networker.h"
 #include "weather.h"
+#include "controllog.h"
 #include <QDebug>
 #include <algorithm>
+#include <QDateTime>
 
-Index::Index(QWidget *parent)
-    : BaseWindow(parent), m_deviceName(nullptr), m_deviceCode(nullptr),
-      m_deviceLocation(nullptr), m_deviceAddress(nullptr),
-      m_videoAddress(nullptr), m_deviceRemark(nullptr),
-      m_creationTime(nullptr) {
-  setWindowTitle("匝道口综合管控平台");
-  setWindowSizeAndPosition(true); // 设置窗口大小并最大化
-  // 清除所有实例
-  turnstile::deleteAllInstances();
-  // 加载数据库数据，重新实例化对象
-  devices = turnstile::loadFromDatabase();
-  qDebug() << "已加载设备数量:" << devices.size();
-  setupUI();
+
+Index::Index(QWidget *parent) : BaseWindow(parent), readLogThread(nullptr)
+{
+    setWindowTitle("匝道口综合管控平台");
+    setWindowSizeAndPosition(true); // 设置窗口大小并最大化
+    // 清除所有实例
+    turnstile::deleteAllInstances();
+    // 加载数据库数据，重新实例化对象
+    devices = turnstile::loadFromDatabase();
+    qDebug() << "已加载设备数量:" << devices.size();
+    setupUI();
+    readLogThread = new LoopThread(this);
+    readLogThread->setObjectName("readLog");
+    readLogThread->startThread();
 }
 
 Index::DeviceInfo Index::getDeviceInfoByID(const QString &deviceID) {
@@ -176,12 +179,9 @@ void Index::setupUI() {
       controlLogTextEdit->setStyleSheet("background-color: #18234F; color: white; border: 1px solid #0f214f; padding: 5px;");
       controlLogTextEdit->setMinimumHeight(100);
       chartLayout->addWidget(controlLogTextEdit);
-      controlLogTextEdit->append("··[2025/07/27 14:52:58]<system>:系统启动");
-      controlLogTextEdit->append("··[2025/07/27 14:53:12]<system>:用户尝试登录失败，密码错误");
-      controlLogTextEdit->append("··[2025/07/27 14:53:21][admin]:用户admin登录成功");
-      controlLogTextEdit->append("··[2025/07/27 14:54:15][admin]:设备”t_1“被选中");
-      controlLogTextEdit->append("··[2025/07/27 14:54:17][admin]:开放匝道按钮被点击，受指令影响设备有”t_1“");
-      controlLogTextEdit->append("··[2025/07/27 14:54:30]<t_1>:error04，通信失败");
+      // QString timeString = QDateTime::currentDateTime().toString("yyyy/MM/dd HH:mm:ss");
+      // controlLogTextEdit->append("[" + timeString + "]<system>:管控日志启动成功");
+      ControlLog::writeLog("system", "管控日志启动成功", 0);
       leftLayout->addWidget(chartContainer, 40); // 占40%
     }
   }
@@ -583,6 +583,9 @@ void Index::setupUI() {
 void Index::onManagerButtonClicked() {
   qDebug() << QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")
            << "管理页面按钮被点击";
+  if (readLogThread) {
+    readLogThread->stopThread();
+  }
   Manager *managerWindow = new Manager();
   managerWindow->show();
   close();
@@ -591,6 +594,9 @@ void Index::onManagerButtonClicked() {
 void Index::onExitButtonClicked() {
   qDebug() << QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")
            << "退出系统按钮被点击";
+  if (readLogThread) {
+    readLogThread->stopThread();
+  }
   close();
 }
 
@@ -843,4 +849,9 @@ void Index::updatePieChart(int close, int open) {
     m_pieChart->legend()->setVisible(false);
 }
 
-Index::~Index() { }
+Index::~Index() {
+    if (readLogThread) {
+        readLogThread->stopThread();
+        delete readLogThread;
+    }
+}
