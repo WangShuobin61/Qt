@@ -5,6 +5,7 @@
 #include "networker.h"
 #include "weather.h"
 #include <QDebug>
+#include <algorithm>
 
 Index::Index(QWidget *parent)
     : BaseWindow(parent), m_deviceName(nullptr), m_deviceCode(nullptr),
@@ -41,6 +42,7 @@ Index::DeviceInfo Index::getDeviceInfoByID(const QString &deviceID) {
   info.rainfall = device && !device->rainfall().isEmpty() ? device->rainfall() : "(无数据)";
   info.gateStatus = device && !device->gateStatus().isEmpty() ? device->gateStatus() : "(无数据)";
   info.lightStatus = device && !device->lightStatus().isEmpty() ? device->lightStatus() : "(无数据)";
+  info.enterCar = device && !device->enterCar().isEmpty() ? device->enterCar() : "(无数据)";
   return info;
 }
 
@@ -95,7 +97,7 @@ void Index::setupUI() {
       }
       // 暂存设备信息，待UI初始化完成后设置
       this->initialDeviceInfo = info;
-      weather->setWeatherInfo("28", "65%", "3级", "东南风", "1500", "0.8", "关闭", "关闭");
+      weather->setWeatherInfo(info.temperature, info.humidity, info.windSpeed, info.windDirection, info.visibility, info.rainfall, info.gateStatus, info.lightStatus);
       //weather->setWeatherIcon(":/resources/weather/clear_day.png");
       this->leftLayout->addWidget(weather,15); // 设置拉伸因子为15，将天气部件添加到左侧区域
     }
@@ -106,66 +108,29 @@ void Index::setupUI() {
       QGroupBox *chartContainer = new QGroupBox("封闭/放行统计", leftContainer);
       chartContainer->setStyleSheet(
           "QGroupBox { border: 1px solid #2c3c76; border-radius: 3px; margin-top: 10px; color: white; font-size: 14px; font-weight: bold; background: transparent; }"
-          "QGroupBox::title { subcontrol-origin: margin; left: 10px; padding: 0 3px 0 3px; }");
+          "QGroupBox::title { subcontrol-origin: margin; left: 10px; padding: 0 3px 0 3px; }"
+      );
       QVBoxLayout *chartLayout = new QVBoxLayout(chartContainer);
       chartLayout->setSpacing(5);
       chartLayout->setContentsMargins(0, 0, 0, 0);
 
-      // 创建图例数据
-      QPieSeries *series = new QPieSeries();
+      // 初始化饼图组件
+      m_pieChart = new QChart();
+      m_pieChart->setBackgroundVisible(false);
+      m_pieChartView = new QChartView(m_pieChart, chartContainer);
+      m_pieChartView->setRenderHint(QPainter::Antialiasing);
+      m_pieChartView->setStyleSheet("background: transparent; border: none;");
+      chartLayout->addWidget(m_pieChartView);
 
-      int close = 0;
-      int open = 0;
-
-      // 遍历设备列表，统计封闭和放行的数量
+      // 初始统计数据
+      int close = 0, open = 0;
       for (auto it = devices.begin(); it != devices.end(); ++it) {
-          if (it.value()->isClosed()) {
-              close++;
-          } else {
-              open++;
-          }
+          if (it.value()->isClosed()) close++;
+          else open++;
       }
+      updatePieChart(close, open); // 调用更新方法
 
-      // 添加图例数据
-      QPieSlice *sliceClose = series->append(QString("封闭(%1)(%2%)").arg(close).arg((close * 100.0) / (close + open), 0, 'f', 1), close);
-      sliceClose->setColor(QColor(0xe74c3c)); // 红色
-      sliceClose->setLabelVisible(true);
-      sliceClose->setLabelColor(Qt::white);
-
-      QPieSlice *sliceOpen = series->append(QString("放行(%1)(%2%)").arg(open).arg((open * 100.0) / (close + open), 0, 'f', 1), open);
-      sliceOpen->setColor(QColor(0x2ecc71)); // 绿色
-      sliceOpen->setLabelVisible(true);
-      sliceOpen->setLabelColor(Qt::white);
-
-      // 设置饼图标签样式
-      series->setLabelsVisible(true);
-      series->setLabelsPosition(QPieSlice::LabelOutside);
-
-      // 创建图表
-      QChart *chart = new QChart(); // 设置图表大小
-      chart->addSeries(series);     // 设置图表大小
-      chart->setTitleFont(QFont("微软雅黑", 10, QFont::Bold));
-      chart->setTitleBrush(Qt::white);
-      chart->legend()->setVisible(false); // 隐藏图例标签
-      chart->legend()->setAlignment(Qt::AlignBottom);
-      chart->legend()->setLabelColor(Qt::white);
-      chart->setBackgroundVisible(false); // 设置图表背景透明
-
-      // 创建图表视图
-      QChartView *chartView = new QChartView(chart);
-      chartView->setRenderHint(QPainter::Antialiasing);
-      chartView->setStyleSheet("background: transparent; border: none;");
-
-      // 添加组件到布局
-      chartLayout->addWidget(chartView);
-
-      // 设置饼图容器比例
-      chartContainer->setSizePolicy(QSizePolicy::Expanding,
-                                    QSizePolicy::Expanding);
-      QHBoxLayout *chartWrapperLayout = new QHBoxLayout();
-      chartWrapperLayout->addWidget(chartContainer, 20);
-
-      leftLayout->addWidget(chartContainer, 35); // 调整饼图区域比例为35%
+      leftLayout->addWidget(chartContainer, 35);
     }
 
     // 第三个格子：车流量统计（10%）
@@ -178,14 +143,18 @@ void Index::setupUI() {
       QVBoxLayout *chartLayout = new QVBoxLayout(chartContainer);
       chartLayout->setSpacing(5);
       chartLayout->setContentsMargins(10, 15, 10, 10);
-
-      QLabel *dailyLabel = new QLabel("今日车流量：--", chartContainer);
-      dailyLabel->setStyleSheet("color: white; font-size: 12px;");
-      chartLayout->addWidget(dailyLabel);
-
-      // 添加弹性空间使内容靠上
-      chartLayout->addStretch();
-
+      DeviceInfo info;
+      if (!devices.isEmpty()) {
+        QString firstDeviceID = devices.keys().first();
+        info = getDeviceInfoByID(firstDeviceID);
+      } else {
+        info = getDeviceInfoByID("");
+      }
+      // QLabel *dailyLabel = new QLabel("今日车流量：", chartContainer);
+      m_enterCar = new QLabel("进入车辆数：" + info.enterCar, chartContainer);
+      m_enterCar->setStyleSheet("color: white; font-size: 12px;");
+      chartLayout->addWidget(m_enterCar);
+      //chartLayout->addStretch();      // 添加弹性空间使内容靠上
       leftLayout->addWidget(chartContainer, 10); // 占25%
     }
 
@@ -315,7 +284,7 @@ void Index::setupUI() {
   QWidget *rightContainer = new QWidget(contentContainer);
   QVBoxLayout *rightLayout = new QVBoxLayout(rightContainer);
   rightLayout->setSpacing(10);
-  rightLayout->setContentsMargins(0, 0, 0, 0);
+  rightLayout->setContentsMargins(0, 0, 0, 10);
 
   // 第一行占70%
   QGroupBox *rightCell1 = new QGroupBox("设备列表", rightContainer);
@@ -351,20 +320,22 @@ void Index::setupUI() {
       "color: white; font-size: 12px; border: 1px solid #0f214f;";
 
   // 创建标签时指定父对象，确保内存正确管理
-  m_deviceName = new QLabel("设备名称：" + info.deviceName, rightCell1);
+  m_deviceCode = new QLabel("设备编码：" + info.deviceCode, rightCell1);
+  m_deviceName = new QLabel("设备名称：" + info.deviceName, rightCell1); 
   m_videoAddress = new QLabel("视频地址：" + info.videoAddress, rightCell1);
   m_deviceRemark = new QLabel("设备备注：" + info.remark, rightCell1);
   m_creationTime = new QLabel("创建时间：" + info.creationTime, rightCell1);
 
   QVector<QLabel *> deviceLabels = {
-      m_deviceName, m_videoAddress, m_deviceRemark, m_creationTime};
+    m_deviceCode, m_deviceName, m_videoAddress, m_deviceRemark, m_creationTime};
+
   for (QLabel *label : deviceLabels) {
     label->setStyleSheet(deviceStyle);
     label->setMinimumHeight(20);
     deviceListLayout->addWidget(label);
   }
   // 初始化设备信息显示
-  setDeviceInfo(initialDeviceInfo.deviceName,
+  setDeviceInfo(initialDeviceInfo.deviceName, initialDeviceInfo.deviceCode,
                 initialDeviceInfo.videoAddress,
                 initialDeviceInfo.remark,
                 initialDeviceInfo.creationTime);
@@ -378,35 +349,29 @@ void Index::setupUI() {
   deviceListLayout->addWidget(scrollArea); // 将滚动区域添加到垂直布局
   scrollArea->setWidget(listWidget); // 将设备列表添加到滚动区域
 
-  for (auto it = devices.begin(); it != devices.end(); ++it) { // 遍历设备列表
-    turnstile *ts = it.value();
-    QCheckBox *checkBox = new QCheckBox(ts->deviceName());
-    checkBox->setStyleSheet(
-        // 设置整个复选框的样式（文本颜色和内边距）
-        "QCheckBox { color: white; padding: 3px; }"
+  QList<QPair<QString, turnstile*>> deviceList;
+  for (auto it = devices.begin(); it != devices.end(); ++it) {
+      deviceList.append(qMakePair(it.key(), it.value()));
+  }
+  std::sort(deviceList.begin(), deviceList.end(), [](const QPair<QString, turnstile*>& a, const QPair<QString, turnstile*>& b) {
+      return a.second->deviceCode().toInt() < b.second->deviceCode().toInt();
+  });
+  for (const auto& pair : deviceList) { // 按设备编号从小到大排序遍历
+      turnstile* ts = pair.second;
+    QCheckBox *checkBox = new QCheckBox(QString("%1/%2").arg(ts->deviceCode()).arg(ts->deviceName()));
+    QString textColor = ts->isClosed() ? "#e74c3c" : "#79c996";
+    checkBox->setStyleSheet(QString("QCheckBox { color: %1; padding: 3px; } "
+    "QCheckBox::indicator { width: 12px; height: 12px; border: 1px solid #5b6996; border-radius: 2px; } "
+    "QCheckBox::indicator:checked { background-color: #c8cce7; border: 1px solid #fffdd7; }").arg(textColor));
 
-        // 设置复选框指示器（小方框）的默认样式
-        "QCheckBox::indicator {"
-        "    width: 12px;"
-        "    height: 12px;"
-        "    border: 1px solid #5b6996;" // 边框
-        "    border-radius: 2px;"
-        "}"
-
-        // 设置复选框选中状态的样式
-        "QCheckBox::indicator:checked {"
-        "    background-color: #c8cce7;" // 浅蓝色填充
-        "    border: 1px solid #fffdd7;" // 保持深蓝色边框
-        "}");                            // 复选样式
-
-    checkBox->setProperty("deviceId", it.key());                 // 存储设备ID
+    checkBox->setProperty("deviceId", pair.first);                 // 恢复存储原始对象名key
     checkBox->setProperty("devicePtr", QVariant::fromValue(ts)); // 存储设备指针
     listLayout->addWidget(checkBox);
     deviceCheckboxes.append(checkBox);
     // 初始化复选框状态
     // checkBox->setChecked(true);
     // 连接复选框状态变化信号
-    connect(checkBox, &QCheckBox::stateChanged, this,
+    connect(checkBox, &QCheckBox::checkStateChanged, this,
             &Index::onDeviceCheckboxChanged);
   }
   listLayout->addStretch(); // 底部添加弹性空间
@@ -450,7 +415,7 @@ void Index::setupUI() {
                             "    background-color: #4ea1fe;"
                             "    color: white;"
                             "    border: none;"
-                            "    padding: 8px 15px;"
+                            "    padding: 8px 15px;" 
                             "    font-size: 11px;" // 按钮字体大小
                             "    border-radius: 5px;"
                             "}"
@@ -528,7 +493,11 @@ void Index::setupUI() {
   QWidget *buttonRow = new QWidget(rightContainer);
   QHBoxLayout *buttonRowLayout = new QHBoxLayout(buttonRow);
   buttonRowLayout->setSpacing(5);
-  buttonRowLayout->setContentsMargins(5, 5, 5, 5);
+  buttonRow->setContentsMargins(0, 0, 0, 0);
+  buttonRowLayout->setContentsMargins(10, 5, 10, 5);
+
+  buttonRow->setStyleSheet("border: 1px solid #2c3c76;");
+  buttonRowLayout->addStretch(); 
 
   // 创建管理页面按钮
   managerButton = new QPushButton("管理页面", buttonRow);
@@ -568,6 +537,7 @@ void Index::setupUI() {
 
   buttonRowLayout->addWidget(managerButton);
   buttonRowLayout->addWidget(exitButton);
+  buttonRowLayout->addStretch(); 
   rightLayout->addWidget(buttonRow, 1);
 
   contentLayout->addWidget(rightContainer, 15);
@@ -792,31 +762,58 @@ void Index::onDeviceCheckboxChanged(int state) {
     qDebug() << "选中设备: " << deviceId;
 
     DeviceInfo info = getDeviceInfoByID(lastSelectedDeviceID); // 根据设备ID获取设备信息
-    setDeviceInfo(info.deviceName, info.videoAddress, info.remark, info.creationTime); // 更新设备基本信息
-    //weather->setWeatherInfo("28", "65%", "3级", "东南风", "1500", "0.8", "关闭", "关闭");
+    setDeviceInfo(info.deviceName, info.deviceCode, info.videoAddress, info.remark, info.creationTime); // 更新设备基本信息
+    setEnterCar(info.enterCar); // 更新进入车辆数
     weather->setWeatherInfo(info.temperature, info.humidity, info.windSpeed, info.windDirection, info.visibility, info.rainfall, info.gateStatus, info.lightStatus);
   } else {
     selectedDevices.remove(deviceId); // 从选中设备列表中移除设备
   }
 }
 
-void Index::setDeviceInfo(const QString &name, 
+void Index::setDeviceInfo(const QString &name, const QString &code,
                           const QString &video, const QString &remark, const QString &time) {
-  if (m_deviceName.isNull() || m_videoAddress.isNull() || m_deviceRemark.isNull() ) {
+  if (m_deviceName.isNull() || m_videoAddress.isNull() || m_deviceRemark.isNull() || m_deviceCode.isNull()) {
     qCritical() << "设备信息标签未正确初始化！";
     return;
   }
   m_deviceName->setText("设备名称：" + name);
-  //m_deviceCode->setText("设备编码：" + code);
-  // m_deviceLocation->setText("设备位置：" + location);
-  // QString formattedDeviceAddress =
-  //     QString("设备地址：<a href='http://%1' "
-  //             "style='text-decoration:none;color:#FFD700;'>%1</a>").arg(address);
-  //m_deviceAddress->setText(formattedDeviceAddress);
+  m_deviceCode->setText("设备编码：" + code);
   QString formattedVideoAddress =
       QString("视频地址：<a href='http://%1' style='text-decoration:none; "
               "color:#FFD700;'>%1</a>").arg(video);
   m_videoAddress->setText(formattedVideoAddress);
+  m_videoAddress->setOpenExternalLinks(true);
   m_deviceRemark->setText("设备备注：" + remark);
   m_creationTime->setText("创建时间：" + time);
 }
+
+void Index::setEnterCar(const QString &enterCar)
+{
+  if (m_enterCar.isNull()) {
+    qCritical() << "进入车辆数标签未正确初始化！";
+    return;
+  }
+  m_enterCar->setText("进入车辆数：" + enterCar);
+}
+
+// 新增外部更新方法
+void Index::updatePieChart(int close, int open) {
+    m_pieChart->removeAllSeries();
+    QPieSeries *series = new QPieSeries();
+
+    QPieSlice *sliceClose = series->append(QString("封闭(%1)(%2%)").arg(close).arg((close * 100.0) / (close + open), 0, 'f', 1), close);
+    sliceClose->setColor(QColor(0xe74c3c));
+    sliceClose->setLabelVisible(true);
+    sliceClose->setLabelColor(Qt::white);
+
+    QPieSlice *sliceOpen = series->append(QString("放行(%1)(%2%)").arg(open).arg((open * 100.0) / (close + open), 0, 'f', 1), open);
+    sliceOpen->setColor(QColor(0x2ecc71));
+    sliceOpen->setLabelVisible(true);
+    sliceOpen->setLabelColor(Qt::white);
+
+    series->setLabelsPosition(QPieSlice::LabelOutside);
+    m_pieChart->addSeries(series);
+    m_pieChart->legend()->setVisible(false);
+}
+
+Index::~Index() { }

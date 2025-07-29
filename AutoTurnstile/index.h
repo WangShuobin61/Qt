@@ -22,7 +22,9 @@
 #include <QVBoxLayout>
 #include <QtCharts>
 #include <QDateTime>
+#include <qobject.h>
 
+//QT_CHARTS_USE_NAMESPACE // 使用 QtCharts 命名空间
 //QT_CHARTS_USE_NAMESPACE // 使用 QtCharts 命名空间
 
 class VideoWindow : public QWidget
@@ -48,11 +50,18 @@ private:
     // 设备信息成员
     QPointer<QLabel> m_deviceName;     // 设备名称
     QPointer<QLabel> m_deviceCode;     // 设备编码
-    QPointer<QLabel> m_deviceLocation; // 设备位置
-    QPointer<QLabel> m_deviceAddress;  // 设备地址
-    QPointer<QLabel> m_videoAddress;   // 视频流地址
+    QPointer<QLabel> m_videoAddress;   // 视频地址
     QPointer<QLabel> m_deviceRemark;   // 设备备注
     QPointer<QLabel> m_creationTime;   // 创建时间
+    QPointer<QLabel> m_enterCar;       // 进入车辆数
+    QPointer<QLabel> m_deviceLocation; // 设备位置
+    QPointer<QLabel> m_deviceAddress;  // 设备地址
+    // 饼图组件
+    QChart *m_pieChart;
+    QChartView *m_pieChartView;
+    
+   
+
     
     // 饼图相关成员函数
     QPieSeries* createClosureReleaseSeries();
@@ -73,6 +82,7 @@ private:
         QString rainfall;       // 降雨量
         QString gateStatus;     // 闸机状态
         QString lightStatus;    // 灯状态
+        QString enterCar;       // 进入车辆数
     };
     DeviceInfo getDeviceInfoByID(const QString& deviceID); // 根据设备ID获取设备信息
     QVector<QCheckBox*> deviceCheckboxes;  // 存储所有设备复选框
@@ -83,8 +93,11 @@ private:
 
 public:
     explicit Index(QWidget *parent = nullptr);
-    ~Index() = default;
-    void setDeviceInfo(const QString &name, const QString &video, const QString &remark, const QString &time);
+    ~Index() override;
+    void setDeviceInfo(const QString &name, const QString &code, const QString &videoAddress, const QString &remark, const QString &time);
+    void updateEnterCarCount(const QString &enterCar);
+    void updatePieChart(int close, int open);
+    void setEnterCar(const QString &enterCar);
 
 private slots:
     void onManagerButtonClicked();
