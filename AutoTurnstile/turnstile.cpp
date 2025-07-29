@@ -382,24 +382,24 @@ QMap<QString, turnstile*> turnstile::loadFromDatabase() {
             ts->setDeviceCode(device[0]);
             ts->setDeviceName(device[1]);
             QStringList geo = device[2].split(',');
-            if(geo.count() == 2) {
+            if(geo.count() == 2) { // 确保坐标信息完整
                 ts->setGeoLocation(geo[0].toInt(), geo[1].toInt());
             }
-            ts->setNetworkConfig(device[3], device[4].toUShort());
-            ts->setVideoConfig(device[5], device[6].toUShort());
-            ts->setRemark(device[7]);
-            ts->setCreationTime(QDateTime::fromString(device[8], "yyyy-MM-dd hh:mm:ss"));
-            ts->setWeather(device[9]);
-            ts->setTemperature(device[10].toDouble());
-            ts->setHumidity(device[11].toDouble());
-            ts->setWindSpeed(device[12].toDouble());
-            ts->setWindDirection(device[13]);
-            ts->setVisibility(device[14].toInt());
-            ts->setRainfall(device[15].toDouble());
-            ts->setGateStatus(device[16]);
-            ts->setLightStatus(device[17]);
-            ts->setEnterCar(device[18].toInt());
-            ts->setLogTime(QDateTime::fromString(device[19], "yyyy-MM-dd hh:mm:ss"));
+            ts->setNetworkConfig(device[3], device[4].toUShort());// 网络配置
+            ts->setVideoConfig(device[5], device[6].toUShort());// 视频配置
+            ts->setRemark(device[7]);// 备注
+            ts->setCreationTime(QDateTime::fromString(device[8], "yyyy-MM-dd hh:mm:ss"));// 创建时间
+            ts->setWeather(device[9]);// 天气
+            ts->setTemperature(device[10].toDouble());// 温度
+            ts->setHumidity(device[11].toDouble());// 湿度
+            ts->setWindSpeed(device[12].toDouble());// 风速
+            ts->setWindDirection(device[13]);// 风向
+            ts->setVisibility(device[14].toInt());// 能见度
+            ts->setRainfall(device[15].toDouble());// 降雨量
+            ts->setGateStatus(device[16]);// 闸门状态
+            ts->setLightStatus(device[17]);// 灯光状态
+            ts->setEnterCar(device[18].toInt());// 车流量信息
+            ts->setLogTime(QDateTime::fromString(device[19], "yyyy-MM-dd hh:mm:ss"));// 录入时间
             
             instances_.insert("t_" + device[0], ts);
             //类的对象传递到map

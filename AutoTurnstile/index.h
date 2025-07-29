@@ -58,13 +58,21 @@ private:
     QPieSeries* createClosureReleaseSeries();
     QPieSeries* createFaultAccidentSeries();
     struct DeviceInfo {
-        QString deviceName;
-        QString deviceCode;
-        QString position;
-        QString deviceAddress;
-        QString videoAddress;
-        QString remark;
-        QString creationTime;
+        QString deviceName;     // 设备名称
+        QString deviceCode;     // 设备编码
+        QString position;       // 设备位置
+        QString deviceAddress;  // 设备地址
+        QString videoAddress;   // 视频流地址
+        QString remark;         // 设备备注
+        QString creationTime;   // 创建时间
+        QString temperature;    // 温度
+        QString humidity;       // 湿度
+        QString windSpeed;      // 风速
+        QString windDirection;  // 风向
+        QString visibility;     // 能见度
+        QString rainfall;       // 降雨量
+        QString gateStatus;     // 闸机状态
+        QString lightStatus;    // 灯状态
     };
     DeviceInfo getDeviceInfoByID(const QString& deviceID); // 根据设备ID获取设备信息
     QVector<QCheckBox*> deviceCheckboxes;  // 存储所有设备复选框

@@ -25,32 +25,22 @@ Index::DeviceInfo Index::getDeviceInfoByID(const QString &deviceID) {
   DeviceInfo info;
   turnstile *device = devices.value(deviceID, nullptr);
   QString originalName = device ? device->deviceName() : "未知设备";
-  info.deviceName =
-      originalName.length() > 11 ? originalName.left(11) + "..." : originalName;
+  info.deviceName = originalName.length() > 11 ? originalName.left(11) + "..." : originalName;
   info.deviceCode = device ? device->deviceCode() : "未知编码";
-  info.position =
-      device ? QString("%1,%2").arg(device->x()).arg(device->y()) : "未知位置";
-  info.deviceAddress =
-      device
-          ? QString("%1:%2").arg(device->deviceIP()).arg(device->devicePort())
-          : "未知地址";
-  info.videoAddress =
-      device ? QString("%1:%2").arg(device->videoIP()).arg(device->videoPort())
-             : "未知视频地址";
+  info.position = device ? QString("%1,%2").arg(device->x()).arg(device->y()) : "未知位置";
+  info.deviceAddress = device ? QString("%1:%2").arg(device->deviceIP()).arg(device->devicePort()) : "未知地址";
+  info.videoAddress = device ? QString("%1:%2").arg(device->videoIP()).arg(device->videoPort()) : "未知视频地址";
   QString originalRemark = (device && !device->remark().isEmpty()) ? device->remark() : "无备注";
-  info.remark = originalRemark.length() > 11 ? originalRemark.left(11) + "..."
-                                             : originalRemark;
-  info.creationTime =
-      device ? device->creationTime().toString("yyyy-MM-dd hh:mm:ss")
-             : "未知时间";
-  // info.temperature = device ? device->temperature() : "未知温度";
-  // info.humidity = device ? device->humidity() : "未知湿度";
-  // info.windSpeed = device ? device->windSpeed() : "未知风速";
-  // info.windDirection = device ? device->windDirection() : "未知风向";
-  // info.visibility = device ? device->visibility() : "未知能见度";
-  // info.rainfall = device ? device->rainfall() : "未知降水量";
-  // info.gateStatus = device ? device->gateStatus() : "未知闸机状态";
-  // info.lightStatus = device ? device->lightStatus() : "未知灯光状态";
+  info.remark = originalRemark.length() > 11 ? originalRemark.left(11) + "..." : originalRemark;
+  info.creationTime = device ? device->creationTime().toString("yyyy-MM-dd hh:mm:ss") : "未知时间";
+  info.temperature = device ? (device->temperature().isEmpty() ? "(获取失败)" : (device->temperature() == "0" ? "(无数据)" : device->temperature())) : "(获取失败)";
+  info.humidity = device ? (device->humidity().isEmpty() ? "(获取失败)" : (device->humidity() == "0" ? "(无数据)" : device->humidity())) : "(无数据)";
+  info.windSpeed = device && !device->windSpeed().isEmpty() ? device->windSpeed() : "(无数据)";
+  info.windDirection = device && !device->windDirection().isEmpty() ? device->windDirection() : "(无数据)";
+  info.visibility = device ? (device->visibility().isEmpty() ? "获取失败" : (device->visibility() == "0" ? "(无数据)" : device->visibility())) : "(无数据)";
+  info.rainfall = device && !device->rainfall().isEmpty() ? device->rainfall() : "(无数据)";
+  info.gateStatus = device && !device->gateStatus().isEmpty() ? device->gateStatus() : "(无数据)";
+  info.lightStatus = device && !device->lightStatus().isEmpty() ? device->lightStatus() : "(无数据)";
   return info;
 }
 
@@ -388,7 +378,7 @@ void Index::setupUI() {
   deviceListLayout->addWidget(scrollArea); // 将滚动区域添加到垂直布局
   scrollArea->setWidget(listWidget); // 将设备列表添加到滚动区域
 
-  for (auto it = devices.begin(); it != devices.end(); ++it) {
+  for (auto it = devices.begin(); it != devices.end(); ++it) { // 遍历设备列表
     turnstile *ts = it.value();
     QCheckBox *checkBox = new QCheckBox(ts->deviceName());
     checkBox->setStyleSheet(
@@ -804,7 +794,7 @@ void Index::onDeviceCheckboxChanged(int state) {
     DeviceInfo info = getDeviceInfoByID(lastSelectedDeviceID); // 根据设备ID获取设备信息
     setDeviceInfo(info.deviceName, info.videoAddress, info.remark, info.creationTime); // 更新设备基本信息
     //weather->setWeatherInfo("28", "65%", "3级", "东南风", "1500", "0.8", "关闭", "关闭");
-    //weather->setWeatherInfo(info.temperature, info.humidity, info.windSpeed, info.windDirection, info.visibility, info.rainfall, info.gateStatus, info.lightStatus);
+    weather->setWeatherInfo(info.temperature, info.humidity, info.windSpeed, info.windDirection, info.visibility, info.rainfall, info.gateStatus, info.lightStatus);
   } else {
     selectedDevices.remove(deviceId); // 从选中设备列表中移除设备
   }
