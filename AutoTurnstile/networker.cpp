@@ -1,29 +1,55 @@
 ﻿#include "networker.h"
 #include <QDebug>
 #include <QNetworkProxy>
+#include <QTcpSocket>
+#include <QThread>
 
-networker::networker() {}
+// networker实现
+networker::networker(QObject *parent) : QObject(parent) {}
 
-bool networker::sendCommand(const QString &ip, int port, const QByteArray &command) {
-    QTcpSocket socket;
-    socket.setProxy(QNetworkProxy::NoProxy); // 禁用代理
-    socket.connectToHost(ip, port);// 连接到主机
-    
-    if (!socket.waitForConnected(5000)) {
-        qDebug() << "连接失败:" << socket.errorString();
-        return false;
-    }
-    
-    QByteArray data = command;// 直接使用字节数组
-    qint64 bytesSent = socket.write(data);// 发送数据
-    
-    if (bytesSent == -1) {
-        qDebug() << "发送失败:" << socket.errorString();
-        socket.disconnectFromHost();
-        return false;
-    }
-    
-    socket.waitForBytesWritten(1000);// 等待数据发送完成 1000 毫秒
-    socket.disconnectFromHost();// 断开连接
-    return true;
+void networker::sendCommand(const QString &ip, int port, const QByteArray &command) {
+    QScopedPointer<NetworkWorker> worker(new NetworkWorker(ip, port, command));
+    QThread *thread = new QThread();
+
+    worker->moveToThread(thread);
+    connect(thread, &QThread::started, worker.data(), &NetworkWorker::doWork);
+    connect(worker.data(), &NetworkWorker::resultReady, this, &networker::commandSent);
+    connect(worker.data(), &NetworkWorker::finished, thread, &QThread::quit);
+    connect(worker.data(), &NetworkWorker::finished, worker.take(), &QObject::deleteLater);
+    connect(thread, &QThread::finished, thread, &QThread::deleteLater);
+
+    thread->start();
 }
+//     QTcpSocket socket;
+//     socket.setProxy(QNetworkProxy::NoProxy);
+//     socket.connectToHost(ip, port);
+
+//     bool success = false;
+//     QString error;
+
+//     if (!socket.waitForConnected(5000)) {
+//         error = socket.errorString();
+//         qDebug() << "连接失败:" << error;
+//     } else {
+//         QByteArray data = command;
+//         qint64 bytesSent = socket.write(data);
+
+//         if (bytesSent == -1) {
+//             error = socket.errorString();
+//             qDebug() << "发送失败:" << error;
+//         } else {
+//             socket.waitForBytesWritten(1000);
+//             success = true;
+//         }
+//         socket.disconnectFromHost();
+//     }
+
+//     emit resultReady(success, error);
+// }
+
+// void networker::sendCommand(const QString &ip, int port, const QByteArray &command) {
+//     NetworkThread *thread = new NetworkThread(ip, port, command, this);
+//     connect(thread, &NetworkThread::resultReady, this, &networker::commandSent);
+//     connect(thread, &NetworkThread::finished, thread, &QObject::deleteLater);
+//     thread->start();
+// }

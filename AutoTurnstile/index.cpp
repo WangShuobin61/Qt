@@ -339,7 +339,6 @@ void Index::setupUI() {
                 initialDeviceInfo.videoAddress,
                 initialDeviceInfo.remark,
                 initialDeviceInfo.creationTime);
-
   // 分割线 我是一条分割线
   QFrame *divider = new QFrame();
   divider->setFrameShape(QFrame::HLine);
@@ -631,12 +630,19 @@ void Index::onOpenRampClicked() {
              << "开放匝道: " << device->deviceCode() << device->deviceName();
     QString ip = device->deviceIP();
     int port = device->devicePort();
-    bool success = net.sendCommand(ip, port, QByteArray("A"));
-    if (success) {
-      qDebug() << "发送开门命令成功:" << ip << port;
-    } else {
-      qDebug() << "发送开门命令失败:" << ip << port;
-    }
+    // 连接信号槽接收异步结果
+    connect(&net, &networker::commandSent, this, [=](bool success, const QString &error) {
+        if (success) {
+            qDebug() << "命令发送成功";
+            // 原success为true时的处理逻辑
+        } else {
+            qDebug() << "命令发送失败:" << error;
+            // 原success为false时的处理逻辑
+        }
+    });
+    // 发送命令（无返回值）
+    net.sendCommand(ip, port, QByteArray("A"));
+    // 原if (success)逻辑已整合至信号槽处理中
   }
 }
 
@@ -649,12 +655,19 @@ void Index::onCloseRampClicked() {
              << "关闭匝道: " << device->deviceCode() << device->deviceName();
     QString ip = device->deviceIP();
     int port = device->devicePort();
-    bool success = net.sendCommand(ip, port, QByteArray("B"));
-    if (success) {
-      qDebug() << "发送关门命令成功:" << ip << port;
-    } else {
-      qDebug() << "发送关门命令失败:" << ip << port;
-    }
+    // 连接信号槽接收异步结果
+    connect(&net, &networker::commandSent, this, [=](bool success, const QString &error) {
+        if (success) {
+            qDebug() << "命令发送成功";
+            // 原success为true时的处理逻辑
+        } else {
+            qDebug() << "命令发送失败:" << error;
+            // 原success为false时的处理逻辑
+        }
+    });
+    // 发送命令（无返回值）
+    net.sendCommand(ip, port, QByteArray("B"));
+    // 原if (success)逻辑已整合至信号槽处理中
   }
 }
 
@@ -720,12 +733,19 @@ void Index::onOpenLightClicked() {
              << "打开灯光: " << device->deviceCode() << device->deviceName();
     QString ip = device->deviceIP();
     int port = device->devicePort();
-    bool success = net.sendCommand(ip, port, QByteArray("C"));
-    if (success) {
-      qDebug() << "发送开灯命令成功:" << ip << port;
-    } else {
-      qDebug() << "发送开灯命令失败:" << ip << port;
-    }
+    // 连接信号槽接收异步结果
+    connect(&net, &networker::commandSent, this, [=](bool success, const QString &error) {
+        if (success) {
+            qDebug() << "命令发送成功";
+            // 原success为true时的处理逻辑
+        } else {
+            qDebug() << "命令发送失败:" << error;
+            // 原success为false时的处理逻辑
+        }
+    });
+    // 发送命令（无返回值）
+    net.sendCommand(ip, port, QByteArray("C"));
+    // 原if (success)逻辑已整合至信号槽处理中
   }
 }
 void Index::onCloseLightClicked() { 
@@ -737,12 +757,19 @@ void Index::onCloseLightClicked() {
              << "关闭灯光: " << device->deviceCode() << device->deviceName();
     QString ip = device->deviceIP();
     int port = device->devicePort();
-    bool success = net.sendCommand(ip, port, QByteArray("D"));
-    if (success) {
-      qDebug() << "发送关灯命令成功:" << ip << port;
-    } else {
-      qDebug() << "发送关灯命令失败:" << ip << port;
-    }
+    // 连接信号槽接收异步结果
+    connect(&net, &networker::commandSent, this, [=](bool success, const QString &error) {
+        if (success) {
+            qDebug() << "命令发送成功";
+            // 原success为true时的处理逻辑
+        } else {
+            qDebug() << "命令发送失败:" << error;
+            // 原success为false时的处理逻辑
+        }
+    });
+    // 发送命令（无返回值）
+    net.sendCommand(ip, port, QByteArray("D"));
+    // 原if (success)逻辑已整合至信号槽处理中
   }
 }
 void Index::onStartCallClicked() { qDebug() << "进行通话按钮被点击"; }

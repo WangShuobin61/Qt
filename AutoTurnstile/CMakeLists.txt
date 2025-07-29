@@ -32,6 +32,7 @@ qt_add_executable(AutoTurnstile
     turnstile.h turnstile.cpp
     database.h database.cpp
     networker.h networker.cpp
+    networkworker.h networkworker.cpp
     map.h map.cpp
     weather.h weather.cpp
     mvcamera.h mvcamera.cpp
