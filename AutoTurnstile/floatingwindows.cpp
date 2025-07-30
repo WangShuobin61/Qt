@@ -87,7 +87,6 @@ void FloatingWindows::closeFloatingWindow()
         });
     }
 }
-
 void FloatingWindows::closeFloatingWindowplus()
 {
     if (m_floatingWindow && m_floatingLayout) {
@@ -112,7 +111,6 @@ void FloatingWindows::closeFloatingWindowplus()
         });
     }
 }
-
 // 向悬浮窗口添加进度条的方法
 void FloatingWindows::addProgressBar(int seconds, const QString &deviceName)
 {
@@ -172,20 +170,27 @@ void FloatingWindows::addProgressBarImpl(int seconds, const QString &deviceName)
                     m_floatingLayout->removeWidget(progressBar);
                 }
                 progressBar->deleteLater();
-            delete progress;
-            timer->deleteLater();
+                delete progress;
+                timer->deleteLater();
 
-            // 减少活跃进度条计数
-            m_mutex.lock();
-            m_activeProgressBars--;
-            int currentCount = m_activeProgressBars;
-            m_mutex.unlock();
+                // 减少活跃进度条计数
+                m_mutex.lock();
+                m_activeProgressBars--;
+                int currentCount = m_activeProgressBars;
+                m_mutex.unlock();
 
-            //只有当所有进度条都完成时才关闭悬浮窗
-            if (currentCount <= 0) {
-                closeFloatingWindow();
-            }
-            //closeFloatingWindowplus(); // 关闭悬浮窗（）
+                // 确保计数不会变为负数
+                if (currentCount < 0) {
+                  m_mutex.lock();
+                  m_activeProgressBars = 0;
+                  currentCount = 0;
+                  m_mutex.unlock();
+                }
+
+                // 只有当所有进度条都完成时才关闭悬浮窗
+                if (currentCount <= 0) {
+                  closeFloatingWindow();
+                }
             });
         }
     });
