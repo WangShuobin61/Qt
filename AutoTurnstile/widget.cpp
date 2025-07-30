@@ -1,6 +1,7 @@
 #include "widget.h"
 #include "index.h"
 #include "turnstile.h"
+#include "controllog.h"
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QLabel>
@@ -155,11 +156,13 @@ void Widget::onLoginButtonClicked()
     // 简单验证示例
     if (username == "admin" && password == "123456") {
         qDebug() << "登录成功";
+        ControlLog::writeLog("[admin]", "密码登录成功", 0);
         Index *indexWindow = new Index();
         indexWindow->show();
         close();
     } else {
         qDebug() << "登录失败: 用户名或密码错误";
+        ControlLog::writeLog("system", "用户尝试登录失败: 用户名或密码错误", 2);
         // 添加登录失败的视觉反馈（抖动动画）
         QPropertyAnimation *shakeAnim = new QPropertyAnimation(loginButton, "pos", this);
         shakeAnim->setDuration(100);

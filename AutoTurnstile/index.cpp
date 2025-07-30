@@ -8,6 +8,7 @@
 #include <QDebug>
 #include <algorithm>
 #include <QDateTime>
+#include <QRegularExpression>
 
 
 Index::Index(QWidget *parent) : BaseWindow(parent), readLogThread(nullptr)
@@ -19,9 +20,11 @@ Index::Index(QWidget *parent) : BaseWindow(parent), readLogThread(nullptr)
     // 加载数据库数据，重新实例化对象
     devices = turnstile::loadFromDatabase();
     qDebug() << "已加载设备数量:" << devices.size();
+    ControlLog::writeLog("system", "已加载设备数量:" + QString::number(devices.size()), 0);
     setupUI();
     readLogThread = new LoopThread(this);
     readLogThread->setObjectName("readLog");
+    connect(readLogThread, &LoopThread::logUpdated, this, &Index::onLogUpdated);
     readLogThread->startThread();
 }
 
@@ -174,14 +177,18 @@ void Index::setupUI() {
 
       // 添加管控记录多行文本
      
-      QTextEdit *controlLogTextEdit = new QTextEdit(chartContainer);
+      controlLogTextEdit = new QTextEdit(chartContainer);
       controlLogTextEdit->setReadOnly(true);
+      // 设置滚动条颜色为#18234f
+      //controlLogTextEdit->verticalScrollBar()->setStyleSheet("QScrollBar:vertical { background-color: rgb(15, 169, 207); } QScrollBar::handle:vertical { background-color: #18234f; border-radius: 4px; }");
       controlLogTextEdit->setStyleSheet("background-color: #18234F; color: white; border: 1px solid #0f214f; padding: 5px;");
       controlLogTextEdit->setMinimumHeight(100);
       chartLayout->addWidget(controlLogTextEdit);
       // QString timeString = QDateTime::currentDateTime().toString("yyyy/MM/dd HH:mm:ss");
       // controlLogTextEdit->append("[" + timeString + "]<system>:管控日志启动成功");
-      ControlLog::writeLog("system", "管控日志启动成功", 0);
+      //ControlLog::writeLog("system", "管控日志启动成功", 0);
+      QStringList logLines = ControlLog::readLog(50);
+      controlLogTextEdit->setText(logLines.join("\n"));
       leftLayout->addWidget(chartContainer, 40); // 占40%
     }
   }
@@ -583,6 +590,7 @@ void Index::setupUI() {
 void Index::onManagerButtonClicked() {
   qDebug() << QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")
            << "管理页面按钮被点击";
+  ControlLog::writeLog("[admin]", "管理页面按钮被点击", 0);
   if (readLogThread) {
     readLogThread->stopThread();
   }
@@ -594,6 +602,7 @@ void Index::onManagerButtonClicked() {
 void Index::onExitButtonClicked() {
   qDebug() << QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")
            << "退出系统按钮被点击";
+  ControlLog::writeLog("[admin]", "退出系统按钮被点击", 0);
   if (readLogThread) {
     readLogThread->stopThread();
   }
@@ -634,16 +643,17 @@ void Index::onOpenRampClicked() {
     // device->openRamp(); // 假设turnstile类有此方法
     qDebug() << QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")
              << "开放匝道: " << device->deviceCode() << device->deviceName();
+    ControlLog::writeLog("[admin]", "开放匝道: " + device->deviceCode() + " " + device->deviceName(), 1);
     QString ip = device->deviceIP();
     int port = device->devicePort();
     // 连接信号槽接收异步结果
     connect(&net, &networker::commandSent, this, [=](bool success, const QString &error) {
         if (success) {
             qDebug() << "命令发送成功";
-            // 原success为true时的处理逻辑
+            ControlLog::writeLog("[admin]", "开放匝道命令发送给设备: " + device->deviceCode() + " " + device->deviceName() + " 成功", 1);
         } else {
             qDebug() << "命令发送失败:" << error;
-            // 原success为false时的处理逻辑
+            ControlLog::writeLog("[admin]", "开放匝道命令发送给设备: " + device->deviceCode() + " " + device->deviceName() + " 失败", 1);
         }
     });
     // 发送命令（无返回值）
@@ -659,16 +669,17 @@ void Index::onCloseRampClicked() {
     // device->closeRamp(); // 假设turnstile类有此方法
     qDebug() << QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")
              << "关闭匝道: " << device->deviceCode() << device->deviceName();
+    ControlLog::writeLog("[admin]", "关闭匝道命令发送给设备: " + device->deviceCode() + " " + device->deviceName(), 1);
     QString ip = device->deviceIP();
     int port = device->devicePort();
     // 连接信号槽接收异步结果
     connect(&net, &networker::commandSent, this, [=](bool success, const QString &error) {
         if (success) {
             qDebug() << "命令发送成功";
-            // 原success为true时的处理逻辑
+            ControlLog::writeLog("[admin]", "关闭匝道命令发送给设备: " + device->deviceCode() + " " + device->deviceName() + " 成功", 1);
         } else {
             qDebug() << "命令发送失败:" << error;
-            // 原success为false时的处理逻辑
+            ControlLog::writeLog("[admin]", "关闭匝道命令发送给设备: " + device->deviceCode() + " " + device->deviceName() + " 失败", 1);
         }
     });
     // 发送命令（无返回值）
@@ -692,12 +703,14 @@ void VideoWindow::resizeEvent(QResizeEvent *event) {
 void Index::onOpenAllClicked() {
   if (lastSelectedDeviceID.isEmpty()) {
     qDebug() << "未选择设备";
+    ControlLog::writeLog("[admin]", "未选择设备", 1);
     return;
   }
 
   turnstile *device = devices.value(lastSelectedDeviceID);
   if (!device) {
     qDebug() << "设备不存在";
+    ControlLog::writeLog("[admin]", "设备不存在", 1);
     return;
   }
 
@@ -706,6 +719,7 @@ void Index::onOpenAllClicked() {
   QStringList parts = videoAddress.split(":");
   if (parts.size() != 2) {
     qDebug() << "视频地址格式错误";
+    ControlLog::writeLog("[admin]", "视频地址格式错误", 1);
     return;
   }
 
@@ -732,21 +746,23 @@ void Index::onOpenAllClicked() {
 }
 void Index::onOpenLightClicked() { 
   qDebug() << "打开灯光按钮被点击";
+  ControlLog::writeLog("[admin]", "打开灯光按钮被点击", 1);
   networker net;
   for (turnstile *device : selectedDevices.values()) {
     // device->closeRamp(); // 假设turnstile类有此方法
     qDebug() << QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")
              << "打开灯光: " << device->deviceCode() << device->deviceName();
+    ControlLog::writeLog("[admin]", "打开灯光命令发送给设备: " + device->deviceCode() + " " + device->deviceName(), 1);
     QString ip = device->deviceIP();
     int port = device->devicePort();
     // 连接信号槽接收异步结果
     connect(&net, &networker::commandSent, this, [=](bool success, const QString &error) {
         if (success) {
             qDebug() << "命令发送成功";
-            // 原success为true时的处理逻辑
+            ControlLog::writeLog("[admin]", "打开灯光命令发送给设备: " + device->deviceCode() + " " + device->deviceName() + " 成功", 1);
         } else {
             qDebug() << "命令发送失败:" << error;
-            // 原success为false时的处理逻辑
+            ControlLog::writeLog("[admin]", "打开灯光命令发送给设备: " + device->deviceCode() + " " + device->deviceName() + " 失败", 1);
         }
     });
     // 发送命令（无返回值）
@@ -756,6 +772,7 @@ void Index::onOpenLightClicked() {
 }
 void Index::onCloseLightClicked() { 
   qDebug() << "关闭灯光按钮被点击";
+  ControlLog::writeLog("[admin]", "关闭灯光按钮被点击", 1);
   networker net;
   for (turnstile *device : selectedDevices.values()) {
     // device->closeRamp(); // 假设turnstile类有此方法
@@ -767,10 +784,10 @@ void Index::onCloseLightClicked() {
     connect(&net, &networker::commandSent, this, [=](bool success, const QString &error) {
         if (success) {
             qDebug() << "命令发送成功";
-            // 原success为true时的处理逻辑
+            ControlLog::writeLog("[admin]", "关闭灯光命令发送给设备: " + device->deviceCode() + " " + device->deviceName() + " 成功", 1);
         } else {
             qDebug() << "命令发送失败:" << error;
-            // 原success为false时的处理逻辑
+            ControlLog::writeLog("[admin]", "关闭灯光命令发送给设备: " + device->deviceCode() + " " + device->deviceName() + " 失败", 1);
         }
     });
     // 发送命令（无返回值）
@@ -793,7 +810,7 @@ void Index::onDeviceCheckboxChanged(int state) {
     // 更新最近选中的设备ID并刷新天气组件信息
     lastSelectedDeviceID = deviceId;
     qDebug() << "选中设备: " << deviceId;
-
+    ControlLog::writeLog("[admin]", "选中设备: " + deviceId, 0);
     DeviceInfo info = getDeviceInfoByID(lastSelectedDeviceID); // 根据设备ID获取设备信息
     setDeviceInfo(info.deviceName, info.deviceCode, info.videoAddress, info.remark, info.creationTime); // 更新设备基本信息
     setEnterCar(info.enterCar); // 更新进入车辆数
@@ -854,4 +871,48 @@ Index::~Index() {
         readLogThread->stopThread();
         delete readLogThread;
     }
+}
+
+void Index::onLogUpdated(const QStringList &logLines) {
+  qDebug() << "onLogUpdated";
+  QStringList formattedLines;
+  QRegularExpression regex(R"(^\[(.*?)\]<([^/]+)/(\d+)>: (.*)$)");
+  foreach (const QString &line, logLines) {
+    QRegularExpressionMatch match = regex.match(line);
+    if (match.hasMatch()) {
+      QString time = match.captured(1);
+      QString executor = match.captured(2);
+      // 添加执行者文本替换逻辑
+      if (executor == "system") {
+        executor = "系统";
+      } else if (executor == "[admin]") {
+        executor = "用户";
+      }
+      QString priority = match.captured(3);
+      QString message = match.captured(4);
+      QString color;
+      if (priority == "0")
+        color = " #FFFFFF";
+      else if (priority == "1")
+        color = "rgb(224, 150, 53)";
+      else if (priority == "2")
+        color = " #FF4500";
+      else
+        color = "#FFFFFF"; // 默认白色
+
+      QString html = QString("<span style='color:rgb(201, 243, 11)'>[%1]</span><span "
+                             "style='color: #87CEEB'>&lt;%2&gt;</span>: <span "
+                             "style='color:%3'>%4</span>")
+                         .arg(time)
+                         .arg(executor)
+                         .arg(color)
+                         .arg(message);
+      formattedLines << html;
+    } else {
+      formattedLines << line;
+    }
+  }
+  controlLogTextEdit->setHtml(formattedLines.join("<br>"));
+  controlLogTextEdit->verticalScrollBar()->setValue(
+      controlLogTextEdit->verticalScrollBar()->maximum());
 }

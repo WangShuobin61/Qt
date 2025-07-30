@@ -1,4 +1,5 @@
 #include "networkworker.h"
+#include "controllog.h"
 #include <QDebug>
 #include <QNetworkProxy>
 
@@ -15,6 +16,7 @@ void NetworkWorker::doWork() {
     if (!socket.waitForConnected(5000)) {
         error = socket.errorString();
         qDebug() << "连接失败:设备" << ip << "端口" << port << "错误信息:" << error;
+        ControlLog::writeLog("system", "连接失败:设备" + ip + "端口" + QString::number(port) + "错误信息:" + error, 2);
     } else {
         QByteArray data = command;
         qint64 bytesSent = socket.write(data);
@@ -22,6 +24,7 @@ void NetworkWorker::doWork() {
         if (bytesSent == -1) {
             error = socket.errorString();
             qDebug() << "发送失败:设备" << ip << "端口" << port << "错误信息:" << error;
+            ControlLog::writeLog("system", "发送失败:设备" + ip + "端口" + QString::number(port) + "错误信息:" + error, 2);
         } else {
             socket.waitForBytesWritten(1000);
             success = true;

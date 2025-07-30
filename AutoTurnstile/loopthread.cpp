@@ -1,4 +1,5 @@
 #include "loopthread.h"
+#include "controllog.h"
 #include <QDateTime>
 #include <QMutexLocker>
 #include <QDebug>
@@ -32,9 +33,12 @@ void LoopThread::run() {
             QMutexLocker locker(&m_mutex);
             if (!m_running) break;
         }
-        QString currentTime = QDateTime::currentDateTime().toString("yyyy/MM/dd HH:mm:ss");
-        qDebug() << "[readLog] Current time:" << currentTime;
-        
+        //循环逻辑
+        QStringList logLines = ControlLog::readLog(50);
+        if (logLines != m_lastLogLines) {
+            m_lastLogLines = logLines;
+            emit logUpdated(logLines);
+        }
         // 使用QWaitCondition实现可中断的等待
         QMutexLocker locker(&m_mutex);
         if (m_running) { // 再次检查，防止竞态条件

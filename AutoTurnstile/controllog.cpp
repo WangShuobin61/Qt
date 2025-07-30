@@ -4,7 +4,10 @@
 #include <QTextStream>
 #include <QDateTime>
 
+QMutex ControlLog::mutex;
+
 void ControlLog::writeLog(const QString &writer, const QString &content, int importance) {
+    QMutexLocker locker(&mutex);
     // 创建log目录（如果不存在）
     QDir logDir("log");
     if (!logDir.exists()) {
@@ -32,4 +35,22 @@ void ControlLog::writeLog(const QString &writer, const QString &content, int imp
 
     // 关闭文件
     file.close();
+}
+
+QStringList ControlLog::readLog(int lastLines) {
+    QString filePath = "log/log.txt";
+    QFile file(filePath);
+    if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        return QStringList();
+    }
+
+    QTextStream in(&file);
+    QStringList lines;
+    while (!in.atEnd()) {
+        lines.append(in.readLine());
+    }
+    file.close();
+
+    int startIndex = qMax(0, lines.size() - lastLines);
+    return lines.mid(startIndex);
 }

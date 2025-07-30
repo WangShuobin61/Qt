@@ -5,6 +5,7 @@
 #include "database.h"
 #include "map.h"
 #include "turnstile.h"
+#include "controllog.h"
 #include <QDebug>
 
 Manager::Manager(QWidget *parent)
@@ -237,6 +238,7 @@ void Manager::setupUI()
             bool success = db.deleteDevice(deviceCode->text().toInt());
             if(success) {
                 qDebug() << "设备删除成功";
+                ControlLog::writeLog("[admin]", "设备编号为 " + deviceCode->text() + " 名称为" + deviceName->text() + " 的设备被删除，其它信息：相对位置 " + geoLocation->text() + " 设备IP " + deviceIP->text() + " 设备端口 " + devicePort->text() + " 视频IP " + videoIP->text() + " 视频端口 " + videoPort->text() + " 备注 " + remarks->text(), 2);
                 loadDeviceData();
                 deviceCode->clear();
                 deviceName->clear();
@@ -284,9 +286,11 @@ void Manager::setupUI()
                 //加载数据库数据，重新实例化对象
                 auto devices = turnstile::loadFromDatabase();
                 qDebug() << "已加载设备数量:" << devices.size();
+                ControlLog::writeLog("system", "已加载设备数量: " + QString::number(devices.size()), 0);
             }
         } else {
             qDebug() << "数据库初始化失败";
+            ControlLog::writeLog("system", "数据库初始化失败", 2);
         }
     });
     leftActionCol->setStyleSheet("background-color: transparent;");

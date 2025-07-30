@@ -23,6 +23,8 @@
 #include <QtCharts>
 #include <QDateTime>
 #include <qobject.h>
+#include <QWidget>
+#include <QTextEdit>
 #include "loopthread.h"
 
 //QT_CHARTS_USE_NAMESPACE // 使用 QtCharts 命名空间
@@ -61,6 +63,7 @@ private:
     QChart *m_pieChart;
     QChartView *m_pieChartView;
     LoopThread *readLogThread;
+    QTextEdit *controlLogTextEdit;
    
 
     
@@ -113,7 +116,7 @@ private slots:
     void onCloseLightClicked();
     void onStartCallClicked();
     void onDeviceCheckboxChanged(int state);
-
+    void onLogUpdated(const QStringList &logLines);
 
 };
 

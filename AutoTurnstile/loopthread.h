@@ -14,6 +14,9 @@ public:
     void startThread();
     void stopThread();
 
+signals:
+    void logUpdated(const QStringList &logLines);
+
 protected:
     void run() override;
 
@@ -21,6 +24,7 @@ private:
     QMutex m_mutex;
     QWaitCondition m_condition;
     bool m_running;
+    QStringList m_lastLogLines;
 };
 
 #endif // LOOPTHREAD_H
