@@ -157,6 +157,7 @@ void Widget::onLoginButtonClicked()
     if (username == "admin" && password == "123456") {
         qDebug() << "登录成功";
         ControlLog::writeLog("[admin]", "密码登录成功", 0);
+        ControlLog::trimLog(1000);
         Index *indexWindow = new Index();
         indexWindow->show();
         close();

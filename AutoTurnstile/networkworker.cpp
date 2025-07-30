@@ -12,7 +12,7 @@ void NetworkWorker::doWork() {
 
     bool success = false;
     QString error;
-
+    
     if (!socket.waitForConnected(5000)) {
         error = socket.errorString();
         qDebug() << "连接失败:设备" << ip << "端口" << port << "错误信息:" << error;

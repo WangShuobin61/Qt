@@ -38,6 +38,7 @@ qt_add_executable(AutoTurnstile
     mvcamera.h mvcamera.cpp
     controllog.h controllog.cpp
     loopthread.h loopthread.cpp
+    floatingwindows.h floatingwindows.cpp
 )
 
 #添加HCNetSDK的库目录

@@ -26,6 +26,7 @@
 #include <QWidget>
 #include <QTextEdit>
 #include "loopthread.h"
+#include "floatingwindows.h"
 
 //QT_CHARTS_USE_NAMESPACE // 使用 QtCharts 命名空间
 //QT_CHARTS_USE_NAMESPACE // 使用 QtCharts 命名空间
@@ -35,6 +36,7 @@ class VideoWindow : public QWidget
     Q_OBJECT
 public:
     explicit VideoWindow(QWidget *parent = nullptr) : QWidget(parent) {}
+    
 protected:
     void resizeEvent(QResizeEvent *event) override;
 };
@@ -64,6 +66,10 @@ private:
     QChartView *m_pieChartView;
     LoopThread *readLogThread;
     QTextEdit *controlLogTextEdit;
+    FloatingWindows *m_floatingWindows; // 悬浮窗口管理类
+
+    friend class FloatingWindows; // 允许FloatingWindows访问Index的私有成员
+
    
 
     

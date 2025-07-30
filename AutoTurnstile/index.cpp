@@ -5,13 +5,16 @@
 #include "networker.h"
 #include "weather.h"
 #include "controllog.h"
+#include "floatingwindows.h"
+#include <QGroupBox>
+#include <QPushButton>
 #include <QDebug>
 #include <algorithm>
 #include <QDateTime>
 #include <QRegularExpression>
 
 
-Index::Index(QWidget *parent) : BaseWindow(parent), readLogThread(nullptr)
+Index::Index(QWidget *parent) : BaseWindow(parent), readLogThread(nullptr), m_floatingWindows(new FloatingWindows(this))
 {
     setWindowTitle("匝道口综合管控平台");
     setWindowSizeAndPosition(true); // 设置窗口大小并最大化
@@ -174,9 +177,7 @@ void Index::setupUI() {
       QVBoxLayout *chartLayout = new QVBoxLayout(chartContainer);
       chartLayout->setSpacing(5);
       chartLayout->setContentsMargins(0, 5, 0, 0);
-
       // 添加管控记录多行文本
-     
       controlLogTextEdit = new QTextEdit(chartContainer);
       controlLogTextEdit->setReadOnly(true);
       // 设置滚动条颜色为#18234f
@@ -184,9 +185,6 @@ void Index::setupUI() {
       controlLogTextEdit->setStyleSheet("background-color: #18234F; color: white; border: 1px solid #0f214f; padding: 5px;");
       controlLogTextEdit->setMinimumHeight(100);
       chartLayout->addWidget(controlLogTextEdit);
-      // QString timeString = QDateTime::currentDateTime().toString("yyyy/MM/dd HH:mm:ss");
-      // controlLogTextEdit->append("[" + timeString + "]<system>:管控日志启动成功");
-      //ControlLog::writeLog("system", "管控日志启动成功", 0);
       QStringList logLines = ControlLog::readLog(50);
       controlLogTextEdit->setText(logLines.join("\n"));
       leftLayout->addWidget(chartContainer, 40); // 占40%
@@ -639,6 +637,7 @@ void Index::onDeselectAllClicked() {
 // 开放匝道按钮实现
 void Index::onOpenRampClicked() {
   networker net;
+  m_floatingWindows->createFloatingWindow();
   for (turnstile *device : selectedDevices.values()) {
     // device->openRamp(); // 假设turnstile类有此方法
     qDebug() << QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")
@@ -646,6 +645,45 @@ void Index::onOpenRampClicked() {
     ControlLog::writeLog("[admin]", "开放匝道: " + device->deviceCode() + " " + device->deviceName(), 1);
     QString ip = device->deviceIP();
     int port = device->devicePort();
+    
+    // 创建15秒进度条并添加到悬浮窗口
+    if (m_floatingWindows) {
+        m_floatingWindows->createFloatingWindow();
+        // 延迟添加进度条，确保悬浮窗口已创建完成
+        QTimer::singleShot(100, [=]() {
+            if (m_floatingWindows && m_floatingWindows->getFloatingLayout()) {
+                QProgressBar* progressBar = new QProgressBar();
+                progressBar->setRange(0, 100);
+                progressBar->setValue(0);
+                progressBar->setStyleSheet("QProgressBar {border: 1px solid #2c3c76; border-radius: 3px; background-color: rgba(24, 35, 79, 0.5);} QProgressBar::chunk {background-color: #3498db;}");
+                progressBar->setFormat("%p%");
+                progressBar->setTextVisible(true);
+                m_floatingWindows->getFloatingLayout()->insertWidget(0, progressBar);
+
+                // 创建定时器更新进度条
+                QTimer* timer = new QTimer(progressBar);
+                int* progress = new int(0);
+                connect(timer, &QTimer::timeout, [=]() {
+                    (*progress) += 1;
+                    progressBar->setValue(*progress);
+                    if (*progress >= 100) {
+                        timer->stop();
+                        // 延迟删除进度条
+                        QTimer::singleShot(500, [=]() {
+                            if (m_floatingWindows && m_floatingWindows->getFloatingLayout()) {
+                                m_floatingWindows->getFloatingLayout()->removeWidget(progressBar);
+                            }
+                            progressBar->deleteLater();
+                            delete progress;
+                            timer->deleteLater();
+                        });
+                    }
+                });
+                timer->start(150); // 15秒 = 15000毫秒，100步，每步150毫秒
+            }
+        });
+    }
+    
     // 连接信号槽接收异步结果
     connect(&net, &networker::commandSent, this, [=](bool success, const QString &error) {
         if (success) {
@@ -658,7 +696,6 @@ void Index::onOpenRampClicked() {
     });
     // 发送命令（无返回值）
     net.sendCommand(ip, port, QByteArray("A"));
-    // 原if (success)逻辑已整合至信号槽处理中
   }
 }
 
@@ -685,6 +722,44 @@ void Index::onCloseRampClicked() {
     // 发送命令（无返回值）
     net.sendCommand(ip, port, QByteArray("B"));
     // 原if (success)逻辑已整合至信号槽处理中
+  }
+
+  // 创建悬浮窗口并添加进度条
+  if (m_floatingWindows) {
+    m_floatingWindows->createFloatingWindow();
+    // 延迟添加进度条，确保悬浮窗口已创建完成
+    QTimer::singleShot(100, [=]() {
+                if (m_floatingWindows && m_floatingWindows->getFloatingLayout()) {
+                    QProgressBar* progressBar = new QProgressBar();
+                    progressBar->setRange(0, 100);
+                    progressBar->setValue(0);
+                    progressBar->setStyleSheet("QProgressBar {border: 1px solid #2c3c76; border-radius: 3px; background-color: rgba(24, 35, 79, 0.5);} QProgressBar::chunk {background-color: #3498db;}");
+                    progressBar->setFormat("%p%");
+                    progressBar->setTextVisible(true);
+                    m_floatingWindows->getFloatingLayout()->insertWidget(0, progressBar);
+
+                    // 创建定时器更新进度条
+                    QTimer* timer = new QTimer(progressBar);
+                    int* progress = new int(0);
+                    connect(timer, &QTimer::timeout, [=]() {
+                        (*progress) += 1;
+                        progressBar->setValue(*progress);
+                        if (*progress >= 100) {
+                            timer->stop();
+                            // 延迟删除进度条
+                            QTimer::singleShot(500, [=]() {
+                                if (m_floatingWindows && m_floatingWindows->getFloatingLayout()) {
+                                    m_floatingWindows->getFloatingLayout()->removeWidget(progressBar);
+                                }
+                                progressBar->deleteLater();
+                                delete progress;
+                                timer->deleteLater();
+                            });
+                        }
+                    });
+                    timer->start(150); // 15秒 = 15000毫秒，100步，每步150毫秒
+                }
+            });
   }
 }
 
@@ -871,48 +946,13 @@ Index::~Index() {
         readLogThread->stopThread();
         delete readLogThread;
     }
+    if (m_floatingWindows) {
+        delete m_floatingWindows;
+        m_floatingWindows = nullptr;
+    }
 }
 
+// onLogUpdated函数已移至ControlLog类中实现
 void Index::onLogUpdated(const QStringList &logLines) {
-  qDebug() << "onLogUpdated";
-  QStringList formattedLines;
-  QRegularExpression regex(R"(^\[(.*?)\]<([^/]+)/(\d+)>: (.*)$)");
-  foreach (const QString &line, logLines) {
-    QRegularExpressionMatch match = regex.match(line);
-    if (match.hasMatch()) {
-      QString time = match.captured(1);
-      QString executor = match.captured(2);
-      // 添加执行者文本替换逻辑
-      if (executor == "system") {
-        executor = "系统";
-      } else if (executor == "[admin]") {
-        executor = "用户";
-      }
-      QString priority = match.captured(3);
-      QString message = match.captured(4);
-      QString color;
-      if (priority == "0")
-        color = " #FFFFFF";
-      else if (priority == "1")
-        color = "rgb(224, 150, 53)";
-      else if (priority == "2")
-        color = " #FF4500";
-      else
-        color = "#FFFFFF"; // 默认白色
-
-      QString html = QString("<span style='color:rgb(201, 243, 11)'>[%1]</span><span "
-                             "style='color: #87CEEB'>&lt;%2&gt;</span>: <span "
-                             "style='color:%3'>%4</span>")
-                         .arg(time)
-                         .arg(executor)
-                         .arg(color)
-                         .arg(message);
-      formattedLines << html;
-    } else {
-      formattedLines << line;
-    }
-  }
-  controlLogTextEdit->setHtml(formattedLines.join("<br>"));
-  controlLogTextEdit->verticalScrollBar()->setValue(
-      controlLogTextEdit->verticalScrollBar()->maximum());
+  ControlLog::onLogUpdated(logLines, controlLogTextEdit);
 }
