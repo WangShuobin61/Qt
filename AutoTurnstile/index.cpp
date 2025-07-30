@@ -637,6 +637,8 @@ void Index::onDeselectAllClicked() {
 // 开放匝道按钮实现
 void Index::onOpenRampClicked() {
   networker net;
+  // 连接关闭悬浮窗信号
+  connect(&net, &networker::closeFloatingWindow, m_floatingWindows, &FloatingWindows::closeFloatingWindow);
   m_floatingWindows->createFloatingWindow();
   for (turnstile *device : selectedDevices.values()) {
     // device->openRamp(); // 假设turnstile类有此方法
@@ -644,46 +646,10 @@ void Index::onOpenRampClicked() {
              << "开放匝道: " << device->deviceCode() << device->deviceName();
     ControlLog::writeLog("[admin]", "开放匝道: " + device->deviceCode() + " " + device->deviceName(), 1);
     QString ip = device->deviceIP();
-    int port = device->devicePort();
-    
-    // 创建15秒进度条并添加到悬浮窗口
+    int port = device->devicePort();   
+    // 调用FloatingWindows类的addProgressBar方法添加进度条
     if (m_floatingWindows) {
-        m_floatingWindows->createFloatingWindow();
-        // 延迟添加进度条，确保悬浮窗口已创建完成
-        QTimer::singleShot(100, [=]() {
-            if (m_floatingWindows && m_floatingWindows->getFloatingLayout()) {
-                QProgressBar* progressBar = new QProgressBar();
-                progressBar->setRange(0, 100);
-                progressBar->setValue(0);
-                progressBar->setStyleSheet("QProgressBar {border: 1px solid #2c3c76; border-radius: 3px; background-color: rgba(24, 35, 79, 0.5);} QProgressBar::chunk {background-color: #3498db;}");
-                progressBar->setFormat("%p%");
-                progressBar->setTextVisible(true);
-                m_floatingWindows->getFloatingLayout()->insertWidget(0, progressBar);
-
-                // 创建定时器更新进度条
-                QTimer* timer = new QTimer(progressBar);
-                int* progress = new int(0);
-                connect(timer, &QTimer::timeout, [=]() {
-                    (*progress) += 1;
-                    progressBar->setValue(*progress);
-                    if (*progress >= 100) {
-                        timer->stop();
-                        // 延迟删除进度条
-                        QTimer::singleShot(500, [=]() {
-                            if (m_floatingWindows && m_floatingWindows->getFloatingLayout()) {
-                                m_floatingWindows->getFloatingLayout()->removeWidget(progressBar);
-                            }
-                            progressBar->deleteLater();
-                            delete progress;
-                            timer->deleteLater();
-                        });
-                    }
-                });
-                timer->start(150); // 15秒 = 15000毫秒，100步，每步150毫秒
-            }
-        });
-    }
-    
+        m_floatingWindows->addProgressBar(15, device->deviceName());}
     // 连接信号槽接收异步结果
     connect(&net, &networker::commandSent, this, [=](bool success, const QString &error) {
         if (success) {
@@ -702,6 +668,9 @@ void Index::onOpenRampClicked() {
 // 关闭匝道按钮实现
 void Index::onCloseRampClicked() {
   networker net;
+  // 连接关闭悬浮窗信号
+  connect(&net, &networker::closeFloatingWindow, m_floatingWindows, &FloatingWindows::closeFloatingWindow);
+  m_floatingWindows->createFloatingWindow();
   for (turnstile *device : selectedDevices.values()) {
     // device->closeRamp(); // 假设turnstile类有此方法
     qDebug() << QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")
@@ -709,6 +678,9 @@ void Index::onCloseRampClicked() {
     ControlLog::writeLog("[admin]", "关闭匝道命令发送给设备: " + device->deviceCode() + " " + device->deviceName(), 1);
     QString ip = device->deviceIP();
     int port = device->devicePort();
+    // 调用FloatingWindows类的addProgressBar方法添加进度条
+    if (m_floatingWindows) {
+      m_floatingWindows->addProgressBar(15, device->deviceName());}
     // 连接信号槽接收异步结果
     connect(&net, &networker::commandSent, this, [=](bool success, const QString &error) {
         if (success) {
@@ -722,44 +694,6 @@ void Index::onCloseRampClicked() {
     // 发送命令（无返回值）
     net.sendCommand(ip, port, QByteArray("B"));
     // 原if (success)逻辑已整合至信号槽处理中
-  }
-
-  // 创建悬浮窗口并添加进度条
-  if (m_floatingWindows) {
-    m_floatingWindows->createFloatingWindow();
-    // 延迟添加进度条，确保悬浮窗口已创建完成
-    QTimer::singleShot(100, [=]() {
-                if (m_floatingWindows && m_floatingWindows->getFloatingLayout()) {
-                    QProgressBar* progressBar = new QProgressBar();
-                    progressBar->setRange(0, 100);
-                    progressBar->setValue(0);
-                    progressBar->setStyleSheet("QProgressBar {border: 1px solid #2c3c76; border-radius: 3px; background-color: rgba(24, 35, 79, 0.5);} QProgressBar::chunk {background-color: #3498db;}");
-                    progressBar->setFormat("%p%");
-                    progressBar->setTextVisible(true);
-                    m_floatingWindows->getFloatingLayout()->insertWidget(0, progressBar);
-
-                    // 创建定时器更新进度条
-                    QTimer* timer = new QTimer(progressBar);
-                    int* progress = new int(0);
-                    connect(timer, &QTimer::timeout, [=]() {
-                        (*progress) += 1;
-                        progressBar->setValue(*progress);
-                        if (*progress >= 100) {
-                            timer->stop();
-                            // 延迟删除进度条
-                            QTimer::singleShot(500, [=]() {
-                                if (m_floatingWindows && m_floatingWindows->getFloatingLayout()) {
-                                    m_floatingWindows->getFloatingLayout()->removeWidget(progressBar);
-                                }
-                                progressBar->deleteLater();
-                                delete progress;
-                                timer->deleteLater();
-                            });
-                        }
-                    });
-                    timer->start(150); // 15秒 = 15000毫秒，100步，每步150毫秒
-                }
-            });
   }
 }
 
@@ -823,6 +757,7 @@ void Index::onOpenLightClicked() {
   qDebug() << "打开灯光按钮被点击";
   ControlLog::writeLog("[admin]", "打开灯光按钮被点击", 1);
   networker net;
+  
   for (turnstile *device : selectedDevices.values()) {
     // device->closeRamp(); // 假设turnstile类有此方法
     qDebug() << QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")
@@ -914,14 +849,10 @@ void Index::setDeviceInfo(const QString &name, const QString &code,
 
 void Index::setEnterCar(const QString &enterCar)
 {
-  if (m_enterCar.isNull()) {
-    qCritical() << "进入车辆数标签未正确初始化！";
-    return;
-  }
+  if (m_enterCar.isNull()) { return; }
   m_enterCar->setText("进入车辆数：" + enterCar);
 }
 
-// 新增外部更新方法
 void Index::updatePieChart(int close, int open) {
     m_pieChart->removeAllSeries();
     QPieSeries *series = new QPieSeries();
@@ -952,7 +883,6 @@ Index::~Index() {
     }
 }
 
-// onLogUpdated函数已移至ControlLog类中实现
 void Index::onLogUpdated(const QStringList &logLines) {
   ControlLog::onLogUpdated(logLines, controlLogTextEdit);
 }

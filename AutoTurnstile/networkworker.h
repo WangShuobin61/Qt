@@ -14,6 +14,7 @@ public:
 signals:
     void resultReady(bool success, const QString &error);
     void finished();
+    void closeFloatingWindow();
 
 public slots:
     void doWork();

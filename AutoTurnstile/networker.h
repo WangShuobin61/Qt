@@ -15,6 +15,7 @@ public:
 
 signals:
     void commandSent(bool success, const QString &error);
+    void closeFloatingWindow();
 };
 
 #endif // NETWORKER_H

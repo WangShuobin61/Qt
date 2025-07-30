@@ -24,7 +24,6 @@ void LoopThread::stopThread() {
         m_running = false;
         m_condition.wakeAll(); // 唤醒等待的线程
     } // 释放锁
-    // 移除wait()调用，避免阻塞UI线程
 }
 
 void LoopThread::run() {
