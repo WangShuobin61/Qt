@@ -12,6 +12,30 @@
 #include <algorithm>
 #include <QDateTime>
 #include <QRegularExpression>
+#include <QString>
+
+#include <stdio.h>
+#include <iostream>
+#include "Windows.h"
+#include "HCNetSDK.h"
+#include <time.h>
+using namespace std;
+
+typedef HWND (WINAPI *PROCGETCONSOLEWINDOW)();
+PROCGETCONSOLEWINDOW GetConsoleWindowAPI;
+
+void CALLBACK g_ExceptionCallBack(DWORD dwType, LONG lUserID, LONG lHandle, void *pUser)
+{
+    char tempbuf[256] = {0};
+    switch(dwType) 
+    {
+    case EXCEPTION_RECONNECT:    //预览时重连
+        printf("----------reconnect--------%d\n", time(NULL));
+    break;
+    default:
+    break;
+    }
+}
 
 
 Index::Index(QWidget *parent) : BaseWindow(parent), readLogThread(nullptr), m_floatingWindows(new FloatingWindows(this))
@@ -218,22 +242,22 @@ void Index::setupUI() {
   topLayout->addWidget(leftContainer1, 1);
 
   // 右侧主视频容器
-  QWidget *rightContainer1 = new QWidget(topContainer);
+  rightContainer1 = new QWidget(topContainer);
   rightContainer1->setStyleSheet("border: 1px solid #2c3c76;");
   QVBoxLayout *rightLayout1 = new QVBoxLayout(rightContainer1);
   rightLayout1->setContentsMargins(5, 5, 5, 5);
   rightLayout1->setSpacing(2);
   rightLayout1->addStretch();
 
-  QLabel *mainVideoLabel = new QLabel("主视频加载中...", rightContainer1);
-  mainVideoLabel->setAlignment(Qt::AlignCenter);
-  mainVideoLabel->setStyleSheet("color: white; font-size:16px; border: 1px solid #0f214f;");
-  rightLayout1->addWidget(mainVideoLabel);
+  // QLabel *mainVideoLabel = new QLabel("主视频加载中...", rightContainer1);
+  // mainVideoLabel->setAlignment(Qt::AlignCenter);
+  // mainVideoLabel->setStyleSheet("color: white; font-size:16px; border: 1px solid #0f214f;");
+  // rightLayout1->addWidget(mainVideoLabel);
 
-  QLabel *mainVideoErrorLabel = new QLabel("等待连接...", rightContainer1);
-  mainVideoErrorLabel->setAlignment(Qt::AlignCenter);
-  mainVideoErrorLabel->setStyleSheet("color: white; font-size: 14px; border: 1px solid #0f214f;");
-  rightLayout1->addWidget(mainVideoErrorLabel);
+  // QLabel *mainVideoErrorLabel = new QLabel("等待连接...", rightContainer1);
+  // mainVideoErrorLabel->setAlignment(Qt::AlignCenter);
+  // mainVideoErrorLabel->setStyleSheet("color: white; font-size: 14px; border: 1px solid #0f214f;");
+  // rightLayout1->addWidget(mainVideoErrorLabel);
 
   rightLayout1->addStretch();
   topLayout->addWidget(rightContainer1, 1);
@@ -636,9 +660,22 @@ void Index::onDeselectAllClicked() {
 
 // 开放匝道按钮实现
 void Index::onOpenRampClicked() {
-  networker net;
-  // 连接关闭悬浮窗信号
-  connect(&net, &networker::closeFloatingWindow, m_floatingWindows, &FloatingWindows::closeFloatingWindow);
+  // 创建networker对象（使用成员变量确保生命周期）
+  if (!m_networker) {
+    m_networker = new networker(this);
+    // 连接关闭悬浮窗信号
+    connect(m_networker, &networker::closeFloatingWindow, m_floatingWindows, &FloatingWindows::closeFloatingWindow);
+    // 连接信号槽接收异步结果（只连接一次）
+    connect(m_networker, &networker::commandSent, this, [=](bool success, const QString &error, const QString &deviceCode, const QString &deviceName) {
+        if (success) {
+            qDebug() << "命令发送成功"; 
+            ControlLog::writeLog("[admin]", "开放匝道命令发送给设备: " + deviceCode + " " + deviceName + " 成功", 1);
+        } else {
+            qDebug() << "命令发送失败:" << error;
+            ControlLog::writeLog("[admin]", "开放匝道命令发送给设备: " + deviceCode + " " + deviceName + " 失败", 1);
+        }
+    });
+  }
   m_floatingWindows->createFloatingWindow();
   for (turnstile *device : selectedDevices.values()) {
     // device->openRamp(); // 假设turnstile类有此方法
@@ -650,26 +687,29 @@ void Index::onOpenRampClicked() {
     // 调用FloatingWindows类的addProgressBar方法添加进度条
     if (m_floatingWindows) {
         m_floatingWindows->addProgressBar(15, device->deviceName());}
-    // 连接信号槽接收异步结果
-    connect(&net, &networker::commandSent, this, [=](bool success, const QString &error) {
-        if (success) {
-            qDebug() << "命令发送成功";
-            ControlLog::writeLog("[admin]", "开放匝道命令发送给设备: " + device->deviceCode() + " " + device->deviceName() + " 成功", 1);
-        } else {
-            qDebug() << "命令发送失败:" << error;
-            ControlLog::writeLog("[admin]", "开放匝道命令发送给设备: " + device->deviceCode() + " " + device->deviceName() + " 失败", 1);
-        }
-    });
-    // 发送命令（无返回值）
-    net.sendCommand(ip, port, QByteArray("A"));
+    // 发送命令，传递设备信息作为额外参数
+    m_networker->sendCommand(ip, port, QByteArray("A"), device->deviceCode(), device->deviceName());
   }
 }
 
 // 关闭匝道按钮实现
 void Index::onCloseRampClicked() {
-  networker net;
-  // 连接关闭悬浮窗信号
-  connect(&net, &networker::closeFloatingWindow, m_floatingWindows, &FloatingWindows::closeFloatingWindow);
+  // 使用已有的networker对象
+  if (!m_networker) {
+    m_networker = new networker(this);
+    // 连接关闭悬浮窗信号
+    connect(m_networker, &networker::closeFloatingWindow, m_floatingWindows, &FloatingWindows::closeFloatingWindow);
+    // 连接信号槽接收异步结果（只连接一次）
+    connect(m_networker, &networker::commandSent, this, [=](bool success, const QString &error, const QString &deviceCode, const QString &deviceName) {
+        if (success) {
+            qDebug() << "命令发送成功";
+            ControlLog::writeLog("[admin]", "关闭匝道命令发送给设备: " + deviceCode + " " + deviceName + " 成功", 1);
+        } else {
+            qDebug() << "命令发送失败:" << error;
+            ControlLog::writeLog("[admin]", "关闭匝道命令发送给设备: " + deviceCode + " " + deviceName + " 失败", 1);
+        }
+    });
+  }
   m_floatingWindows->createFloatingWindow();
   for (turnstile *device : selectedDevices.values()) {
     // device->closeRamp(); // 假设turnstile类有此方法
@@ -681,18 +721,8 @@ void Index::onCloseRampClicked() {
     // 调用FloatingWindows类的addProgressBar方法添加进度条
     if (m_floatingWindows) {
       m_floatingWindows->addProgressBar(15, device->deviceName());}
-    // 连接信号槽接收异步结果
-    connect(&net, &networker::commandSent, this, [=](bool success, const QString &error) {
-        if (success) {
-            qDebug() << "命令发送成功";
-            ControlLog::writeLog("[admin]", "关闭匝道命令发送给设备: " + device->deviceCode() + " " + device->deviceName() + " 成功", 1);
-        } else {
-            qDebug() << "命令发送失败:" << error;
-            ControlLog::writeLog("[admin]", "关闭匝道命令发送给设备: " + device->deviceCode() + " " + device->deviceName() + " 失败", 1);
-        }
-    });
-    // 发送命令（无返回值）
-    net.sendCommand(ip, port, QByteArray("B"));
+    // 发送命令，传递设备信息作为额外参数
+    m_networker->sendCommand(ip, port, QByteArray("B"), device->deviceCode(), device->deviceName());
     // 原if (success)逻辑已整合至信号槽处理中
   }
 }
@@ -710,31 +740,109 @@ void VideoWindow::resizeEvent(QResizeEvent *event) {
 
 // 打开视频
 void Index::onOpenAllClicked() {
-  if (lastSelectedDeviceID.isEmpty()) {
-    qDebug() << "未选择设备";
-    ControlLog::writeLog("[admin]", "未选择设备", 1);
-    return;
-  }
+  // // 初始化
+  // NET_DVR_Init();
+  // //设置连接时间与重连时间
+  // NET_DVR_SetConnectTime(2000, 1);
+  // NET_DVR_SetReconnect(10000, true);
 
-  turnstile *device = devices.value(lastSelectedDeviceID);
-  if (!device) {
-    qDebug() << "设备不存在";
-    ControlLog::writeLog("[admin]", "设备不存在", 1);
-    return;
-  }
+  // //---------------------------------------
+  // //设置异常消息回调函数
+  // NET_DVR_SetExceptionCallBack_V30(0, NULL,g_ExceptionCallBack, NULL);
 
-  QString videoAddress =
-      QString("%1:%2").arg(device->videoIP()).arg(device->videoPort());
-  QStringList parts = videoAddress.split(":");
-  if (parts.size() != 2) {
-    qDebug() << "视频地址格式错误";
-    ControlLog::writeLog("[admin]", "视频地址格式错误", 1);
-    return;
-  }
+  // //---------------------------------------
+  // // 获取控制台窗口句柄
+  // // HMODULE hKernel32 = GetModuleHandle("kernel32");
+  // // GetConsoleWindowAPI = (PROCGETCONSOLEWINDOW)GetProcAddress(hKernel32,"GetConsoleWindow");
 
-  QString ip = parts[0];
-  int port = parts[1].toInt();
-  qDebug() << ip << port;
+  // //---------------------------------------
+  // // 注册设备
+  // LONG lUserID;
+
+  // // 登录参数，包括设备地址、登录用户、密码等
+  // NET_DVR_USER_LOGIN_INFO struLoginInfo = {0};
+  // struLoginInfo.bUseAsynLogin = 0; // 同步登录方式
+
+  // // 使用Qt字符串处理
+  // QString deviceAddress = "192.168.1.65";
+  // QString userName = "admin";
+  // QString password = "BJjywz12.3";
+
+  // // 转换为C字符串并复制
+  // strcpy(struLoginInfo.sDeviceAddress, deviceAddress.toLocal8Bit().constData());
+  // struLoginInfo.wPort = 8000; // 设备服务端口
+  // strcpy(struLoginInfo.sUserName, userName.toLocal8Bit().constData());
+  // strcpy(struLoginInfo.sPassword, password.toLocal8Bit().constData());
+
+  // // 设备信息, 输出参数
+  // NET_DVR_DEVICEINFO_V40 struDeviceInfoV40 = {0};
+
+  // // 登录设备
+  // lUserID = NET_DVR_Login_V40(&struLoginInfo, &struDeviceInfoV40);
+  // if (lUserID < 0)
+  // {
+  //     qDebug() << "登录失败, 错误码: " << NET_DVR_GetLastError();
+  //     NET_DVR_Cleanup();
+  //     return;
+  // }
+
+  // //---------------------------------------
+  // //启动预览并设置回调数据流
+  // LONG lRealPlayHandle;
+  // HWND hWnd = (HWND)rightContainer1->winId();     //获取rightContainer1容器的窗口句柄
+  // NET_DVR_PREVIEWINFO struPlayInfo = {0};
+  // struPlayInfo.hPlayWnd = hWnd;         //需要SDK解码时句柄设为有效值，仅取流不解码时可设为空
+  // struPlayInfo.lChannel     = 1;       //预览通道号
+  // struPlayInfo.dwStreamType = 0;       //0-主码流，1-子码流，2-码流3，3-码流4，以此类推
+  // struPlayInfo.dwLinkMode   = 0;       //0- TCP方式，1- UDP方式，2- 多播方式，3- RTP方式，4-RTP/RTSP，5-RSTP/HTTP
+  // struPlayInfo.bBlocked     = 1;       //0- 非阻塞取流，1- 阻塞取流
+
+  // lRealPlayHandle = NET_DVR_RealPlay_V40(lUserID, &struPlayInfo, NULL, NULL);
+  // if (lRealPlayHandle < 0)
+  // {
+  //     printf("NET_DVR_RealPlay_V40 error\n");
+  //     NET_DVR_Logout(lUserID);
+  //     NET_DVR_Cleanup();
+  //     return;
+  // }
+
+  // Sleep(10000);
+  // //---------------------------------------
+  // //关闭预览
+  // NET_DVR_StopRealPlay(lRealPlayHandle);
+  // //注销用户
+  // NET_DVR_Logout(lUserID);
+  // //释放SDK资源
+  // NET_DVR_Cleanup();
+
+  // return;
+
+
+  // if (lastSelectedDeviceID.isEmpty()) {
+  //   qDebug() << "未选择设备";
+  //   ControlLog::writeLog("[admin]", "未选择设备", 1);
+  //   return;
+  // }
+
+  // turnstile *device = devices.value(lastSelectedDeviceID);
+  // if (!device) {
+  //   qDebug() << "设备不存在";
+  //   ControlLog::writeLog("[admin]", "设备不存在", 1);
+  //   return;
+  // }
+
+  // QString videoAddress =
+  //     QString("%1:%2").arg(device->videoIP()).arg(device->videoPort());
+  // QStringList parts = videoAddress.split(":");
+  // if (parts.size() != 2) {
+  //   qDebug() << "视频地址格式错误";
+  //   ControlLog::writeLog("[admin]", "视频地址格式错误", 1);
+  //   return;
+  // }
+
+  // QString ip = parts[0];
+  // int port = parts[1].toInt();
+  // qDebug() << ip << port;
 
   // // 登录设备
   // bool loginSuccess = mvcamera::GetInstance()->login(ip, 8000, "admin",
@@ -744,14 +852,15 @@ void Index::onOpenAllClicked() {
   // }
 
   // // 创建视频窗口
-  // VideoWindow *videoWindow = new VideoWindow();
+  //VideoWindow *videoWindow = new VideoWindow();
   // videoWindow->setWindowTitle("视频播放");
   // videoWindow->resize(800, 450);
   // videoWindow->setMinimumSize(400, 225);
   // videoWindow->show();
 
   // // 开始播放视频
-  // mvcamera::GetInstance()->startPlay(0, (int)videoWindow->winId());
+  //HASCamera::GetInstance()->startPlay(0,ui->widget->winId());
+  mvcamera::GetInstance()->startPlay(0, rightContainer1->winId());
 }
 void Index::onOpenLightClicked() { 
   qDebug() << "打开灯光按钮被点击";

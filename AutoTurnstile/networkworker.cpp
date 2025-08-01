@@ -4,7 +4,7 @@
 #include <QDebug>
 #include <QNetworkProxy>
 
-NetworkWorker::NetworkWorker(const QString &ip, int port, const QByteArray &command, QObject *parent) : QObject(parent), ip(ip), port(port), command(command) {}
+NetworkWorker::NetworkWorker(const QString &ip, int port, const QByteArray &command, const QString &deviceCode, const QString &deviceName, QObject *parent) : QObject(parent), ip(ip), port(port), command(command), deviceCode(deviceCode), deviceName(deviceName) {}
 
 void NetworkWorker::doWork() {
     QTcpSocket socket;
@@ -18,6 +18,7 @@ void NetworkWorker::doWork() {
         error = socket.errorString();
         qDebug() << "连接失败:设备" << ip << "端口" << port << "错误信息:" << error;
         ControlLog::writeLog("system", "连接失败:设备" + ip + "端口" + QString::number(port) + "错误信息:" + error, 2);
+        
         // 触发关闭悬浮窗的信号
         emit closeFloatingWindow();
     } else {
@@ -35,6 +36,6 @@ void NetworkWorker::doWork() {
         socket.disconnectFromHost();
     }
 
-    emit resultReady(success, error);
+    emit resultReady(success, error, deviceCode, deviceName);
     emit finished();
 }

@@ -6,6 +6,7 @@ find_package(Qt6 6.5 REQUIRED COMPONENTS Core Widgets Charts Sql Network)
 
 set(CMAKE_CXX_STANDARD 17)       # 设置C++标准为17
 set(CMAKE_CXX_STANDARD_REQUIRED ON)       # 强制要求C++标准为17
+
 set(CMAKE_AUTOMOC ON)       # 自动处理moc
 set(CMAKE_AUTORCC ON)       # 自动处理资源文件
 set(CMAKE_AUTOUIC ON)       # 自动处理UI文件
@@ -53,7 +54,6 @@ target_link_libraries(AutoTurnstile
         Qt6::Network
         HCNetSDK
 )
-
 
 #确保构建时复制DLL到输出目录（关键步骤）
 add_custom_command(TARGET AutoTurnstile POST_BUILD

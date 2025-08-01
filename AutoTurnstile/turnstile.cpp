@@ -404,7 +404,7 @@ QMap<QString, turnstile*> turnstile::loadFromDatabase() {
             instances_.insert("t_" + device[0], ts);
             //类的对象传递到map
             getGlobalMap().addMarker_ts(*ts);
-            qDebug() << "闸机编码:" << ts->deviceCode() << ", 名称:" << ts->deviceName() << ", 状态:" << ts->gateStatus() << ", 温度:" << ts->temperature() << ", 湿度:" << ts->humidity() << ", 风速:" << ts->windSpeed() << ", 车流量:" << ts->enterCar();
+            //qDebug() << "闸机编码:" << ts->deviceCode() << ", 名称:" << ts->deviceName() << ", 状态:" << ts->gateStatus() << ", 温度:" << ts->temperature() << ", 湿度:" << ts->humidity() << ", 风速:" << ts->windSpeed() << ", 车流量:" << ts->enterCar();
         }
        
     }

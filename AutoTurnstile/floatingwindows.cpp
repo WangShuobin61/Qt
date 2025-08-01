@@ -8,10 +8,7 @@ FloatingWindows::FloatingWindows(Index *parent) : QObject(parent), m_parent(pare
 {
 }
 
-FloatingWindows::~FloatingWindows()
-{
-    closeFloatingWindow();
-}
+FloatingWindows::~FloatingWindows(){}
 
 QGroupBox* FloatingWindows::findChartContainer()
 {
@@ -28,8 +25,8 @@ QGroupBox* FloatingWindows::findChartContainer()
 
 void FloatingWindows::createFloatingWindow()
 {
-    // 如果悬浮窗口已存在，则先关闭它
-    closeFloatingWindow();
+    // 如果悬浮窗口不存在，则直接返回
+    if (m_floatingWindow) { return; }
 
     // 查找标题为"管控记录"的容器
     QGroupBox* chartContainer = findChartContainer();
@@ -87,30 +84,12 @@ void FloatingWindows::closeFloatingWindow()
         });
     }
 }
+
 void FloatingWindows::closeFloatingWindowplus()
 {
-    if (m_floatingWindow && m_floatingLayout) {
-        // 先清空悬浮窗内所有的控件
-        while (QLayoutItem* item = m_floatingLayout->takeAt(0)) {
-            if (QWidget* widget = item->widget()) {
-                m_floatingLayout->removeWidget(widget);
-                widget->hide();
-                widget->deleteLater();
-            }
-            delete item;
-        }
-
-        // 然后执行关闭悬浮窗的逻辑
-        QTimer::singleShot(100, [this]() {
-            m_floatingWindow->hide();
-            // 断开与父窗口的关联，确保删除时不会影响父窗口
-            m_floatingWindow->setParent(nullptr);
-            delete m_floatingWindow;
-            m_floatingWindow = nullptr;
-            m_floatingLayout = nullptr; // 将布局指针也设置为nullptr
-        });
-    }
+    m_floatingWindow->setFixedHeight(10);
 }
+
 // 向悬浮窗口添加进度条的方法
 void FloatingWindows::addProgressBar(int seconds, const QString &deviceName)
 {
@@ -186,9 +165,11 @@ void FloatingWindows::addProgressBarImpl(int seconds, const QString &deviceName)
                   currentCount = 0;
                   m_mutex.unlock();
                 }
+                
 
                 // 只有当所有进度条都完成时才关闭悬浮窗
                 if (currentCount <= 0) {
+                  //closeFloatingWindowplus(); //设置窗口高度悬浮窗关了？？
                   closeFloatingWindow();
                 }
             });
@@ -196,3 +177,4 @@ void FloatingWindows::addProgressBarImpl(int seconds, const QString &deviceName)
     });
     timer->start(stepMs);
 }
+

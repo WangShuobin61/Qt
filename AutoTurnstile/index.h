@@ -27,6 +27,7 @@
 #include <QTextEdit>
 #include "loopthread.h"
 #include "floatingwindows.h"
+#include "networker.h"
 
 //QT_CHARTS_USE_NAMESPACE // 使用 QtCharts 命名空间
 //QT_CHARTS_USE_NAMESPACE // 使用 QtCharts 命名空间
@@ -52,6 +53,7 @@ private:
     QPushButton *exitButton;
     // 天气模块
     Weather *weather; // 天气组件成员变量
+    networker *m_networker = nullptr; // 网络通信对象
     // 设备信息成员
     QPointer<QLabel> m_deviceName;     // 设备名称
     QPointer<QLabel> m_deviceCode;     // 设备编码
@@ -67,6 +69,7 @@ private:
     LoopThread *readLogThread;
     QTextEdit *controlLogTextEdit;
     FloatingWindows *m_floatingWindows; // 悬浮窗口管理类
+    QWidget *rightContainer1; // 右侧主视频容器
 
     friend class FloatingWindows; // 允许FloatingWindows访问Index的私有成员
 
