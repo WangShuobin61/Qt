@@ -26,6 +26,7 @@ qt_add_executable(AutoTurnstile
     WIN32 MACOSX_BUNDLE
     main.cpp
     widget.h widget.cpp widget.ui
+    mvcamera.h mvcamera.cpp
     resources.qrc
     index.h index.cpp
     manager.h manager.cpp
@@ -36,7 +37,6 @@ qt_add_executable(AutoTurnstile
     networkworker.h networkworker.cpp
     map.h map.cpp
     weather.h weather.cpp
-    mvcamera.h mvcamera.cpp
     controllog.h controllog.cpp
     loopthread.h loopthread.cpp
     floatingwindows.h floatingwindows.cpp
@@ -55,14 +55,14 @@ target_link_libraries(AutoTurnstile
         HCNetSDK
 )
 
-#确保构建时复制DLL到输出目录（关键步骤）
-add_custom_command(TARGET AutoTurnstile POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different
-    "D:/astu/Qt/AutoTurnstile/bin/HCNetSDK.dll"
-    $<TARGET_FILE_DIR:AutoTurnstile>
-)
+# #确保构建时复制DLL到输出目录（关键步骤）
+# add_custom_command(TARGET AutoTurnstile POST_BUILD
+#     COMMAND ${CMAKE_COMMAND} -E copy_if_different
+#     "D:/astu/Qt/AutoTurnstile/bin/HCNetSDK.dll"
+#     $<TARGET_FILE_DIR:AutoTurnstile>
+# )
 
-include(GNUInstallDirs)       # 包含GNU安装目录
+#include(GNUInstallDirs)       # 包含GNU安装目录
 
 # 安装目标
 install(TARGETS AutoTurnstile
@@ -70,19 +70,19 @@ install(TARGETS AutoTurnstile
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
 )
-# 安装资源文件
-install(DIRECTORY resources/
-    DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/AutoTurnstile
-)
-# 安装Qt插件
-install(DIRECTORY ${Qt6_DIR}/plugins/
-    DESTINATION ${CMAKE_INSTALL_PREFIX}/plugins
-    FILES_MATCHING PATTERN "*.dll"
-)
-# 安装Qt翻译文件
-install(DIRECTORY ${Qt6_DIR}/translations/
-    DESTINATION ${CMAKE_INSTALL_PREFIX}/translations
-)
+# # 安装资源文件
+# install(DIRECTORY resources/
+#     DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/AutoTurnstile
+# )
+# # 安装Qt插件
+# install(DIRECTORY ${Qt6_DIR}/plugins/
+#     DESTINATION ${CMAKE_INSTALL_PREFIX}/plugins
+#     FILES_MATCHING PATTERN "*.dll"
+# )
+# # 安装Qt翻译文件
+# install(DIRECTORY ${Qt6_DIR}/translations/
+#     DESTINATION ${CMAKE_INSTALL_PREFIX}/translations
+# )
 # 生成部署应用脚本
 qt_generate_deploy_app_script(
     TARGET AutoTurnstile

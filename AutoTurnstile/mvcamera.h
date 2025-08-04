@@ -1,5 +1,5 @@
-﻿#ifndef MVCAMERA_H
-#define MVCAMERA_H
+﻿#ifndef HASCAMERA_H
+#define HASCAMERA_H
 #include "HCNetSDK.h"
 #include "plaympeg4.h"
 #include "DecodeCardSdk.h"
@@ -56,18 +56,19 @@ typedef struct STRU_DEVICE_INFO
     }
 }LOCAL_DEVICE_INFO,*pLOCAL_DEVICE_INFO;
 
-class mvcamera : public QObject
-{
 
+//海康相机
+class HASCamera : public QObject
+{
     Q_OBJECT
 public:
-    static mvcamera* GetInstance() //获取实例
+    static HASCamera* GetInstance()
     {
-        static mvcamera s_Instance;
+        static HASCamera s_Instance;
         return &s_Instance;
     }
-    mvcamera();
-    ~mvcamera();
+    HASCamera();
+    ~HASCamera();
     //登录
     bool login(const QString &ip, int port, const QString &username, const QString &password);
     //播放
@@ -82,4 +83,4 @@ private:
     LONG m_lPlayHandle;
 };
 
-#endif // MVCAMERA_H
+#endif // HASCAMERA_H

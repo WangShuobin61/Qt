@@ -1,4 +1,10 @@
 #include "widget.h"
+#include "HCNetSDK.h"
+#include <plaympeg4.h>
+#include <DecodeCardSdk.h>
+#include <datatype.h>
+#include "mvcamera.h"
+#include "QPushButton"
 #include "index.h"
 #include "turnstile.h"
 #include "controllog.h"
@@ -172,7 +178,8 @@ void Widget::onLoginButtonClicked()
         QPoint originalPos = loginButton->pos();
         shakeAnim->setKeyValueAt(0, originalPos);
         shakeAnim->setKeyValueAt(0.25, QPoint(originalPos.x() + 5, originalPos.y()));
-        shakeAnim->setKeyValueAt(0.75, QPoint(originalPos.x() - 5, originalPos.y()));
+        shakeAnim->setKeyValueAt(0.75,
+                                 QPoint(originalPos.x() - 5, originalPos.y()));
         shakeAnim->setKeyValueAt(1, originalPos);
 
         shakeAnim->start(QAbstractAnimation::DeleteWhenStopped);
@@ -182,6 +189,8 @@ void Widget::onLoginButtonClicked()
 void Widget::onCancelButtonClicked()
 {
     qDebug() << "取消按钮被点击";
+    bool ret = HASCamera::GetInstance()->login("192.168.1.65", 8000,"admin", "BJjywz12.3");
+    if (ret) { qDebug() << "摄像头登录成功";} else {qDebug() << "摄像头登录失败";  }
     usernameEdit->clear();
     passwordEdit->clear();
 }

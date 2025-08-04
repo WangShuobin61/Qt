@@ -5,6 +5,13 @@
 #include <QSqlDatabase>
 #include <QSqlError>
 #include <QSqlQuery>
+#include <QCoreApplication>
+#include <QProcess>
+#include <QApplication>
+#include <QDebug>
+#include <QMainWindow>
+#include "QPushButton"
+
 
 class Widget : public BaseWindow
 {

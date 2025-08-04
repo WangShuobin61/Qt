@@ -1,10 +1,8 @@
 ﻿#include "mvcamera.h"
-#include "controllog.h"
-
 #include <QDebug>
 #include <QImage>
 #include <QCoreApplication>
-#include <QString>
+//#include <QTextCodec>
 #include <QBuffer>
 #include <QDir>
 #include "HCNetSDK.h"
@@ -12,22 +10,19 @@
 #include <DecodeCardSdk.h>
 #include <datatype.h>
 
-mvcamera::mvcamera()
+HASCamera::HASCamera()
 {
     // 初始化
     NET_DVR_Init();
-    // 设置连接超时时间3秒，重试1次
-    NET_DVR_SetConnectTime(15000, 1);
-    // 设置自动重连
-    NET_DVR_SetReconnect(10000, true);
 }
-mvcamera::~mvcamera()
+HASCamera::~HASCamera()
 {
     NET_DVR_Logout(m_struDeviceInfo.lLoginID);
     NET_DVR_Cleanup();
 }
+
 //登录
-bool mvcamera::login(const QString &ip, int port, const QString &username, const QString &password)
+bool HASCamera::login(const QString &ip, int port, const QString &username, const QString &password)
 {
     NET_DVR_DEVICEINFO_V30 DeviceInfoTmp;
     memset(&DeviceInfoTmp,0,sizeof(NET_DVR_DEVICEINFO_V30));
@@ -39,7 +34,7 @@ bool mvcamera::login(const QString &ip, int port, const QString &username, const
     if(lLoginID == -1)
     {
         DWORD err=NET_DVR_GetLastError();
-        qDebug()<<"错误代码："<<err;
+        qDebug()<<"37错误代码："<<err;
         return false;
     }
 
@@ -53,9 +48,8 @@ bool mvcamera::login(const QString &ip, int port, const QString &username, const
 }
 
 
-
 //开始播放
-bool mvcamera::startPlay(const int &iChanIndex,const int& winId)
+bool HASCamera::startPlay(const int &iChanIndex,const int& winId)
 {
     NET_DVR_CLIENTINFO ClientInfo;
     ClientInfo.hPlayWnd     = (HWND)winId;
@@ -67,7 +61,7 @@ bool mvcamera::startPlay(const int &iChanIndex,const int& winId)
     if(-1 == m_lPlayHandle)
     {
         DWORD err=NET_DVR_GetLastError();
-        qDebug()<<"错误代码："<<err;
+        qDebug()<<"64错误代码："<<err;
         return false;
     }
     return true;
@@ -75,7 +69,7 @@ bool mvcamera::startPlay(const int &iChanIndex,const int& winId)
 
 
 //停止播放
-void mvcamera::stopPlay()
+void HASCamera::stopPlay()
 {
     if(m_lPlayHandle != -1)
     {

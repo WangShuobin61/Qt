@@ -4,6 +4,12 @@
 #include "basewindow.h"
 #include "weather.h"
 #include "turnstile.h"
+#include "loopthread.h"
+#include "floatingwindows.h"
+#include "networker.h"
+#include <QCoreApplication>
+#include <QProcess>
+#include <QApplication>
 #include <QPushButton>
 #include <QLabel>
 #include <QPointer>
@@ -13,7 +19,6 @@
 #include <QSqlDatabase>
 #include <QSqlError>
 #include <QSqlQuery>
-#include <QApplication>
 #include <QFrame>
 #include <QGridLayout>
 #include <QHBoxLayout>
@@ -25,9 +30,7 @@
 #include <qobject.h>
 #include <QWidget>
 #include <QTextEdit>
-#include "loopthread.h"
-#include "floatingwindows.h"
-#include "networker.h"
+
 
 //QT_CHARTS_USE_NAMESPACE // 使用 QtCharts 命名空间
 //QT_CHARTS_USE_NAMESPACE // 使用 QtCharts 命名空间
