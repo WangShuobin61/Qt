@@ -31,6 +31,7 @@ turnstile::turnstile()
       rainfall_(0.0),
       gateStatus_(""),
       lightStatus_(""),
+      speakerStatus_(""),
       enterCar_(0),
       logTime_(QDateTime::currentDateTime()) {}
 
@@ -329,6 +330,23 @@ void turnstile::setLightStatus(const QString &lightStatus) {
     lightStatus_ = lightStatus;
 }
 
+// ================= 喇叭状态信息访问方法 =================
+/**
+ * @brief 获取喇叭状态信息
+ * @return 喇叭状态信息字符串
+ */
+QString turnstile::speakerStatus() const {
+    return speakerStatus_;
+}
+
+/**
+ * @brief 设置喇叭状态信息
+ * @param speakerStatus 喇叭状态信息字符串
+ */
+void turnstile::setSpeakerStatus(const QString &speakerStatus) {
+    speakerStatus_ = speakerStatus;
+}
+
 // ================= 进入车信息访问方法 =================
 /**
  * @brief 获取进入车信息，车流量
@@ -398,8 +416,9 @@ QMap<QString, turnstile*> turnstile::loadFromDatabase() {
             ts->setRainfall(device[15].toDouble());// 降雨量
             ts->setGateStatus(device[16]);// 闸门状态
             ts->setLightStatus(device[17]);// 灯光状态
-            ts->setEnterCar(device[18].toInt());// 车流量信息
-            ts->setLogTime(QDateTime::fromString(device[19], "yyyy-MM-dd hh:mm:ss"));// 录入时间
+            ts->setSpeakerStatus(device[18]);// 喇叭状态
+            ts->setEnterCar(device[19].toInt());// 车流量信息
+            ts->setLogTime(QDateTime::fromString(device[20], "yyyy-MM-dd hh:mm:ss"));// 录入时间
             
             instances_.insert("t_" + device[0], ts);
             //类的对象传递到map

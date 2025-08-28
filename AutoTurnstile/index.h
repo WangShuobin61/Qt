@@ -98,6 +98,7 @@ private:
         QString rainfall;       // 降雨量
         QString gateStatus;     // 闸机状态
         QString lightStatus;    // 灯状态
+        QString speakerStatus;  // 喇叭状态
         QString enterCar;       // 进入车辆数
     };
     DeviceInfo getDeviceInfoByID(const QString& deviceID); // 根据设备ID获取设备信息

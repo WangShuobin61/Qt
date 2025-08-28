@@ -2,6 +2,7 @@
 #include <QDir>
 #include <QSqlQuery>
 #include <QSqlError>
+#include <QSqlRecord>
 
 //作用：数据库类构造函数
 database::database() {
@@ -43,6 +44,7 @@ bool database::initDatabase() {
                      "rainfall REAL," // 降雨量
                      "gate_status TEXT," // 门状态
                      "light_status TEXT," //灯状态
+                     "speaker_status TEXT," // 喇叭状态
                      "enter_car INTEGER," // 车流量（每小时）
                      "log_time DATETIME)"); // 录入时间
 
@@ -60,7 +62,9 @@ QList<QStringList> database::getDevices(int limit) {
     if(query.exec()) {
         while(query.next()) {
             QStringList row;
-            for(int i=0; i<20; i++) //遍历数据库字段
+            QSqlRecord record = query.record();
+            int devices_sum = record.count();
+            for(int i=0; i<devices_sum; i++) //遍历数据库字段
             {
                 row << query.value(i).toString();
             }
@@ -129,13 +133,13 @@ bool database::insertDevice(const QString &deviceCode, const QString &name, cons
 }
 
 //作用：根据设备编号更新传感器信息
-bool database::updateSensorInfo(const QString &deviceCode, const QString &weather, double temperature, double humidity, double wind_speed, const QString &wind_direction, int visibility, double rainfall, const QString &gate_status, const QString &light_status, int enter_car, const QString &log_time) {
+bool database::updateSensorInfo(const QString &deviceCode, const QString &weather, double temperature, double humidity, double wind_speed, const QString &wind_direction, int visibility, double rainfall, const QString &gate_status, const QString &light_status, const QString &speaker_status, int enter_car, const QString &log_time) {
     QSqlQuery query;
 
     // 准备UPDATE语句，更新设备的传感器信息
     query.prepare("UPDATE devices SET weather = ?, temperature = ?, humidity = ?, wind_speed = ?, "
                   "wind_direction = ?, visibility = ?, rainfall = ?, gate_status = ?, "
-                  "light_status = ?, enter_car = ?, log_time = ? WHERE id = ?");
+                  "light_status = ?, speaker_status = ?, enter_car = ?, log_time = ? WHERE id = ?");
     
     // 绑定所有参数
     query.addBindValue(weather);
@@ -147,6 +151,7 @@ bool database::updateSensorInfo(const QString &deviceCode, const QString &weathe
     query.addBindValue(rainfall);
     query.addBindValue(gate_status);
     query.addBindValue(light_status);
+    query.addBindValue(speaker_status);
     query.addBindValue(enter_car);
     query.addBindValue(log_time);
     query.addBindValue(deviceCode);

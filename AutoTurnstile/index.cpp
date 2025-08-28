@@ -55,6 +55,7 @@ Index::DeviceInfo Index::getDeviceInfoByID(const QString &deviceID) {
   info.rainfall = device && !device->rainfall().isEmpty() ? device->rainfall() : "(无数据)";
   info.gateStatus = device && !device->gateStatus().isEmpty() ? device->gateStatus() : "(无数据)";
   info.lightStatus = device && !device->lightStatus().isEmpty() ? device->lightStatus() : "(无数据)";
+  info.speakerStatus = device && !device->speakerStatus().isEmpty() ? device->speakerStatus() : "(无数据)";
   info.enterCar = device && !device->enterCar().isEmpty() ? device->enterCar() : "(无数据)";
   return info;
 }

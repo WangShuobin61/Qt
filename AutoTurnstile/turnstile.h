@@ -90,6 +90,10 @@ public:
     QString lightStatus() const;
     void setLightStatus(const QString &lightStatus);
 
+    // 喇叭状态信息访问方法
+    QString speakerStatus() const;
+    void setSpeakerStatus(const QString &speakerStatus);
+
     // 进入车流量信息访问方法
     QString enterCar() const;
     void setEnterCar(int enterCar);
@@ -126,6 +130,7 @@ private:
     double rainfall_;       // 降雨量信息
     QString gateStatus_;     // 门状态信息
     QString lightStatus_;    // 灯状态信息
+    QString speakerStatus_;    // 喇叭状态信息
     int enterCar_;       // 进入车流量信息
     int leaveCar_;       // 离开车流量信息
     QDateTime logTime_;      // 日志时间信息

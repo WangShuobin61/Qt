@@ -57,7 +57,6 @@ void Manager::loadDeviceData() {
 
 void Manager::setupUI()
 {
-    QTimer::singleShot(0, this, &Manager::loadDeviceData); // 延迟加载确保UI初始化完成
     // 创建顶部标题标签
     titleLabel = createTitleLabel("管理界面", 24, 2);
 
@@ -317,8 +316,19 @@ void Manager::setupUI()
     QVBoxLayout *tableLayout = new QVBoxLayout(tableContainer);
     tableLayout->setContentsMargins(10, 10, 10, 10);
 
+    // 先获取数据库的字段数量
+    int devices_sum = 0;
+    database db;
+    if(db.initDatabase()) {
+        // 执行一个简单查询来获取表结构信息
+        QSqlQuery query("PRAGMA table_info(devices)");
+        while (query.next()) {
+            devices_sum++;
+        }
+    }
+    
     // 创建表格
-    userTable = new QTableWidget(0, 20, tableContainer);  // 初始化行数为0
+    userTable = new QTableWidget(0, devices_sum, tableContainer);  // 使用动态获取的字段数量作为列数
     userTable->setStyleSheet("QTableWidget {"
                              "    background-color: white;"
                              "    color: black;"
@@ -333,11 +343,19 @@ void Manager::setupUI()
 
     // 设置表格表头
     QStringList headers = {"设备编码", "设备名称", "相对位置", "设备IP", "设备端口",
-                           "视频IP", "视频端口", "备注", "创建时间", "天气", "温度(℃)", "湿度(%)", "风速(m/s)", "风向", "能见度(m)", "降雨量(mm/h)", "闸门状态", "灯光状态", "车流量(每小时)", "最近传感器数据更新"};
+                           "视频IP", "视频端口", "备注", "创建时间", "天气", "温度(℃)", "湿度(%)", "风速(m/s)", "风向", "能见度(m)", "降雨量(mm/h)", "闸门状态", "灯光状态", "喇叭状态", "车流量(每小时)", "最近传感器数据更新"};
+    
+    // 确保表头数量不超过列数
+    if (headers.size() > devices_sum) {
+        headers = headers.mid(0, devices_sum);
+    }
     userTable->setHorizontalHeaderLabels(headers);
 
     tableLayout->addWidget(userTable);
     rightLayout->addWidget(tableContainer, 1); // 占50%高度
+
+    // 延迟加载数据确保UI初始化完成
+    QTimer::singleShot(0, this, &Manager::loadDeviceData);
 
     contentLayout->addWidget(rightContainer, 9); 
     mainLayout->addWidget(contentContainer, 1); // 占剩余空间
