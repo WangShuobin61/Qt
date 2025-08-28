@@ -229,15 +229,15 @@ void Index::setupUI() {
   rightLayout1->setSpacing(2);
   rightLayout1->addStretch();
 
-  // QLabel *mainVideoLabel = new QLabel("主视频加载中...", rightContainer1);
-  // mainVideoLabel->setAlignment(Qt::AlignCenter);
-  // mainVideoLabel->setStyleSheet("color: white; font-size:16px; border: 1px solid #0f214f;");
-  // rightLayout1->addWidget(mainVideoLabel);
+  QLabel *mainVideoLabel = new QLabel("主视频加载中...", rightContainer1);
+  mainVideoLabel->setAlignment(Qt::AlignCenter);
+  mainVideoLabel->setStyleSheet("color: white; font-size:16px; border: 1px solid #0f214f;");
+  rightLayout1->addWidget(mainVideoLabel);
 
-  // QLabel *mainVideoErrorLabel = new QLabel("等待连接...", rightContainer1);
-  // mainVideoErrorLabel->setAlignment(Qt::AlignCenter);
-  // mainVideoErrorLabel->setStyleSheet("color: white; font-size: 14px; border: 1px solid #0f214f;");
-  // rightLayout1->addWidget(mainVideoErrorLabel);
+  QLabel *mainVideoErrorLabel = new QLabel("等待连接...", rightContainer1);
+  mainVideoErrorLabel->setAlignment(Qt::AlignCenter);
+  mainVideoErrorLabel->setStyleSheet("color: white; font-size: 14px; border: 1px solid #0f214f;");
+  rightLayout1->addWidget(mainVideoErrorLabel);
 
   rightLayout1->addStretch();
   topLayout->addWidget(rightContainer1, 1);
@@ -267,13 +267,14 @@ void Index::setupUI() {
   layout->setSpacing(2); // 减小控件间距
   layout->addStretch(); // 上部弹性空间
   
-  QLabel *label = new QLabel("视频加载失败", videoCon);
+  QLabel *label = new QLabel("等待视频信号连接", videoCon);
   label->setAlignment(Qt::AlignCenter);
   label->setStyleSheet("color: white; font-size:16px; border: 1px solid #0f214f;");
   layout->addWidget(label);
   
   // 添加错误信息行
-  QLabel *errorLabel = new QLabel("错误：404", videoCon);
+  QLabel *errorLabel = new QLabel("海康摄像机连接中...", videoCon);
+
   errorLabel->setAlignment(Qt::AlignCenter);
   errorLabel->setStyleSheet("color: white; font-size: 14px; border: 1px solid #0f214f;");
   layout->addWidget(errorLabel);

@@ -1,4 +1,4 @@
-#include "database.h"
+﻿#include "database.h"
 #include <QDir>
 #include <QSqlQuery>
 #include <QSqlError>
@@ -86,18 +86,76 @@ bool database::deleteDevice(int deviceCode) {
 //作用：向数据库中添加设备记录
 bool database::insertDevice(const QString &deviceCode, const QString &name, const QString &location, const QString &devIP, quint16 devPort, const QString &videoIP, quint16 videoPort, const QString &remark) {
     QSqlQuery query;
-    query.prepare("INSERT INTO devices (id, name, location, dev_ip, dev_port, video_ip, video_port, remark) "
-                  "VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+
+    // 先检查记录是否存在
+    query.prepare("SELECT COUNT(*) FROM devices WHERE id = ?");
     query.addBindValue(deviceCode);
-    query.addBindValue(name);
-    query.addBindValue(location);
-    query.addBindValue(devIP);
-    query.addBindValue(devPort);
-    query.addBindValue(videoIP);
-    query.addBindValue(videoPort);
-    query.addBindValue(remark);
+    if (!query.exec() || !query.next()) {
+        qDebug() << "Check existence error:" << query.lastError();
+        return false;
+    }
+
+    int count = query.value(0).toInt();
+
+    if (count > 0) {
+        // 记录存在，执行更新
+        query.prepare("UPDATE devices SET name = ?, location = ?, dev_ip = ?, dev_port = ?, "
+                      "video_ip = ?, video_port = ?, remark = ? WHERE id = ?");
+        query.addBindValue(name);
+        query.addBindValue(location);
+        query.addBindValue(devIP);
+        query.addBindValue(devPort);
+        query.addBindValue(videoIP);
+        query.addBindValue(videoPort);
+        query.addBindValue(remark);
+        query.addBindValue(deviceCode);
+    } else {
+        // 记录不存在，执行插入
+        query.prepare("INSERT INTO devices (id, name, location, dev_ip, dev_port, video_ip, video_port, remark) "
+                      "VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+        query.addBindValue(deviceCode);
+        query.addBindValue(name);
+        query.addBindValue(location);
+        query.addBindValue(devIP);
+        query.addBindValue(devPort);
+        query.addBindValue(videoIP);
+        query.addBindValue(videoPort);
+        query.addBindValue(remark);
+    }
 
     bool ok = query.exec();
-    if (!ok) qDebug() << "Insert error:" << query.lastError();
+    if (!ok) qDebug() << "Operation error:" << query.lastError();
+    return ok;
+}
+
+//作用：根据设备编号更新传感器信息
+bool database::updateSensorInfo(const QString &deviceCode, const QString &weather, double temperature, double humidity, double wind_speed, const QString &wind_direction, int visibility, double rainfall, const QString &gate_status, const QString &light_status, int enter_car, const QString &log_time) {
+    QSqlQuery query;
+
+    // 准备UPDATE语句，更新设备的传感器信息
+    query.prepare("UPDATE devices SET weather = ?, temperature = ?, humidity = ?, wind_speed = ?, "
+                  "wind_direction = ?, visibility = ?, rainfall = ?, gate_status = ?, "
+                  "light_status = ?, enter_car = ?, log_time = ? WHERE id = ?");
+    
+    // 绑定所有参数
+    query.addBindValue(weather);
+    query.addBindValue(temperature);
+    query.addBindValue(humidity);
+    query.addBindValue(wind_speed);
+    query.addBindValue(wind_direction);
+    query.addBindValue(visibility);
+    query.addBindValue(rainfall);
+    query.addBindValue(gate_status);
+    query.addBindValue(light_status);
+    query.addBindValue(enter_car);
+    query.addBindValue(log_time);
+    query.addBindValue(deviceCode);
+
+    // 执行更新操作
+    bool ok = query.exec();
+    if (!ok) {
+        qDebug() << "Update sensor info error:" << query.lastError();
+    }
+    
     return ok;
 }

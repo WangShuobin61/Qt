@@ -14,6 +14,13 @@ HASCamera::HASCamera()
 {
     // 初始化
     NET_DVR_Init();
+
+    // 开启日志功能
+    DWORD nLogLevel = 3; // 输出ERROR、DEBUG和INFO等所有信息
+    const char* strLogDirConst = "C:\\SdkLog\\"; // Windows默认日志路径
+    char* strLogDir = const_cast<char*>(strLogDirConst); // 移除const限定符
+    BOOL bAutoDel = TRUE; // 自动删除超出限制的日志文件
+    NET_DVR_SetLogToFile(nLogLevel, strLogDir, bAutoDel);
 }
 HASCamera::~HASCamera()
 {

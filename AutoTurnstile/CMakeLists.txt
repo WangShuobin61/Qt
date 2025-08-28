@@ -44,15 +44,16 @@ qt_add_executable(AutoTurnstile
 
 #添加HCNetSDK的库目录
 target_link_directories(AutoTurnstile PRIVATE "D:/astu/Qt/AutoTurnstile/bin")
+
 # 链接库文件
 target_link_libraries(AutoTurnstile
     PRIVATE
         Qt6::Core
         Qt6::Widgets
+        HCNetSDK
         Qt6::Charts
         Qt6::Sql
         Qt6::Network
-        HCNetSDK
 )
 
 # #确保构建时复制DLL到输出目录（关键步骤）

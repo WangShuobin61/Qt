@@ -1,0 +1,6 @@
+<RCC>
+    <qresource prefix="/">
+        <file>resources/map/CN_map.jpg</file>
+        <file>resources/weather/clear_day.png</file>
+    </qresource>
+</RCC>
