@@ -961,7 +961,7 @@ void Index::setDeviceInfo(const QString &name, const QString &code,
 void Index::setEnterCar(const QString &enterCar)
 {
   if (m_enterCar.isNull()) { return; }
-  m_enterCar->setText("进入车辆数：" + enterCar);
+  m_enterCar->setText("最近一小时进入车辆数：" + enterCar);
 }
 
 void Index::updatePieChart(int close, int open) {
