@@ -31,7 +31,7 @@ turnstile::turnstile()
       rainfall_(0.0),
       gateStatus_(""),
       lightStatus_(""),
-      speakerStatus_(""),
+      speakerStatus_(0),
       enterCar_(0),
       logTime_(QDateTime::currentDateTime()) {}
 
@@ -208,8 +208,11 @@ void turnstile::setTemperature(double temperature) {
  * @return 如果状态为"关闭"返回true，否则返回false
  */
 bool turnstile::isClosed() const {
-    return gateStatus_ == "关闭";
+    return gateStatus_ == "0";
 }
+bool turnstile::isLightClosed() const {
+    return lightStatus_ == "0";
+}     // 灯是否关闭
 
 // ================= 湿度信息访问方法 =================
 /**
@@ -336,7 +339,7 @@ void turnstile::setLightStatus(const QString &lightStatus) {
  * @return 喇叭状态信息字符串
  */
 QString turnstile::speakerStatus() const {
-    return speakerStatus_;
+    return QString::number(speakerStatus_);
 }
 
 /**
@@ -344,7 +347,7 @@ QString turnstile::speakerStatus() const {
  * @param speakerStatus 喇叭状态信息字符串
  */
 void turnstile::setSpeakerStatus(const QString &speakerStatus) {
-    speakerStatus_ = speakerStatus;
+    speakerStatus_ = speakerStatus.toInt();
 }
 
 // ================= 进入车信息访问方法 =================

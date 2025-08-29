@@ -132,30 +132,64 @@ bool database::insertDevice(const QString &deviceCode, const QString &name, cons
     return ok;
 }
 
-//作用：根据设备编号更新传感器信息
+//作用：根据设备编号更新传感器信息，使用特殊标记值决定是否更新字段
 bool database::updateSensorInfo(const QString &deviceCode, const QString &weather, double temperature, double humidity, double wind_speed, const QString &wind_direction, int visibility, double rainfall, const QString &gate_status, const QString &light_status, const QString &speaker_status, int enter_car, const QString &log_time) {
+    // 特殊标记值定义
+    const double TEMP_NO_CHANGE = -999.0;
+    const double HUMIDITY_NO_CHANGE = -1.0;
+    const double WIND_SPEED_NO_CHANGE = -1.0;
+    const double RAINFALL_NO_CHANGE = -1.0;
+    const int VISIBILITY_NO_CHANGE = -1;
+    const int ENTER_CAR_NO_CHANGE = -1;
+    const QString STRING_NO_CHANGE = "__NO_CHANGE__";
+    
     QSqlQuery query;
-
-    // 准备UPDATE语句，更新设备的传感器信息
+    
+    // 首先查询当前记录的所有字段值
+    query.prepare("SELECT weather, temperature, humidity, wind_speed, wind_direction, "
+                 "visibility, rainfall, gate_status, light_status, speaker_status, enter_car, log_time "
+                 "FROM devices WHERE id = ?");
+    query.addBindValue(deviceCode);
+    
+    if (!query.exec() || !query.next()) {
+        qDebug() << "查询设备信息失败:" << query.lastError();
+        return false;
+    }
+    
+    // 获取原始值
+    QString originalWeather = query.value(0).toString();
+    double originalTemperature = query.value(1).toDouble();
+    double originalHumidity = query.value(2).toDouble();
+    double originalWindSpeed = query.value(3).toDouble();
+    QString originalWindDirection = query.value(4).toString();
+    int originalVisibility = query.value(5).toInt();
+    double originalRainfall = query.value(6).toDouble();
+    QString originalGateStatus = query.value(7).toString();
+    QString originalLightStatus = query.value(8).toString();
+    QString originalSpeakerStatus = query.value(9).toString();
+    int originalEnterCar = query.value(10).toInt();
+    QString originalLogTime = query.value(11).toString();
+    
+    // 准备更新语句，更新所有字段
     query.prepare("UPDATE devices SET weather = ?, temperature = ?, humidity = ?, wind_speed = ?, "
                   "wind_direction = ?, visibility = ?, rainfall = ?, gate_status = ?, "
                   "light_status = ?, speaker_status = ?, enter_car = ?, log_time = ? WHERE id = ?");
     
-    // 绑定所有参数
-    query.addBindValue(weather);
-    query.addBindValue(temperature);
-    query.addBindValue(humidity);
-    query.addBindValue(wind_speed);
-    query.addBindValue(wind_direction);
-    query.addBindValue(visibility);
-    query.addBindValue(rainfall);
-    query.addBindValue(gate_status);
-    query.addBindValue(light_status);
-    query.addBindValue(speaker_status);
-    query.addBindValue(enter_car);
-    query.addBindValue(log_time);
+    // 根据特殊标记值决定使用新值还是原始值
+    query.addBindValue(weather == STRING_NO_CHANGE ? originalWeather : weather);
+    query.addBindValue(temperature == TEMP_NO_CHANGE ? originalTemperature : temperature);
+    query.addBindValue(humidity == HUMIDITY_NO_CHANGE ? originalHumidity : humidity);
+    query.addBindValue(wind_speed == WIND_SPEED_NO_CHANGE ? originalWindSpeed : wind_speed);
+    query.addBindValue(wind_direction == STRING_NO_CHANGE ? originalWindDirection : wind_direction);
+    query.addBindValue(visibility == VISIBILITY_NO_CHANGE ? originalVisibility : visibility);
+    query.addBindValue(rainfall == RAINFALL_NO_CHANGE ? originalRainfall : rainfall);
+    query.addBindValue(gate_status == STRING_NO_CHANGE ? originalGateStatus : gate_status);
+    query.addBindValue(light_status == STRING_NO_CHANGE ? originalLightStatus : light_status);
+    query.addBindValue(speaker_status == STRING_NO_CHANGE ? originalSpeakerStatus : speaker_status);
+    query.addBindValue(enter_car == ENTER_CAR_NO_CHANGE ? originalEnterCar : enter_car);
+    query.addBindValue(log_time == STRING_NO_CHANGE ? originalLogTime : log_time);
     query.addBindValue(deviceCode);
-
+    
     // 执行更新操作
     bool ok = query.exec();
     if (!ok) {

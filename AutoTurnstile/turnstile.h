@@ -48,7 +48,9 @@ public:
     void setCreationTime(const QDateTime &time);
 
     // 状态判断方法
-    bool isClosed() const;
+    bool isClosed() const;          // 设备是否关闭
+    bool isLightClosed() const;     // 灯是否关闭
+    int isSpeakerClosed() const;   // 喇叭状态
 
     // 数据库操作
     static QMap<QString, turnstile*> loadFromDatabase();
@@ -98,16 +100,12 @@ public:
     QString enterCar() const;
     void setEnterCar(int enterCar);
 
-    // 离开车流量信息访问方法
-    QString leaveCar() const;
-    void setLeaveCar(int leaveCar);
-
     // 日志时间信息访问方法
     QString logTime() const;
     void setLogTime(const QDateTime &logTime);
 
 signals:
-    void markerRequested(const turnstile& ts);  // 新增信号
+    void markerRequested(const turnstile& ts);  
 
 private:
     // 成员变量
@@ -130,9 +128,8 @@ private:
     double rainfall_;       // 降雨量信息
     QString gateStatus_;     // 门状态信息
     QString lightStatus_;    // 灯状态信息
-    QString speakerStatus_;    // 喇叭状态信息
+    int speakerStatus_;    // 喇叭状态信息
     int enterCar_;       // 进入车流量信息
-    int leaveCar_;       // 离开车流量信息
     QDateTime logTime_;      // 日志时间信息
     
     // 实例容器

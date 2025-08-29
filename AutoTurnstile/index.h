@@ -31,20 +31,6 @@
 #include <QWidget>
 #include <QTextEdit>
 
-
-//QT_CHARTS_USE_NAMESPACE // 使用 QtCharts 命名空间
-//QT_CHARTS_USE_NAMESPACE // 使用 QtCharts 命名空间
-
-class VideoWindow : public QWidget
-{
-    Q_OBJECT
-public:
-    explicit VideoWindow(QWidget *parent = nullptr) : QWidget(parent) {}
-    
-protected:
-    void resizeEvent(QResizeEvent *event) override;
-};
-
 class Index : public BaseWindow
 {
     Q_OBJECT
@@ -54,6 +40,9 @@ private:
     QVBoxLayout *leftLayout; // 添加布局成员变量
     QPushButton *managerButton;
     QPushButton *exitButton;
+    QPushButton *refreshVideoBtn; // 刷新视频按钮
+    QLineEdit *videoInputEdit;   // 视频输入框
+    QVBoxLayout *listLayout;     // 设备列表布局
     // 天气模块
     Weather *weather; // 天气组件成员变量
     networker *m_networker = nullptr; // 网络通信对象
@@ -76,9 +65,6 @@ private:
 
     friend class FloatingWindows; // 允许FloatingWindows访问Index的私有成员
 
-   
-
-    
     // 饼图相关成员函数
     QPieSeries* createClosureReleaseSeries();
     QPieSeries* createFaultAccidentSeries();
@@ -130,6 +116,11 @@ private slots:
     void onStartCallClicked();
     void onDeviceCheckboxChanged(int state);
     void onLogUpdated(const QStringList &logLines);
+    void onRefreshVideoClicked();
+    
+private:
+    // 刷新设备列表显示的函数
+    void refreshDeviceList();
 
 };
 

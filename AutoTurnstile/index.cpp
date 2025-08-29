@@ -5,6 +5,7 @@
 #include "weather.h"
 #include "controllog.h"
 #include "floatingwindows.h"
+#include "database.h"
 #include "HCNetSDK.h"
 #include <plaympeg4.h>
 #include <DecodeCardSdk.h>
@@ -161,14 +162,10 @@ void Index::setupUI() {
       if (!devices.isEmpty()) {
         QString firstDeviceID = devices.keys().first();
         info = getDeviceInfoByID(firstDeviceID);
-      } else {
-        info = getDeviceInfoByID("");
-      }
-      // QLabel *dailyLabel = new QLabel("今日车流量：", chartContainer);
-      m_enterCar = new QLabel("进入车辆数：" + info.enterCar, chartContainer);
+      } else { info = getDeviceInfoByID(""); }
+      m_enterCar = new QLabel("最近一小时进入车辆数：" + info.enterCar, chartContainer);
       m_enterCar->setStyleSheet("color: white; font-size: 12px;");
       chartLayout->addWidget(m_enterCar);
-      //chartLayout->addStretch();      // 添加弹性空间使内容靠上
       leftLayout->addWidget(chartContainer, 10); // 占25%
     }
 
@@ -313,7 +310,7 @@ void Index::setupUI() {
 
   // 创建列表容器
   QWidget *listWidget = new QWidget();
-  QVBoxLayout *listLayout = new QVBoxLayout(listWidget);
+  listLayout = new QVBoxLayout(listWidget);
   listLayout->setSpacing(5);
   listLayout->setContentsMargins(0, 0, 0, 0);
 
@@ -359,54 +356,15 @@ void Index::setupUI() {
   deviceListLayout->addWidget(scrollArea); // 将滚动区域添加到垂直布局
   scrollArea->setWidget(listWidget); // 将设备列表添加到滚动区域
 
-  QList<QPair<QString, turnstile*>> deviceList;
-  for (auto it = devices.begin(); it != devices.end(); ++it) {
-      deviceList.append(qMakePair(it.key(), it.value()));
-  }
-  std::sort(deviceList.begin(), deviceList.end(), [](const QPair<QString, turnstile*>& a, const QPair<QString, turnstile*>& b) {
-      return a.second->deviceCode().toInt() < b.second->deviceCode().toInt();
-  });
-  for (const auto& pair : deviceList) { // 按设备编号从小到大排序遍历
-      turnstile* ts = pair.second;
-    QCheckBox *checkBox = new QCheckBox(QString("%1/%2").arg(ts->deviceCode()).arg(ts->deviceName()));
-    QString textColor = ts->isClosed() ? "#e74c3c" : "#79c996";
-    checkBox->setStyleSheet(QString("QCheckBox { color: %1; padding: 3px; } "
-    "QCheckBox::indicator { width: 12px; height: 12px; border: 1px solid #5b6996; border-radius: 2px; } "
-    "QCheckBox::indicator:checked { background-color: #c8cce7; border: 1px solid #fffdd7; }").arg(textColor));
-
-    checkBox->setProperty("deviceId", pair.first);                 // 恢复存储原始对象名key
-    checkBox->setProperty("devicePtr", QVariant::fromValue(ts)); // 存储设备指针
-    listLayout->addWidget(checkBox);
-    deviceCheckboxes.append(checkBox);
-    // 初始化复选框状态
-    // checkBox->setChecked(true);
-    // 连接复选框状态变化信号
-    connect(checkBox, &QCheckBox::checkStateChanged, this,
-            &Index::onDeviceCheckboxChanged);
-  }
-  listLayout->addStretch(); // 底部添加弹性空间
+  // 调用刷新设备列表函数
+  refreshDeviceList();
 
   // 第二行占30% - 设备控制区域
-  QWidget *deviceControlContainer = new QWidget(rightContainer);
-  deviceControlContainer->setStyleSheet("border: 1px solid #2c3c76;");
+  QGroupBox *deviceControlContainer = new QGroupBox("设备控制", rightContainer);
+  deviceControlContainer->setStyleSheet("border: 1px solid #2c3c76; color: white; font-weight: bold; font-size: 12px;");
   QVBoxLayout *deviceControlLayout = new QVBoxLayout(deviceControlContainer);
   deviceControlLayout->setSpacing(10);
-  deviceControlLayout->setContentsMargins(10, 10, 10, 10);
-
-  // 添加设备控制标题
-  QLabel *deviceControlTitle = new QLabel("设备控制", deviceControlContainer);
-  deviceControlTitle->setStyleSheet(
-      "color: white; font-weight: bold; font-size: 12px; border: 1px solid "
-      "#0f214f;");
-  deviceControlTitle->setAlignment(Qt::AlignCenter);
-  deviceControlLayout->addWidget(deviceControlTitle);
-
-  // 添加分割线
-  QFrame *divider2 = new QFrame(deviceControlContainer);
-  divider2->setFrameShape(QFrame::HLine);
-  divider2->setFrameShadow(QFrame::Sunken);
-  divider2->setStyleSheet("background-color: #2c3c76;");
-  deviceControlLayout->addWidget(divider2);
+  deviceControlLayout->setContentsMargins(10, 20, 10, 10);
 
   // 创建按钮网格布局
   QGridLayout *buttonGridLayout = new QGridLayout();
@@ -496,6 +454,46 @@ void Index::setupUI() {
 
   // 添加按钮到网格布局
   deviceControlLayout->addLayout(buttonGridLayout);
+  
+  // 添加分割线
+  QFrame *divider2 = new QFrame(deviceControlContainer);
+  divider2->setFrameShape(QFrame::HLine);
+  divider2->setFrameShadow(QFrame::Sunken);
+  divider2->setStyleSheet("background-color: #2c3c76;");
+  deviceControlLayout->addWidget(divider2);
+  
+  // 添加水平布局包含刷新视频按钮和输入框
+  QHBoxLayout *refreshVideoLayout = new QHBoxLayout();
+  refreshVideoLayout->setSpacing(10);
+  refreshVideoLayout->setContentsMargins(0, 5, 0, 5);
+  
+  // 创建刷新视频按钮（作为成员变量）
+  refreshVideoBtn = new QPushButton("刷新视频", deviceControlContainer);
+  refreshVideoBtn->setStyleSheet("QPushButton {\n" 
+                               "    background-color: #2c3c76;\n" 
+                               "    color: white;\n" 
+                               "    border: none;\n" 
+                               "    padding: 5px 10px;\n" 
+                               "    font-size: 12px;\n" 
+                               "}\n" 
+                               "QPushButton:hover {\n" 
+                               "    background-color: #3c4c86;\n" 
+                               "}");
+  refreshVideoLayout->addWidget(refreshVideoBtn);
+  
+  // 创建输入框（作为成员变量）
+  videoInputEdit = new QLineEdit(deviceControlContainer);
+  videoInputEdit->setStyleSheet("QLineEdit {\n" 
+                              "    background-color: #1e1e2f;\n" 
+                              "    color: white;\n" 
+                              "    border: 1px solid #2c3c76;\n" 
+                              "    padding: 5px;\n" 
+                              "    font-size: 12px;\n" 
+                              "}");
+  refreshVideoLayout->addWidget(videoInputEdit);
+  
+  deviceControlLayout->addLayout(refreshVideoLayout);
+  
   deviceControlLayout->addStretch(); // 添加垂直弹性空间
   rightLayout->addWidget(deviceControlContainer, 2);
 
@@ -560,7 +558,7 @@ void Index::setupUI() {
   QList<QPushButton *> allButtons = {
       managerButton,     exitButton,     selectAllButton, invertSelectionButton,
       deselectAllButton, openRampButton, closeRampButton, openAllButton,
-      openLightBtn,      closeLightBtn,  startCallBtn,
+      openLightBtn,      closeLightBtn,  startCallBtn, refreshVideoBtn,
   };
 
   for (QPushButton *button : allButtons) {
@@ -589,28 +587,9 @@ void Index::setupUI() {
           &Index::onCloseLightClicked);
   connect(startCallBtn, &QPushButton::clicked, this,
           &Index::onStartCallClicked);
-}
-
-void Index::onManagerButtonClicked() {
-  qDebug() << QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")
-           << "管理页面按钮被点击";
-  ControlLog::writeLog("[admin]", "管理页面按钮被点击", 0);
-  if (readLogThread) {
-    readLogThread->stopThread();
-  }
-  Manager *managerWindow = new Manager();
-  managerWindow->show();
-  close();
-}
-
-void Index::onExitButtonClicked() {
-  qDebug() << QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")
-           << "退出系统按钮被点击";
-  ControlLog::writeLog("[admin]", "退出系统按钮被点击", 0);
-  if (readLogThread) {
-    readLogThread->stopThread();
-  }
-  close();
+  
+  // 连接刷新视频按钮信号槽
+  connect(refreshVideoBtn, &QPushButton::clicked, this, &Index::onRefreshVideoClicked);
 }
 
 // 全选按钮实现
@@ -709,22 +688,12 @@ void Index::onCloseRampClicked() {
   }
 }
 
-// 视频窗口
-void VideoWindow::resizeEvent(QResizeEvent *event) {
-  QSize newSize = event->size();
-  newSize.setHeight(newSize.width() * 9 / 16); // 保持16:9比例
-  if (newSize != event->size()) {
-    resize(newSize);
-    return;
-  }
-  QWidget::resizeEvent(event);
-}
-
 // 打开视频
 void Index::onOpenAllClicked() {
   //HASCamera::GetInstance()->startPlay(0,ui->widget->winId());
   HASCamera::GetInstance()->startPlay(0, rightContainer1->winId());
 }
+
 void Index::onOpenLightClicked() { 
   qDebug() << "打开灯光按钮被点击";
   ControlLog::writeLog("[admin]", "打开灯光按钮被点击", 1);
@@ -737,6 +706,30 @@ void Index::onOpenLightClicked() {
     ControlLog::writeLog("[admin]", "打开灯光命令发送给设备: " + device->deviceCode() + " " + device->deviceName(), 1);
     QString ip = device->deviceIP();
     int port = device->devicePort();
+    
+    // 创建database实例
+    database db;
+    if(db.initDatabase()) {
+        // 只更新light_status字段，其他字段保持不变
+        // 注意：openLight表示打开灯光，应该设置为"1"
+        db.updateSensorInfo(device->deviceCode(), 
+                          "__NO_CHANGE__", // weather不更新
+                          -999.0,          // temperature不更新
+                          -1.0,            // humidity不更新
+                          -1.0,            // wind_speed不更新
+                          "__NO_CHANGE__", // wind_direction不更新
+                          -1,              // visibility不更新
+                          -1.0,            // rainfall不更新
+                          "__NO_CHANGE__", // gate_status不更新
+                          "1",             // 只更新light_status为"1"（打开灯光）
+                          "__NO_CHANGE__", // speaker_status不更新
+                          -1,              // enter_car不更新
+                          "__NO_CHANGE__"  // log_time不更新
+                         );
+    } else {
+        qDebug() << "数据库初始化失败，无法更新设备状态";
+    }
+    
     // 连接信号槽接收异步结果
     connect(&net, &networker::commandSent, this, [=](bool success, const QString &error) {
         if (success) {
@@ -751,6 +744,7 @@ void Index::onOpenLightClicked() {
     net.sendCommand(ip, port, QByteArray("C"));
     // 原if (success)逻辑已整合至信号槽处理中
   }
+  refreshDeviceList();
 }
 void Index::onCloseLightClicked() { 
   qDebug() << "关闭灯光按钮被点击";
@@ -762,6 +756,30 @@ void Index::onCloseLightClicked() {
              << "关闭灯光: " << device->deviceCode() << device->deviceName();
     QString ip = device->deviceIP();
     int port = device->devicePort();
+
+    // 创建database实例
+    database db;
+    if(db.initDatabase()) {
+        // 只更新light_status字段，其他字段保持不变
+        // 注意：closeLight表示关闭灯光，应该设置为"0"
+        db.updateSensorInfo(device->deviceCode(), 
+                          "__NO_CHANGE__", // weather不更新
+                          -999.0,          // temperature不更新
+                          -1.0,            // humidity不更新
+                          -1.0,            // wind_speed不更新
+                          "__NO_CHANGE__", // wind_direction不更新
+                          -1,              // visibility不更新
+                          -1.0,            // rainfall不更新
+                          "__NO_CHANGE__", // gate_status不更新
+                          "0",             // 只更新light_status为"0"（关闭灯光）
+                          "__NO_CHANGE__", // speaker_status不更新
+                          -1,              // enter_car不更新
+                          "__NO_CHANGE__"  // log_time不更新
+                         );
+    } else {
+        qDebug() << "数据库初始化失败，无法更新设备状态";
+    }
+    
     // 连接信号槽接收异步结果
     connect(&net, &networker::commandSent, this, [=](bool success, const QString &error) {
         if (success) {
@@ -776,8 +794,129 @@ void Index::onCloseLightClicked() {
     net.sendCommand(ip, port, QByteArray("D"));
     // 原if (success)逻辑已整合至信号槽处理中
   }
+  refreshDeviceList();
 }
-void Index::onStartCallClicked() { qDebug() << "进行通话按钮被点击"; }
+
+void Index::onStartCallClicked() {
+  qDebug() << QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")
+           << "呼叫按钮被点击";
+  ControlLog::writeLog("[admin]", "呼叫按钮被点击", 0);
+  // for (turnstile *device : selectedDevices.values()) {
+  //   // device->closeRamp(); // 假设turnstile类有此方法
+  //   qDebug() << QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")
+  //            << "关闭灯光: " << device->deviceCode() << device->deviceName();
+  //   QString ip = device->deviceIP();
+  //   int port = device->devicePort();
+
+  //   // 创建database实例
+  //   database db;
+  //   if(db.initDatabase()) {
+  //       // 只更新light_status字段，其他字段保持不变
+  //       // 注意：closeLight表示关闭灯光，应该设置为"0"
+  //       db.updateSensorInfo(device->deviceCode(), 
+  //                         "__NO_CHANGE__", // weather不更新
+  //                         -999.0,          // temperature不更新
+  //                         -1.0,            // humidity不更新
+  //                         -1.0,            // wind_speed不更新
+  //                         "__NO_CHANGE__", // wind_direction不更新
+  //                         -1,              // visibility不更新
+  //                         -1.0,            // rainfall不更新
+  //                         "__NO_CHANGE__", // gate_status不更新
+  //                         "__NO_CHANGE__",             // light_status不更新
+  //                         "1", // speaker_status 模式1
+  //                         -1,              // enter_car不更新
+  //                         "__NO_CHANGE__"  // log_time不更新
+  //                        );
+  //   } else {
+  //       qDebug() << "数据库初始化失败，无法更新设备状态";
+  //   }
+  // }
+  // refreshDeviceList();
+}
+
+void Index::onRefreshVideoClicked() {
+  qDebug() << QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss") << "刷新视频按钮被点击";
+  // 获取输入框内容
+  QString inputContent = videoInputEdit->text();
+  // 写入日志
+  ControlLog::writeLog("用户", "视频加载：" + inputContent , 0);
+  // 调用刷新设备列表函数
+  refreshDeviceList();
+}
+
+void Index::refreshDeviceList() {
+  // 检查listLayout是否有效
+  if (!listLayout) {
+    qDebug() << "Error: listLayout is null in refreshDeviceList()";
+    return;
+  }
+  
+  // 清空现有的设备复选框列表
+  deviceCheckboxes.clear();
+  selectedDevices.clear();
+  
+  // 加载数据库数据，重新实例化对象
+  turnstile::deleteAllInstances();
+  devices = turnstile::loadFromDatabase();
+
+  // 清空布局中的所有控件
+  QLayoutItem *item;
+  while ((item = listLayout->takeAt(0)) != nullptr) {
+    if (item->widget()) {
+      delete item->widget();
+    }
+    delete item;
+  }
+  
+  // 准备设备列表并按设备编号排序
+  QList<QPair<QString, turnstile*>> deviceList;
+  for (auto it = devices.begin(); it != devices.end(); ++it) {
+      deviceList.append(qMakePair(it.key(), it.value()));
+  }
+  
+  // 按设备编号从小到大排序
+  std::sort(deviceList.begin(), deviceList.end(), [](const QPair<QString, turnstile*>& a, const QPair<QString, turnstile*>& b) {
+      return a.second->deviceCode().toInt() < b.second->deviceCode().toInt();
+  });
+  
+  // 遍历设备列表，创建复选框
+  for (const auto& pair : deviceList) {
+      turnstile* ts = pair.second;
+      
+      // 根据灯和喇叭状态添加相应符号
+      QString statusSymbols;
+      // 灯状态判断：isLightClosed()返回true表示灯关闭，false表示灯开启
+      if (!ts->isLightClosed()) { statusSymbols += "💡"; } 
+      // else { statusSymbols += "📴"; }
+      // 喇叭状态判断：speakerStatus()返回值大于等于1表示喇叭开启，0表示关闭
+      if (ts->speakerStatus().toInt() >= 1) { statusSymbols += "🔈"; } 
+      // else { statusSymbols += "📴"; }
+      
+      // 创建带状态符号的复选框文本
+      QString checkboxText = QString("%1%2/%3").arg(statusSymbols).arg(ts->deviceCode()).arg(ts->deviceName());
+      QCheckBox *checkBox = new QCheckBox(checkboxText);
+      
+      // 设置复选框样式，根据闸机状态设置不同颜色
+      QString textColor = ts->isClosed() ? "#e74c3c" : "#79c996";
+      checkBox->setStyleSheet(QString("QCheckBox { color: %1; padding: 3px; } "
+      "QCheckBox::indicator { width: 12px; height: 12px; border: 1px solid #5b6996; border-radius: 2px; } "
+      "QCheckBox::indicator:checked { background-color: #c8cce7; border: 1px solid #fffdd7; }").arg(textColor));
+
+      // 存储设备ID和指针信息
+      checkBox->setProperty("deviceId", pair.first);
+      checkBox->setProperty("devicePtr", QVariant::fromValue(ts));
+      
+      // 添加到布局和列表
+      listLayout->addWidget(checkBox);
+      deviceCheckboxes.append(checkBox);
+      
+      // 连接复选框状态变化信号，使用UniqueConnection标志确保只连接一次
+      connect(checkBox, &QCheckBox::checkStateChanged, this, &Index::onDeviceCheckboxChanged, Qt::UniqueConnection);
+  }
+  
+  // 添加弹性空间到列表底部
+  listLayout->addStretch();
+}
 
 void Index::onDeviceCheckboxChanged(int state) {
   QCheckBox *checkBox = qobject_cast<QCheckBox *>(sender());
@@ -844,6 +983,32 @@ void Index::updatePieChart(int close, int open) {
     m_pieChart->legend()->setVisible(false);
 }
 
+void Index::onLogUpdated(const QStringList &logLines) {
+  ControlLog::onLogUpdated(logLines, controlLogTextEdit);
+}
+
+void Index::onManagerButtonClicked() {
+  qDebug() << QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")
+           << "管理页面按钮被点击";
+  ControlLog::writeLog("[admin]", "管理页面按钮被点击", 0);
+  if (readLogThread) {
+    readLogThread->stopThread();
+  }
+  Manager *managerWindow = new Manager();
+  managerWindow->show();
+  close();
+}
+
+void Index::onExitButtonClicked() {
+  qDebug() << QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")
+           << "退出系统按钮被点击";
+  ControlLog::writeLog("[admin]", "退出系统按钮被点击", 0);
+  if (readLogThread) {
+    readLogThread->stopThread();
+  }
+  close();
+}
+
 Index::~Index() {
     if (readLogThread) {
         readLogThread->stopThread();
@@ -853,8 +1018,4 @@ Index::~Index() {
         delete m_floatingWindows;
         m_floatingWindows = nullptr;
     }
-}
-
-void Index::onLogUpdated(const QStringList &logLines) {
-  ControlLog::onLogUpdated(logLines, controlLogTextEdit);
 }

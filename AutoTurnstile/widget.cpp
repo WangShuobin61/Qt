@@ -1,13 +1,13 @@
-#include "widget.h"
-#include "HCNetSDK.h"
-#include <plaympeg4.h>
-#include <DecodeCardSdk.h>
-#include <datatype.h>
-#include "mvcamera.h"
-#include "QPushButton"
 #include "index.h"
 #include "turnstile.h"
 #include "controllog.h"
+#include "widget.h"
+// // #include "HCNetSDK.h"
+// #include <plaympeg4.h>
+// #include <DecodeCardSdk.h>
+// #include <datatype.h>
+#include <QPushButton>
+// #include "mvcamera.h"
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QLabel>
@@ -189,8 +189,8 @@ void Widget::onLoginButtonClicked()
 void Widget::onCancelButtonClicked()
 {
     qDebug() << "取消按钮被点击";
-    bool ret = HASCamera::GetInstance()->login("192.168.1.65", 8000,"admin", "BJjywz12.3");
-    if (ret) { qDebug() << "摄像头登录成功";} else {qDebug() << "摄像头登录失败";  }
+    // bool ret = HASCamera::GetInstance()->login("192.168.1.65", 8000,"admin", "BJjywz12.3");
+    // if (ret) { qDebug() << "摄像头登录成功";} else {qDebug() << "摄像头登录失败";  }
     usernameEdit->clear();
     passwordEdit->clear();
 }
