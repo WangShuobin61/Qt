@@ -135,13 +135,13 @@ bool database::insertDevice(const QString &deviceCode, const QString &name, cons
 //作用：根据设备编号更新传感器信息，使用特殊标记值决定是否更新字段
 bool database::updateSensorInfo(const QString &deviceCode, const QString &weather, double temperature, double humidity, double wind_speed, const QString &wind_direction, int visibility, double rainfall, const QString &gate_status, const QString &light_status, const QString &speaker_status, int enter_car, const QString &log_time) {
     // 特殊标记值定义
-    const double TEMP_NO_CHANGE = -999.0;
-    const double HUMIDITY_NO_CHANGE = -1.0;
-    const double WIND_SPEED_NO_CHANGE = -1.0;
-    const double RAINFALL_NO_CHANGE = -1.0;
-    const int VISIBILITY_NO_CHANGE = -1;
-    const int ENTER_CAR_NO_CHANGE = -1;
-    const QString STRING_NO_CHANGE = "__NO_CHANGE__";
+    const double TEMP_NO_CHANGE = -999.0;       // 温度未改变标记
+    const double HUMIDITY_NO_CHANGE = -1.0;     // 湿度未改变标记
+    const double WIND_SPEED_NO_CHANGE = -1.0;   // 风速未改变标记
+    const double RAINFALL_NO_CHANGE = -1.0;     // 降雨量未改变标记
+    const int VISIBILITY_NO_CHANGE = -1;        // 能见度未改变标记
+    const int ENTER_CAR_NO_CHANGE = -1;         // 车流量未改变标记
+    const QString STRING_NO_CHANGE = "__NO_CHANGE__";  // 字符串未改变标记
     
     QSqlQuery query;
     

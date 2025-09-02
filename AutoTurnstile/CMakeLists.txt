@@ -40,6 +40,8 @@ qt_add_executable(AutoTurnstile
     controllog.h controllog.cpp
     loopthread.h loopthread.cpp
     floatingwindows.h floatingwindows.cpp
+    tcp_server.h tcp_server.cpp
+    t_client_connection.h t_client_connection.cpp
 )
 
 #添加HCNetSDK的库目录

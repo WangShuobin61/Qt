@@ -887,10 +887,11 @@ void Index::refreshDeviceList() {
       QString statusSymbols;
       // 灯状态判断：isLightClosed()返回true表示灯关闭，false表示灯开启
       if (!ts->isLightClosed()) { statusSymbols += "💡"; } 
-      // else { statusSymbols += "📴"; }
+      else { statusSymbols += "⚫️"; }
       // 喇叭状态判断：speakerStatus()返回值大于等于1表示喇叭开启，0表示关闭
-      if (ts->speakerStatus().toInt() >= 1) { statusSymbols += "🔈"; } 
-      // else { statusSymbols += "📴"; }
+      if (ts->speakerStatus().toInt() == 1) { statusSymbols += "🔈"; } 
+      else if (ts->speakerStatus().toInt() >= 2) {statusSymbols += "🔃";}
+      else { statusSymbols += "🔇"; }
       
       // 创建带状态符号的复选框文本
       QString checkboxText = QString("%1%2/%3").arg(statusSymbols).arg(ts->deviceCode()).arg(ts->deviceName());
