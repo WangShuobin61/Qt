@@ -1,4 +1,4 @@
-﻿#include "index.h"
+#include "index.h"
 #include "manager.h"
 #include "map.h"
 #include "networker.h"

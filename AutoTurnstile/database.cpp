@@ -6,7 +6,7 @@
 
 //作用：数据库类构造函数
 database::database() {
-    m_db = QSqlDatabase::addDatabase("QSQLITE");
+    m_db = QSqlDatabase::addDatabase("QSQLITE"); // 添加SQLite数据库驱动
 }
 
 bool database::initDatabase() {
