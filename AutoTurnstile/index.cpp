@@ -646,7 +646,7 @@ void Index::onOpenRampClicked() {
     QString ip = device->deviceIP();
     int port = device->devicePort();   
     // 调用FloatingWindows类的addProgressBar方法添加进度条
-    if (m_floatingWindows) {
+    if (m_floatingWindows) { 
         m_floatingWindows->addProgressBar(15, device->deviceName());}
     // 发送命令，传递设备信息作为额外参数
     m_networker->sendCommand(ip, port, QByteArray("A"), device->deviceCode(), device->deviceName());

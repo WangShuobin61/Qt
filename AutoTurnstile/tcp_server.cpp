@@ -2,6 +2,8 @@
 #include "t_client_connection.h"
 #include <QTcpSocket>
 #include <QDebug>
+#include <QDateTime>
+#include "controllog.h"
 
 TcpServer::TcpServer(database* db, QObject *parent) 
     : QObject(parent), m_database(db)
@@ -96,14 +98,14 @@ void TcpServer::cleanupDeadConnections()
         }
     }
     
-    qDebug() << "Cleanup completed. Remaining connection count:清理完成。剩余连接数" << m_connections.size();
+    qDebug() << "清理完成，剩余连接数：" << m_connections.size();
 }
 
 void TcpServer::handleSensorData(const QString& deviceCode, const QJsonObject& data)
 {
     // 检查数据库指针是否有效
     if (!m_database) {
-        qCritical() << "Database pointer is null when handling sensor data for device: 数据库指针为空" << deviceCode;
+        qCritical() << "数据库指针为空" << deviceCode;
         return;
     }
     
@@ -122,15 +124,19 @@ void TcpServer::handleSensorData(const QString& deviceCode, const QJsonObject& d
             data["light_status"].toString(),
             data["speaker_status"].toString(),
             data["enter_car"].toInt(),
-            data["log_time"].toString()
+            QDateTime::currentDateTime().toString("yyyy-MM-dd HH:mm:ss")
         );
+        // 确保中文字符串正确编码
+        QString errorMsg = "错误：" + data["error"].toString();
+        ControlLog::writeLog(QString("[闸机设备：%1号]").arg(deviceCode), errorMsg, 2);
+       
         
         if (!success) {
-            qWarning() << "Failed to update database for device: 数据库更新失败" << deviceCode;
+            qWarning() << "数据库更新失败" << deviceCode;
         }
     } catch (const std::exception& e) {
-        qCritical() << "Exception occurred when handling sensor data for device" << deviceCode << ":" << e.what();
+        qCritical() << "处理设备的传感器数据时发生异常" << deviceCode << ":" << e.what();
     } catch (...) {
-        qCritical() << "Unknown exception occurred when handling sensor data for device" << deviceCode;
+        qCritical() << "处理设备的传感器数据时发生未知异常" << deviceCode;
     }
 }
