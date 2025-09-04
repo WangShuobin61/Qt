@@ -1,4 +1,4 @@
-#include "index.h"
+﻿#include "index.h"
 #include "manager.h"
 #include "map.h"
 #include "networker.h"
@@ -441,7 +441,7 @@ void Index::setupUI() {
   buttonGridLayout->addWidget(selectAllButton, 0, 0);
   buttonGridLayout->addWidget(invertSelectionButton, 1, 0);
   buttonGridLayout->addWidget(deselectAllButton, 2, 0);
-
+ 
   // 第二列（中间）
   buttonGridLayout->addWidget(openRampButton, 0, 1);
   buttonGridLayout->addWidget(closeRampButton, 1, 1);
@@ -630,10 +630,10 @@ void Index::onOpenRampClicked() {
     connect(m_networker, &networker::commandSent, this, [=](bool success, const QString &error, const QString &deviceCode, const QString &deviceName) {
         if (success) {
             qDebug() << "命令发送成功"; 
-            ControlLog::writeLog("[admin]", "开放匝道命令发送给设备: " + deviceCode + " " + deviceName + " 成功", 1);
+            ControlLog::writeLog("[admin]", "命令发送给设备: " + deviceCode + " " + deviceName + " 成功", 1);
         } else {
             qDebug() << "命令发送失败:" << error;
-            ControlLog::writeLog("[admin]", "开放匝道命令发送给设备: " + deviceCode + " " + deviceName + " 失败", 1);
+            ControlLog::writeLog("[admin]", "命令发送给设备: " + deviceCode + " " + deviceName + " 失败", 2);
         }
     });
   }
@@ -663,11 +663,11 @@ void Index::onCloseRampClicked() {
     // 连接信号槽接收异步结果（只连接一次）
     connect(m_networker, &networker::commandSent, this, [=](bool success, const QString &error, const QString &deviceCode, const QString &deviceName) {
         if (success) {
-            qDebug() << "命令发送成功";
-            ControlLog::writeLog("[admin]", "关闭匝道命令发送给设备: " + deviceCode + " " + deviceName + " 成功", 1);
+            qDebug() << "命令发送成功"; 
+            ControlLog::writeLog("[admin]", "命令发送给设备: " + deviceCode + " " + deviceName + " 成功", 1);
         } else {
             qDebug() << "命令发送失败:" << error;
-            ControlLog::writeLog("[admin]", "关闭匝道命令发送给设备: " + deviceCode + " " + deviceName + " 失败", 1);
+            ControlLog::writeLog("[admin]", "命令发送给设备: " + deviceCode + " " + deviceName + " 失败", 2);
         }
     });
   }
@@ -676,7 +676,7 @@ void Index::onCloseRampClicked() {
     // device->closeRamp(); // 假设turnstile类有此方法
     qDebug() << QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")
              << "关闭匝道: " << device->deviceCode() << device->deviceName();
-    ControlLog::writeLog("[admin]", "关闭匝道命令发送给设备: " + device->deviceCode() + " " + device->deviceName(), 1);
+    ControlLog::writeLog("[admin]", "关闭匝道: " + device->deviceCode() + " " + device->deviceName(), 1);
     QString ip = device->deviceIP();
     int port = device->devicePort();
     // 调用FloatingWindows类的addProgressBar方法添加进度条
@@ -703,7 +703,7 @@ void Index::onOpenLightClicked() {
     // device->closeRamp(); // 假设turnstile类有此方法
     qDebug() << QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")
              << "打开灯光: " << device->deviceCode() << device->deviceName();
-    ControlLog::writeLog("[admin]", "打开灯光命令发送给设备: " + device->deviceCode() + " " + device->deviceName(), 1);
+    ControlLog::writeLog("[admin]", "打开灯光命令发送给设备: " + device->deviceCode() + " " + device->deviceName() + " 成功", 1);
     QString ip = device->deviceIP();
     int port = device->devicePort();
     

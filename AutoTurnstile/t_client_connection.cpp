@@ -18,17 +18,20 @@ ClientConnection::ClientConnection(QTcpSocket* socket, QObject *parent)
     
     qInfo() << "New connection from:" << socket->peerAddress().toString();
     
-    // 设置65秒空闲超时（略长于60秒周期）
+    // 设置65秒空闲超时
     m_idleTimer.setSingleShot(true);
     m_idleTimer.setInterval(65000);
-    connect(&m_idleTimer, &QTimer::timeout, this, [this]() {
+    connect(&m_idleTimer, &QTimer::timeout, this, [this]() {        
         if (m_socket) {
-            qWarning() << "Connection timeout from : 连接超时" << m_socket->peerAddress().toString();
+            qWarning() << "Connection timeout from : 连接超时 (65秒无数据)" << m_socket->peerAddress().toString();
+            // 确保在删除对象前断开所有信号槽连接
+            disconnect(m_socket, nullptr, this, nullptr);
             m_socket->disconnectFromHost();
         }
     });
     
     // 首次启动计时器
+    qDebug() << "Starting idle timer for" << m_socket->peerAddress().toString();
     resetIdleTimer();
     
     // 数据接收处理
@@ -43,10 +46,13 @@ ClientConnection::ClientConnection(QTcpSocket* socket, QObject *parent)
 
 ClientConnection::~ClientConnection()
 {
-    qDebug() << "ClientConnection destructor called";
+    qDebug() << "ClientConnection destructor called for" << (m_socket ? m_socket->peerAddress().toString() : "unknown address ： 未知地址");
     
     // 取消所有信号槽连接，防止在析构过程中触发信号
     disconnect();
+    
+    // 停止计时器，避免在析构过程中超时触发
+    m_idleTimer.stop();
     
     // 由于设置了父对象关系，Qt会自动处理socket的生命周期
     // 不需要在这里手动删除m_socket，避免潜在的双重删除问题
@@ -62,6 +68,7 @@ void ClientConnection::processData()
     }
     
     // 重置空闲计时器
+    qDebug() << "Resetting idle timer for：重置空闲定时器" << m_socket->peerAddress().toString();
     resetIdleTimer();
     
     // 读取数据到缓冲区
@@ -78,7 +85,7 @@ void ClientConnection::processData()
 void ClientConnection::handleConnectionError(QAbstractSocket::SocketError error)
 {
     if (m_socket) {
-        qWarning() << "Socket error : 连接错误" << error << "-" << m_socket->errorString();
+        qWarning() << "Socket error : 连接错误" << error << "-" << m_socket->errorString() << "for" << m_socket->peerAddress().toString();
     } else {
         qWarning() << "Socket error : 连接错误" << error << "- Socket pointer is null";
     }
@@ -166,5 +173,9 @@ bool ClientConnection::tryParseJson(const QByteArray &data)
 
 void ClientConnection::resetIdleTimer()
 {
+    // 停止之前的计时器（如果正在运行）
+    m_idleTimer.stop();
+    // 重新启动计时器
     m_idleTimer.start();
+    qDebug() << "Idle timer reset to 65 seconds for" << (m_socket ? m_socket->peerAddress().toString() : "unknown address");
 }

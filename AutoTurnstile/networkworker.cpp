@@ -1,5 +1,5 @@
 #include "networkworker.h"
-#include "floatingwindows.h"
+// #include "floatingwindows.h"
 #include "controllog.h"
 #include <QDebug>
 #include <QNetworkProxy>
