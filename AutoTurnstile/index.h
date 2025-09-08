@@ -62,6 +62,15 @@ private:
     QTextEdit *controlLogTextEdit;
     FloatingWindows *m_floatingWindows; // 悬浮窗口管理类
     QWidget *rightContainer1; // 右侧主视频容器
+    // 8个视频副窗容器
+    QWidget *videoCon1;
+    QWidget *videoCon2;
+    QWidget *videoCon3;
+    QWidget *videoCon4;
+    QWidget *videoCon5;
+    QWidget *videoCon6;
+    QWidget *videoCon7;
+    QWidget *videoCon8;
 
     friend class FloatingWindows; // 允许FloatingWindows访问Index的私有成员
 

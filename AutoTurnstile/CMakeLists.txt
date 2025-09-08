@@ -58,34 +58,13 @@ target_link_libraries(AutoTurnstile
         Qt6::Network
 )
 
-# #确保构建时复制DLL到输出目录（关键步骤）
-# add_custom_command(TARGET AutoTurnstile POST_BUILD
-#     COMMAND ${CMAKE_COMMAND} -E copy_if_different
-#     "D:/astu/Qt/AutoTurnstile/bin/HCNetSDK.dll"
-#     $<TARGET_FILE_DIR:AutoTurnstile>
-# )
-
-#include(GNUInstallDirs)       # 包含GNU安装目录
-
 # 安装目标
 install(TARGETS AutoTurnstile
     BUNDLE  DESTINATION .
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
 )
-# # 安装资源文件
-# install(DIRECTORY resources/
-#     DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/AutoTurnstile
-# )
-# # 安装Qt插件
-# install(DIRECTORY ${Qt6_DIR}/plugins/
-#     DESTINATION ${CMAKE_INSTALL_PREFIX}/plugins
-#     FILES_MATCHING PATTERN "*.dll"
-# )
-# # 安装Qt翻译文件
-# install(DIRECTORY ${Qt6_DIR}/translations/
-#     DESTINATION ${CMAKE_INSTALL_PREFIX}/translations
-# )
+
 # 生成部署应用脚本
 qt_generate_deploy_app_script(
     TARGET AutoTurnstile

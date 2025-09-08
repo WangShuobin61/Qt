@@ -254,33 +254,36 @@ void Index::setupUI() {
   gridLayout->setContentsMargins(0, 0, 0, 0);
   gridLayout->setSpacing(0);
 
-  // 创建8个视频容器
+  // 创建8个视频副窗容器
+  // 使用数组存储视频容器指针，方便循环初始化
+  QWidget** videoCons[8] = {&videoCon1, &videoCon2, &videoCon3, &videoCon4, &videoCon5, &videoCon6, &videoCon7, &videoCon8};
+  
   for (int i = 0; i < 8; i++) {
-  QWidget *videoCon = new QWidget(gridContainer);
-  videoCon->setObjectName(QString("videoCon%1").arg(i + 1));
-  videoCon->setStyleSheet("border: 1px solid #2c3c76;");
-  
-  // 添加视频加载失败提示文字
-  QVBoxLayout *layout = new QVBoxLayout(videoCon);
-  layout->setSpacing(2); // 减小控件间距
-  layout->addStretch(); // 上部弹性空间
-  
-  QLabel *label = new QLabel("等待视频信号连接", videoCon);
-  label->setAlignment(Qt::AlignCenter);
-  label->setStyleSheet("color: white; font-size:16px; border: 1px solid #0f214f;");
-  layout->addWidget(label);
-  
-  // 添加错误信息行
-  QLabel *errorLabel = new QLabel("海康摄像机连接中...", videoCon);
-
-  errorLabel->setAlignment(Qt::AlignCenter);
-  errorLabel->setStyleSheet("color: white; font-size: 14px; border: 1px solid #0f214f;");
-  layout->addWidget(errorLabel);
-  
-  layout->addStretch(); // 下部弹性空间
-  int row = i / 4;
-  int col = i % 4;
-  gridLayout->addWidget(videoCon, row, col);
+      // 创建视频容器
+      *videoCons[i] = new QWidget(gridContainer);
+      (*videoCons[i])->setObjectName(QString("videoCon%1").arg(i + 1));
+      (*videoCons[i])->setStyleSheet("border: 1px solid #2c3c76;");
+      
+      // 添加视频加载失败提示文字
+      QVBoxLayout *layout = new QVBoxLayout(*videoCons[i]);
+      layout->setSpacing(2); // 减小控件间距
+      layout->addStretch(); // 上部弹性空间
+      
+      QLabel *label = new QLabel("等待视频信号连接", *videoCons[i]);
+      label->setAlignment(Qt::AlignCenter);
+      label->setStyleSheet("color: white; font-size:16px; border: 1px solid #0f214f;");
+      layout->addWidget(label);
+      
+      // 添加错误信息行
+      QLabel *errorLabel = new QLabel("海康摄像机连接中...", *videoCons[i]);
+      errorLabel->setAlignment(Qt::AlignCenter);
+      errorLabel->setStyleSheet("color: white; font-size: 14px; border: 1px solid #0f214f;");
+      layout->addWidget(errorLabel);
+      
+      layout->addStretch(); // 下部弹性空间
+      int row = i / 4;
+      int col = i % 4;
+      gridLayout->addWidget(*videoCons[i], row, col);
   }
 
   bottomLayout->addWidget(gridContainer);
@@ -691,7 +694,17 @@ void Index::onCloseRampClicked() {
 // 打开视频
 void Index::onOpenAllClicked() {
   //HASCamera::GetInstance()->startPlay(0,ui->widget->winId());
+  bool ret = HASCamera::GetInstance()->login("192.168.1.65", 8000,"admin", "BJjywz12.3");
+  if (ret) { qDebug() << "摄像头登录成功";} else {qDebug() << "摄像头登录失败";  }
   HASCamera::GetInstance()->startPlay(0, rightContainer1->winId());
+  HASCamera::GetInstance()->startPlay(0, videoCon1->winId());
+  HASCamera::GetInstance()->startPlay(0, videoCon2->winId());
+  HASCamera::GetInstance()->startPlay(0, videoCon3->winId());
+  HASCamera::GetInstance()->startPlay(0, videoCon4->winId());
+  HASCamera::GetInstance()->startPlay(0, videoCon5->winId());
+  HASCamera::GetInstance()->startPlay(0, videoCon6->winId());
+  HASCamera::GetInstance()->startPlay(0, videoCon7->winId());
+  HASCamera::GetInstance()->startPlay(0, videoCon8->winId());
 }
 
 void Index::onOpenLightClicked() { 
@@ -847,7 +860,7 @@ void Index::onRefreshVideoClicked() {
 void Index::refreshDeviceList() {
   // 检查listLayout是否有效
   if (!listLayout) {
-    qDebug() << "Error: listLayout is null in refreshDeviceList()";
+    qDebug() << "错误：refreshDeviceList（）中的listLayout为零";
     return;
   }
   
