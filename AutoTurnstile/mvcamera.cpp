@@ -2,7 +2,6 @@
 #include <QDebug>
 #include <QImage>
 #include <QCoreApplication>
-//#include <QTextCodec>
 #include <QBuffer>
 #include <QDir>
 #include "HCNetSDK.h"

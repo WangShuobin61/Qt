@@ -18,6 +18,7 @@
 #include <QDateTime>
 #include <QRegularExpression>
 #include <QString>
+#include <qlogging.h>
 
 Index::Index(QWidget *parent) : BaseWindow(parent), readLogThread(nullptr), m_floatingWindows(new FloatingWindows(this))
 {
@@ -674,6 +675,7 @@ void Index::onCloseRampClicked() {
         }
     });
   }
+
   m_floatingWindows->createFloatingWindow();
   for (turnstile *device : selectedDevices.values()) {
     // device->closeRamp(); // 假设turnstile类有此方法
@@ -693,18 +695,19 @@ void Index::onCloseRampClicked() {
 
 // 打开视频
 void Index::onOpenAllClicked() {
-  //HASCamera::GetInstance()->startPlay(0,ui->widget->winId());
-  bool ret = HASCamera::GetInstance()->login("192.168.1.65", 8000,"admin", "BJjywz12.3");
-  if (ret) { qDebug() << "摄像头登录成功";} else {qDebug() << "摄像头登录失败";  }
-  HASCamera::GetInstance()->startPlay(0, rightContainer1->winId());
-  HASCamera::GetInstance()->startPlay(0, videoCon1->winId());
-  HASCamera::GetInstance()->startPlay(0, videoCon2->winId());
-  HASCamera::GetInstance()->startPlay(0, videoCon3->winId());
-  HASCamera::GetInstance()->startPlay(0, videoCon4->winId());
-  HASCamera::GetInstance()->startPlay(0, videoCon5->winId());
-  HASCamera::GetInstance()->startPlay(0, videoCon6->winId());
-  HASCamera::GetInstance()->startPlay(0, videoCon7->winId());
-  HASCamera::GetInstance()->startPlay(0, videoCon8->winId());
+  // 先停止之前的视频播放
+  HASCamera::GetInstance()->stopPlay();       
+  // 清理rightContainer1容器中所有内容
+  QList<QWidget*> children = rightContainer1->findChildren<QWidget*>();
+  foreach(QWidget *child, children) { delete child; }
+  // 使用最近一次选中的设备ID获取设备信息
+  if (!lastSelectedDeviceID.isEmpty() && devices.contains(lastSelectedDeviceID)) {
+    turnstile *device = devices.value(lastSelectedDeviceID);
+    QString ip = device->videoIP();
+    bool ret = HASCamera::GetInstance()->login(ip, 8000,"admin", "BJjywz12.3");
+    if (ret) {ControlLog::writeLog("[admin]", "打开视频成功: " + device->deviceCode() + " " + device->deviceName(), 1); } else {ControlLog::writeLog("[admin]", "打开视频失败: " + device->deviceCode() + " " + device->deviceName(), 2);    }
+    HASCamera::GetInstance()->startPlay(0, rightContainer1->winId());
+  }
 }
 
 void Index::onOpenLightClicked() { 
@@ -845,18 +848,10 @@ void Index::onStartCallClicked() {
   //   }
   // }
   // refreshDeviceList();
+  HASCamera::GetInstance()->stopPlay();       
 }
 
-void Index::onRefreshVideoClicked() {
-  qDebug() << QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss") << "刷新视频按钮被点击";
-  // 获取输入框内容
-  QString inputContent = videoInputEdit->text();
-  // 写入日志
-  ControlLog::writeLog("用户", "视频加载：" + inputContent , 0);
-  // 调用刷新设备列表函数
-  refreshDeviceList();
-}
-
+// 刷新设备列表
 void Index::refreshDeviceList() {
   // 检查listLayout是否有效
   if (!listLayout) {
@@ -932,6 +927,7 @@ void Index::refreshDeviceList() {
   listLayout->addStretch();
 }
 
+// 设备复选框状态变化槽函数
 void Index::onDeviceCheckboxChanged(int state) {
   QCheckBox *checkBox = qobject_cast<QCheckBox *>(sender());
   if (!checkBox)
@@ -955,6 +951,7 @@ void Index::onDeviceCheckboxChanged(int state) {
   }
 }
 
+// 更新设备信息
 void Index::setDeviceInfo(const QString &name, const QString &code,
                           const QString &video, const QString &remark, const QString &time) {
   if (m_deviceName.isNull() || m_videoAddress.isNull() || m_deviceRemark.isNull() || m_deviceCode.isNull()) {
@@ -972,12 +969,14 @@ void Index::setDeviceInfo(const QString &name, const QString &code,
   m_creationTime->setText("创建时间：" + time);
 }
 
+// 更新进入车辆数
 void Index::setEnterCar(const QString &enterCar)
 {
   if (m_enterCar.isNull()) { return; }
   m_enterCar->setText("最近一小时进入车辆数：" + enterCar);
 }
 
+// 更新饼图
 void Index::updatePieChart(int close, int open) {
     m_pieChart->removeAllSeries();
     QPieSeries *series = new QPieSeries();
@@ -997,6 +996,7 @@ void Index::updatePieChart(int close, int open) {
     m_pieChart->legend()->setVisible(false);
 }
 
+// 刷新日志
 void Index::onLogUpdated(const QStringList &logLines) {
   ControlLog::onLogUpdated(logLines, controlLogTextEdit);
 }
@@ -1021,6 +1021,72 @@ void Index::onExitButtonClicked() {
     readLogThread->stopThread();
   }
   close();
+}
+
+// 刷新视频
+void Index::onRefreshVideoClicked() {
+  qDebug() << QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss") << "刷新视频按钮被点击";
+  // 获取输入框内容
+  QString inputContent = videoInputEdit->text();
+  // 写入日志
+  // ControlLog::writeLog("用户", "视频加载：" + inputContent , 0);
+  
+  // 解析输入字符串
+  QStringList numberStrings = inputContent.split(' ', Qt::SkipEmptyParts);
+  QVector<int> numbers;
+  
+  // 验证格式是否正确
+  bool formatCorrect = true;
+  
+  // 1. 处理不足8个数字的情况，不足位按0算
+  if (numberStrings.size() > 8) {
+    formatCorrect = false;
+  } else {
+    // 2. 验证所有数字在0-99范围内
+    for (const QString &str : numberStrings) {
+      bool ok;
+      int num = str.toInt(&ok);
+      if (!ok || num < 0 || num > 99) {
+        formatCorrect = false;
+        break;
+      }
+      numbers.append(num);
+    }
+    
+    if (formatCorrect) {
+      // 3. 如果不足8个数字，用0填充
+      while (numbers.size() < 8) {
+        numbers.append(0);
+      }
+      
+      // 4. 检查非零数字是否互不相等
+      QSet<int> nonZeroNumbers;
+      for (int num : numbers) {
+        if (num != 0) {
+          if (nonZeroNumbers.contains(num)) {
+            formatCorrect = false;
+            break;
+          }
+          nonZeroNumbers.insert(num);
+        }
+      }
+    }
+  }
+  
+  if (formatCorrect) {
+    // 格式正确，打印debug测试语句
+    qDebug() << "解析成功，数字数组为:";
+    QString debugOutput = "";
+    for (int num : numbers) {
+      debugOutput += QString::number(num) + " ";
+    }
+    qDebug() << debugOutput.trimmed();
+  } else {
+    // 格式不正确，回写提示信息
+    videoInputEdit->setText("格式不正确，见左侧日志输出");
+    // 记录日志
+    ControlLog::writeLog("system", "键入格式不正确，构成应该为，像\"3 2 5 9 21 20 8 7\"这样的一个字符串，由0-99不同的8个数字组成（0除外），每个数字用空格分开。不足8个时，不足位按0算", 1);
+  }
 }
 
 Index::~Index() {
