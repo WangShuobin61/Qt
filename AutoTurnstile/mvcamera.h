@@ -1,4 +1,4 @@
-﻿#ifndef HASCAMERA_H
+#ifndef HASCAMERA_H
 #define HASCAMERA_H
 #include "HCNetSDK.h"
 #include "plaympeg4.h"
@@ -8,6 +8,7 @@
 #include <QVector>
 #include <QMutex>
 #include <QMap>
+#include <QObject>
 
 using namespace std;
 
@@ -25,7 +26,7 @@ typedef struct STRU_CHANNEL_INFO
         chChanName[0]       ='\0';
         iChanIndex          = -1;
         iPicResolution		= 0;
-        iPicQuality			= 2;
+        iPicQuality		= 2;
         chAccessChanIP[0]	= '\0';
         bEnable             = FALSE;
     }
@@ -56,12 +57,38 @@ typedef struct STRU_DEVICE_INFO
     }
 }LOCAL_DEVICE_INFO,*pLOCAL_DEVICE_INFO;
 
+// 多路相机管理器类，用于管理多个相机实例
+class CameraManager
+{
+public:
+    static CameraManager* GetInstance()
+    {
+        static CameraManager s_Instance;
+        return &s_Instance;
+    }
+    
+    // 在指定窗口打开指定摄像头的实时预览
+    bool openCameraPreview(const QString &ip, int port, const QString &username, const QString &password, HWND winId, int channelIndex = 0);
+    
+    // 关闭指定窗口的摄像头预览
+    void closeCameraPreview(HWND winId);
+    
+    // 关闭所有摄像头预览
+    void closeAllCameraPreviews();
+    
+private:
+    QMap<HWND, class HASCamera*> m_cameraInstances;
+    QMutex m_mutex;
+};
+
 
 //海康相机
 class HASCamera : public QObject
 {
     Q_OBJECT
 public:
+    friend class CameraManager; // 允许CameraManager访问私有成员
+    
     static HASCamera* GetInstance()
     {
         static HASCamera s_Instance;
@@ -69,18 +96,41 @@ public:
     }
     HASCamera();
     ~HASCamera();
+    
     //登录
     bool login(const QString &ip, int port, const QString &username, const QString &password);
+    
     //播放
-    bool startPlay(const int& iChanIndex,const int& winId);
+    bool startPlay(const int& iChanIndex, const int& winId);
+    
     //停止
     void stopPlay();
+    
+    // 获取相机IP
+    QString getCameraIP() const { return m_cameraIP; }
+    
+    // 获取相机端口
+    int getCameraPort() const { return m_cameraPort; }
 
 private:
     //登录信息
     LOCAL_DEVICE_INFO m_struDeviceInfo;
+    
     //播放句柄
     LONG m_lPlayHandle;
+    
+    // 相机信息
+    QString m_cameraIP;
+    int m_cameraPort;
+    QString m_username;
+    QString m_password;
+    
+    // 初始化SDK（仅在首次创建实例时调用）
+    static void initializeSDK();
+    
+    // SDK初始化标志
+    static bool s_sdkInitialized;
+    static QMutex s_initMutex;
 };
 
 #endif // HASCAMERA_H

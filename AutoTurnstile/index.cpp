@@ -695,18 +695,26 @@ void Index::onCloseRampClicked() {
 
 // 打开视频
 void Index::onOpenAllClicked() {
-  // 先停止之前的视频播放
-  HASCamera::GetInstance()->stopPlay();       
+  // 只关闭当前设备关联的视频窗口
+  CameraManager::GetInstance()->closeCameraPreview((HWND)rightContainer1->winId());
+  
   // 清理rightContainer1容器中所有内容
   QList<QWidget*> children = rightContainer1->findChildren<QWidget*>();
   foreach(QWidget *child, children) { delete child; }
+  
   // 使用最近一次选中的设备ID获取设备信息
   if (!lastSelectedDeviceID.isEmpty() && devices.contains(lastSelectedDeviceID)) {
     turnstile *device = devices.value(lastSelectedDeviceID);
     QString ip = device->videoIP();
-    bool ret = HASCamera::GetInstance()->login(ip, 8000,"admin", "BJjywz12.3");
-    if (ret) {ControlLog::writeLog("[admin]", "打开视频成功: " + device->deviceCode() + " " + device->deviceName(), 1); } else {ControlLog::writeLog("[admin]", "打开视频失败: " + device->deviceCode() + " " + device->deviceName(), 2);    }
-    HASCamera::GetInstance()->startPlay(0, rightContainer1->winId());
+    
+    // 使用CameraManager打开视频预览
+    bool ret = CameraManager::GetInstance()->openCameraPreview(ip, 8000, "admin", "BJjywz12.3", (HWND)rightContainer1->winId(), 0);
+    
+    if (ret) {
+      ControlLog::writeLog("system", "视频主预览监控成功: " + device->deviceCode() + " " + device->deviceName(), 1);
+    } else {
+      ControlLog::writeLog("system", "视频主预览监控失败: " + device->deviceCode() + " " + device->deviceName(), 2);
+    }
   }
 }
 

@@ -1,4 +1,4 @@
-﻿#include "tcp_server.h"
+#include "tcp_server.h"
 #include "t_client_connection.h"
 #include <QTcpSocket>
 #include <QDebug>
