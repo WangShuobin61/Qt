@@ -123,9 +123,9 @@ private slots:
     void onOpenLightClicked();
     void onCloseLightClicked();
     void onStartCallClicked();
-    void onDeviceCheckboxChanged(int state);
-    void onLogUpdated(const QStringList &logLines);
-    void onRefreshVideoClicked();
+    void onDeviceCheckboxChanged(int state);       // 设备复选框状态改变槽函数
+    void onLogUpdated(const QStringList &logLines);// 控制日志更新槽函数
+    void onRefreshVideoClicked();                  // 刷新视频按钮点击槽函数
     
 private:
     // 刷新设备列表显示的函数
