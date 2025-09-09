@@ -1089,6 +1089,78 @@ void Index::onRefreshVideoClicked() {
       debugOutput += QString::number(num) + " ";
     }
     qDebug() << debugOutput.trimmed();
+    
+    // 先清除8个视频副窗中所有的旧视频
+    QWidget** videoCons[8] = {&videoCon1, &videoCon2, &videoCon3, &videoCon4, &videoCon5, &videoCon6, &videoCon7, &videoCon8};
+    
+    for (int i = 0; i < 8; i++) {
+      // 关闭当前副窗中的视频预览
+      CameraManager::GetInstance()->closeCameraPreview((HWND)(*videoCons[i])->winId());
+      
+      // 清理当前视频副窗内容
+      QList<QWidget*> children = (*videoCons[i])->findChildren<QWidget*>();
+      foreach(QWidget *child, children) {
+        delete child;
+      }
+      
+      // 添加一个空白标签来覆盖原有的视频画面
+      QLabel *blankLabel = new QLabel(*videoCons[i]);
+      blankLabel->setStyleSheet("background-color: #0f214f; border: none;");
+      blankLabel->setAlignment(Qt::AlignCenter);
+      blankLabel->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+      (*videoCons[i])->layout()->addWidget(blankLabel);
+    }
+    
+    // 将解析出的数字对应的设备视频放到8个视频副窗中
+    
+    for (int i = 0; i < 8; i++) {
+      int deviceId = numbers[i];
+      
+      // 数字0表示跳过该副窗格，不做显示
+      
+      // 数字0表示跳过该副窗格，不做显示
+      if (deviceId == 0) {
+        // 可以添加一个提示标签，显示"未使用"
+        QLabel *emptyLabel = new QLabel("未使用", *videoCons[i]);
+        emptyLabel->setAlignment(Qt::AlignCenter);
+        emptyLabel->setStyleSheet("background-color: #2a2a2a; color: #666666;");
+        (*videoCons[i])->layout()->addWidget(emptyLabel);
+        continue;
+      }
+      
+      // 根据设备ID查找设备（注意：设备映射的键格式为"t_"+deviceCode）
+      QString deviceKey = "t_" + QString::number(deviceId);
+      if (devices.contains(deviceKey)) {
+        turnstile *device = devices.value(deviceKey);
+        QString ip = device->videoIP();
+        
+        // 使用CameraManager在对应的视频副窗中显示视频
+        bool ret = CameraManager::GetInstance()->openCameraPreview(ip, 8000, "admin", "BJjywz12.3", (HWND)(*videoCons[i])->winId(), 0);
+        
+        if (ret) {
+          qDebug() << "视频副窗" << (i+1) << "打开成功: " << device->deviceCode() << " " << device->deviceName();
+          ControlLog::writeLog("system", "视频副窗" + QString::number(i+1) + "监控成功: " + device->deviceCode() + " " + device->deviceName(), 1);
+        } else {
+          qDebug() << "视频副窗" << (i+1) << "打开失败: " << device->deviceCode() << " " << device->deviceName();
+          ControlLog::writeLog("system", "视频副窗" + QString::number(i+1) + "监控失败: " + device->deviceCode() + " " + device->deviceName(), 2);
+          
+          // 添加失败提示标签
+          QLabel *errorLabel = new QLabel("监控失败", *videoCons[i]);
+          errorLabel->setAlignment(Qt::AlignCenter);
+          errorLabel->setStyleSheet("background-color: #2a2a2a; color: #ff4444;");
+          (*videoCons[i])->layout()->addWidget(errorLabel);
+        }
+      } else {
+        qDebug() << "未找到设备ID: " << deviceKey;
+        ControlLog::writeLog("system", "未找到设备ID: " + deviceKey, 2);
+        
+        // 添加未找到设备提示标签
+        QLabel *notFoundLabel = new QLabel("设备未找到", *videoCons[i]);
+        notFoundLabel->setAlignment(Qt::AlignCenter);
+        notFoundLabel->setStyleSheet("background-color: #2a2a2a; color: #ff4444;");
+        (*videoCons[i])->layout()->addWidget(notFoundLabel);
+      }
+    }
   } else {
     // 格式不正确，回写提示信息
     videoInputEdit->setText("格式不正确，见左侧日志输出");
