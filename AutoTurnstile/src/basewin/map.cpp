@@ -12,32 +12,18 @@ Map::Map(QWidget *parent) : QGraphicsView(parent) {
     // 使用资源系统路径
     // 加载地图资源并验证
     QPixmap chinaMap;
-    QImage image;
-    //QFile file("D:\\astu\\Qt\\AutoTurnstile\\resources\\map\\CN_map.jpg");
-    QFile file(":/resources/map/chaungshu_202503.jpg");
-    if (file.open(QIODevice::ReadOnly)) {
-        QByteArray data = file.readAll();
-        image = QImage::fromData(data);
-    }
-    else
-    {
-         qDebug() << "图片加载失败，请检查路径和资源文件";
-    }
-
-
-    chinaMap = QPixmap::fromImage(image);
-    //imageLabel->setPixmap();
-    //chinaMap.load(":/resources/map/CN_map.jpg");
-    if(chinaMap.isNull()) {
-        qDebug() << "图片加载失败，请检查路径和资源文件";
-        QGraphicsTextItem *errorText = scene->addText("地图加载失败");
-        errorText->setDefaultTextColor(Qt::red);
-        errorText->setPos(scene->width()/2 - 50, scene->height()/2 - 10);
-    } else {
+    
+    // 修复图片路径拼写错误：chaungshu -> changshu
+    if(chinaMap.load(":/resources/map/changshu_202503.jpg")) {
         QGraphicsPixmapItem *mapItem = scene->addPixmap(chinaMap);
         scene->setSceneRect(mapItem->boundingRect());
         this->centerOn(scene->sceneRect().center());  // 默认居中设置
         qDebug() << "地图加载完成，场景尺寸：" << scene->width() << "x" << scene->height();
+    } else {
+        qDebug() << "图片加载失败，请检查路径和资源文件";
+        QGraphicsTextItem *errorText = scene->addText("地图加载失败");
+        errorText->setDefaultTextColor(Qt::red);
+        errorText->setPos(scene->width()/2 - 50, scene->height()/2 - 10);
     }
 
     // 启用鼠标追踪

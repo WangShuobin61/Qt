@@ -199,7 +199,7 @@ void Widget::setupUI()
                                         "QPushButton:hover {"
                                         "    background-color: #218838;"
                                         "}");
-    setupButtonAnimation(changePasswordButton);
+    //setupButtonAnimation(changePasswordButton);
     changePasswordLayout->addWidget(changePasswordButton);
     
     // 右侧添加与左侧相同的间隔

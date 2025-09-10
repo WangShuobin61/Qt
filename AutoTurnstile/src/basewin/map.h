@@ -14,8 +14,6 @@
 #include <QEvent> // 添加事件处理头文件
 #include <QScrollBar>
 #include <QFile>
-#include <QGraphicsView>
-#include <QGraphicsPixmapItem>
 
 
 class Map : public QGraphicsView {
