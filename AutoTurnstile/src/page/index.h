@@ -43,6 +43,7 @@ private:
     QPushButton *refreshVideoBtn; // 刷新视频按钮
     QLineEdit *videoInputEdit;   // 视频输入框
     QVBoxLayout *listLayout;     // 设备列表布局
+    QGroupBox *deviceControlContainer; // 设备控制容器
     // 天气模块
     Weather *weather; // 天气组件成员变量
     networker *m_networker = nullptr; // 网络通信对象
@@ -110,6 +111,7 @@ public:
     void updateEnterCarCount(const QString &enterCar);
     void updatePieChart(int close, int open);
     void setEnterCar(const QString &enterCar);
+    const QMap<QString, turnstile*>& getSelectedDevices() const { return selectedDevices; }
 
 private slots:
     void onManagerButtonClicked();

@@ -7,6 +7,7 @@
 #include "floatingwindows.h"
 #include "database.h"
 #include "HCNetSDK.h"
+#include "horn_control.h"
 #include <plaympeg4.h>
 #include <DecodeCardSdk.h>
 #include <datatype.h>
@@ -193,7 +194,7 @@ void Index::setupUI() {
       leftLayout->addWidget(chartContainer, 40); // 占40%
     }
   }
-
+  
   contentLayout->addWidget(leftContainer, 15);
 
   // 中间容器（占70%）
@@ -364,7 +365,7 @@ void Index::setupUI() {
   refreshDeviceList();
 
   // 第二行占30% - 设备控制区域
-  QGroupBox *deviceControlContainer = new QGroupBox("设备控制", rightContainer);
+  deviceControlContainer = new QGroupBox("设备控制", rightContainer);
   deviceControlContainer->setStyleSheet("border: 1px solid #2c3c76; color: white; font-weight: bold; font-size: 12px;");
   QVBoxLayout *deviceControlLayout = new QVBoxLayout(deviceControlContainer);
   deviceControlLayout->setSpacing(10);
@@ -415,7 +416,7 @@ void Index::setupUI() {
   QPushButton *closeLightBtn =
       new QPushButton("关闭灯光", deviceControlContainer);
   QPushButton *startCallBtn =
-      new QPushButton("进行通话", deviceControlContainer);
+      new QPushButton("语音功能", deviceControlContainer);
 
   // 设置右侧按钮样式（绿色）
   QString greenButtonStyle = "QPushButton {"
@@ -825,38 +826,11 @@ void Index::onStartCallClicked() {
   qDebug() << QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")
            << "呼叫按钮被点击";
   ControlLog::writeLog("[admin]", "呼叫按钮被点击", 0);
-  // for (turnstile *device : selectedDevices.values()) {
-  //   // device->closeRamp(); // 假设turnstile类有此方法
-  //   qDebug() << QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")
-  //            << "关闭灯光: " << device->deviceCode() << device->deviceName();
-  //   QString ip = device->deviceIP();
-  //   int port = device->devicePort();
-
-  //   // 创建database实例
-  //   database db;
-  //   if(db.initDatabase()) {
-  //       // 只更新light_status字段，其他字段保持不变
-  //       // 注意：closeLight表示关闭灯光，应该设置为"0"
-  //       db.updateSensorInfo(device->deviceCode(), 
-  //                         "__NO_CHANGE__", // weather不更新
-  //                         -999.0,          // temperature不更新
-  //                         -1.0,            // humidity不更新
-  //                         -1.0,            // wind_speed不更新
-  //                         "__NO_CHANGE__", // wind_direction不更新
-  //                         -1,              // visibility不更新
-  //                         -1.0,            // rainfall不更新
-  //                         "__NO_CHANGE__", // gate_status不更新
-  //                         "__NO_CHANGE__",             // light_status不更新
-  //                         "1", // speaker_status 模式1
-  //                         -1,              // enter_car不更新
-  //                         "__NO_CHANGE__"  // log_time不更新
-  //                        );
-  //   } else {
-  //       qDebug() << "数据库初始化失败，无法更新设备状态";
-  //   }
-  // }
-  // refreshDeviceList();
-  HASCamera::GetInstance()->stopPlay();       
+  // 创建HornControl对象并调用ui函数
+  HornControl *hornControl = new HornControl(this);
+  hornControl->ui(deviceControlContainer);
+  // 确保HornControl对象在窗口关闭时被删除
+  connect(this, &QObject::destroyed, hornControl, &QObject::deleteLater);
 }
 
 // 刷新设备列表

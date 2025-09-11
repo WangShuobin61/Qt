@@ -57,11 +57,16 @@ set(PAGE_FILES
     src/page/index.h src/page/index.cpp
     src/page/manager.h src/page/manager.cpp
 )
+
+set(SPEECH_FILES
+    src/speech/horn_control.h src/speech/horn_control.cpp
+)
+
 # 使用变量组织后的文件列表
 qt_add_executable(AutoTurnstile
     WIN32 MACOSX_BUNDLE
     src/main.cpp 
-    ${RESOURCES} ${BASEWIN_FILES} ${CAMERA_FILES} ${GUI_FILES} ${MEMBER_FILES} ${NETWORK_FILES} ${PAGE_FILES}
+    ${RESOURCES} ${BASEWIN_FILES} ${CAMERA_FILES} ${GUI_FILES} ${MEMBER_FILES} ${NETWORK_FILES} ${PAGE_FILES} ${SPEECH_FILES}
 )
 
 # 包含头文件目录，这样编译器才能找到.h文件

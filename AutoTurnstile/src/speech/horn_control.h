@@ -1,0 +1,49 @@
+#ifndef HORNCONTROL_H
+#define HORNCONTROL_H
+
+#include <QObject>
+#include <QWidget>
+#include <QGridLayout>
+#include <QPushButton>
+#include <QLineEdit>
+#include <QGroupBox>
+#include <QDebug>
+#include <QMap>
+
+// 前向声明
+class Index;
+class turnstile;
+
+class HornControl : public QObject
+{
+    Q_OBJECT
+public:
+    explicit HornControl(Index *parent = nullptr);
+    ~HornControl();
+
+    // 创建UI界面的函数，只接收容器指针
+    void ui(QGroupBox *deviceControlContainer);
+    
+    // 关闭悬浮窗口的函数
+    void closeFloatingWindow();
+
+private:
+    QWidget *m_floatingWindow; // 悬浮窗口
+    QGridLayout *m_gridLayout; // 网格布局
+    QLineEdit *m_textInput;    // 文本输入框
+    Index *m_parentIndex;      // 指向Index的指针，用于获取选中设备
+    
+    // 按钮点击槽函数
+    void onOpenHornClicked();
+    void onCloseHornClicked();
+    void onStartIntercomClicked();
+    void onStopIntercomClicked();
+    void onLoopPlayClicked();
+    void onStopLoopClicked();
+    void onBackClicked();
+
+signals:
+
+};
+
+#endif // HORNCONTROL_H
