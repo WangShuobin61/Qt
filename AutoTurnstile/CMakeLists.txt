@@ -56,6 +56,7 @@ set(PAGE_FILES
     src/page/widget.h src/page/widget.cpp src/page/widget.ui
     src/page/index.h src/page/index.cpp
     src/page/manager.h src/page/manager.cpp
+    src/page/control_records.h src/page/control_records.cpp
 )
 
 set(SPEECH_FILES

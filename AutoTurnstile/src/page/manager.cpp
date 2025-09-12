@@ -6,6 +6,7 @@
 #include "map.h"
 #include "turnstile.h"
 #include "controllog.h"
+#include "control_records.h"
 #include <QDebug>
 
 Manager::Manager(QWidget *parent)
@@ -133,7 +134,7 @@ void Manager::setupUI()
     contentLayout->addWidget(leftContainer, 1); // 占10%宽度
 
     // 右侧容器（占90%）
-    QWidget *rightContainer = new QWidget(contentContainer);
+    rightContainer = new QWidget(contentContainer);
     QVBoxLayout *rightLayout = new QVBoxLayout(rightContainer);
     rightLayout->setSpacing(10);
     rightLayout->setContentsMargins(0, 0, 0, 0);
@@ -374,6 +375,18 @@ bool Manager::eventFilter(QObject *obj, QEvent *event)
         if (QLabel *label = qobject_cast<QLabel*>(obj)) {
             if (menuItems.contains(label)) {
                 qDebug() << label->text() << "菜单项被点击";
+                
+                // 处理管控记录菜单项点击
+                if (label->text() == "管控记录") {
+                    ControlRecords *controlRecords = new ControlRecords(this);
+                    controlRecords->showControlRecordsWindow(rightContainer);
+                    // 将controlRecords对象设置为窗口的子对象，确保内存管理
+                    controlRecords->setParent(this);
+                }
+                // 处理导出菜单项点击
+                else if (label->text() == "关于") {
+                    QMessageBox::information(nullptr, "关于", "智能闸机综合管控平台：\n版本：V1.6.0_Bata\n开发：北京精艺维卓科技有限公司    \n日期：2025-09-14");
+                }
                 return true;
             }
         }

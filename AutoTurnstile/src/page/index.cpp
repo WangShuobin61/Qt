@@ -721,7 +721,7 @@ void Index::onOpenAllClicked() {
 
 void Index::onOpenLightClicked() { 
   qDebug() << "打开灯光按钮被点击";
-  ControlLog::writeLog("[admin]", "打开灯光按钮被点击", 1);
+  //ControlLog::writeLog("[admin]", "打开灯光按钮被点击", 1);
   networker net;
   
   for (turnstile *device : selectedDevices.values()) {
@@ -879,8 +879,12 @@ void Index::refreshDeviceList() {
       if (!ts->isLightClosed()) { statusSymbols += "💡"; } 
       else { statusSymbols += "⚫️"; }
       // 喇叭状态判断：speakerStatus()返回值大于等于1表示喇叭开启，0表示关闭
-      if (ts->speakerStatus().toInt() == 1) { statusSymbols += "🔈"; } 
-      else if (ts->speakerStatus().toInt() >= 2) {statusSymbols += "🔃";}
+      //if (ts->speakerStatus().toInt() == 1) { statusSymbols += "🔈"; } 
+      if (ts->speakerStatus().toInt() == 99) {statusSymbols += "🎙️";}
+      else if (ts->speakerStatus().toInt() >= 1 && ts->speakerStatus().toInt() <= 9) {
+          int statusNum = ts->speakerStatus().toInt();
+          statusSymbols += "[🔃" + QString::number(statusNum)+ "]";
+      }
       else { statusSymbols += "🔇"; }
       
       // 创建带状态符号的复选框文本

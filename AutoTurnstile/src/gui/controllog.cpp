@@ -14,8 +14,10 @@ void ControlLog::writeLog(const QString &writer, const QString &content, int imp
     // 创建log目录（如果不存在）
     QDir logDir("log");
     if (!logDir.exists()) { logDir.mkpath("."); }
-    // 准备文件路径
-    QString filePath = "log/log.txt";
+    // 获取当前日期并格式化，用于日志文件名
+    QString currentDate = QDateTime::currentDateTime().toString("yyyy_MM_dd");
+    // 准备文件路径，格式为：log/日期_log.txt
+    QString filePath = QString("log/%1_log.txt").arg(currentDate);
     QFile file(filePath);
     // 以追加模式打开文件，如果不存在则创建
     if (!file.open(QIODevice::Append | QIODevice::Text)) { return; }
@@ -30,8 +32,11 @@ void ControlLog::writeLog(const QString &writer, const QString &content, int imp
     file.close();
 }
 
-QStringList ControlLog::readLog(int lastLines) {
-    QString filePath = "log/log.txt";
+QStringList ControlLog::readLog(int lastLines, const QString &date) {
+    // 确定要读取的日期，如果未提供则使用当前日期
+    QString targetDate = date.isEmpty() ? QDateTime::currentDateTime().toString("yyyy_MM_dd") : date;
+    // 构建文件路径
+    QString filePath = QString("log/%1_log.txt").arg(targetDate);
     QFile file(filePath);
     if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) { return QStringList(); }
     QTextStream in(&file);
@@ -42,10 +47,13 @@ QStringList ControlLog::readLog(int lastLines) {
     return lines.mid(startIndex);
 }
 
-// 修剪日志文件，保留最后maxLines行，登录时调用
+// 修剪日志文件，保留最后maxLines行，登录时调用（已经移除）
 void ControlLog::trimLog(int maxLines) {
     QMutexLocker locker(&mutex);
-    QString filePath = "log/log.txt";
+    // 获取当前日期并格式化
+    QString currentDate = QDateTime::currentDateTime().toString("yyyy_MM_dd");
+    // 构建文件路径
+    QString filePath = QString("log/%1_log.txt").arg(currentDate);
     QFile file(filePath);
     // 检查文件是否存在
     if (!file.exists()) { return; }

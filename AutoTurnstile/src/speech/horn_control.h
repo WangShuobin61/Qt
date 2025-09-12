@@ -28,7 +28,7 @@ public:
     void closeFloatingWindow();
 
 private:
-    QWidget *m_floatingWindow; // 悬浮窗口
+    QGroupBox *m_floatingWindow; // 悬浮窗口（语音控制容器）
     QGridLayout *m_gridLayout; // 网格布局
     QLineEdit *m_textInput;    // 文本输入框
     Index *m_parentIndex;      // 指向Index的指针，用于获取选中设备

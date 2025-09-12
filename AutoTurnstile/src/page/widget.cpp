@@ -444,7 +444,6 @@ void Widget::onLoginButtonClicked()
     if (username == "admin" && hashPassword(password) == storedHash) {
         qDebug() << "登录成功";
         ControlLog::writeLog("[admin]", "密码登录成功", 0);
-        ControlLog::trimLog(1000);
         Index *indexWindow = new Index();
         indexWindow->show();
         close();
@@ -470,8 +469,6 @@ void Widget::onLoginButtonClicked()
 void Widget::onCancelButtonClicked()
 {
     qDebug() << "取消按钮被点击";
-    // bool ret = HASCamera::GetInstance()->login("192.168.1.65", 8000,"admin", "BJjywz12.3");
-    // if (ret) { qDebug() << "摄像头登录成功";} else {qDebug() << "摄像头登录失败";  }
     usernameEdit->clear();
     passwordEdit->clear();
 }

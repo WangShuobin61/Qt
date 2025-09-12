@@ -4,12 +4,15 @@
 #include <QMutexLocker>
 #include <QDebug>
 
+// 构造函数
 LoopThread::LoopThread(QObject *parent) : QThread(parent), m_running(false) {}
 
+// 析构函数
 LoopThread::~LoopThread() {
     stopThread();
 }
 
+// 启动线程
 void LoopThread::startThread() {
     QMutexLocker locker(&m_mutex);
     m_running = true;

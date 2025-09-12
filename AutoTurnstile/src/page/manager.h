@@ -48,6 +48,7 @@ private:
     QLineEdit *deviceName;
     QLineEdit *geoLocation;
     QLineEdit *deviceIP;
+    QWidget *rightContainer; // 右侧容器，用于显示内容
     QSpinBox *devicePort;
     QLineEdit *videoIP;
     QSpinBox *videoPort;

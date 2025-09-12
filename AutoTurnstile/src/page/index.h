@@ -112,6 +112,8 @@ public:
     void updatePieChart(int close, int open);
     void setEnterCar(const QString &enterCar);
     const QMap<QString, turnstile*>& getSelectedDevices() const { return selectedDevices; }
+    // 刷新设备列表显示的函数
+    void refreshDeviceList();
 
 private slots:
     void onManagerButtonClicked();
@@ -128,11 +130,6 @@ private slots:
     void onDeviceCheckboxChanged(int state);       // 设备复选框状态改变槽函数
     void onLogUpdated(const QStringList &logLines);// 控制日志更新槽函数
     void onRefreshVideoClicked();                  // 刷新视频按钮点击槽函数
-    
-private:
-    // 刷新设备列表显示的函数
-    void refreshDeviceList();
-
 };
 
 #endif // INDEX_H
