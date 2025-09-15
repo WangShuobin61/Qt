@@ -95,10 +95,10 @@ void Weather::setWeatherInfo(const QString &temp, const QString &humidity,
     //m_weatherInfo->setText("天气：" + weather);
     m_temperatureInfo->setText("温度：" + temp + "°C");
     m_humidityInfo->setText("湿度：" + humidity + "%");
-    m_windInfo->setText("风速：" + wind + " m/s");
+    m_windInfo->setText("风速：" + wind);
     m_windDirectionInfo->setText("风向：" + windDirection);
-    m_visibilityInfo->setText("能见度：" + visibility + " 米");
-    m_rainfallInfo->setText("降雨量：" + rainfall + " mm");
+    m_visibilityInfo->setText("能见度：" + visibility);
+    m_rainfallInfo->setText("降雨量：" + rainfall);
     m_gateStatusInfo->setText("闸门状态：" + gateStatus);
     m_lightStatusInfo->setText("灯光状态：" + lightStatus);
 

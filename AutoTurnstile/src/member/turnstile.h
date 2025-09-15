@@ -128,7 +128,7 @@ private:
     double rainfall_;       // 降雨量信息
     QString gateStatus_;     // 门状态信息
     QString lightStatus_;    // 灯状态信息
-    int speakerStatus_;    // 喇叭状态信息
+    QString speakerStatus_;    // 喇叭状态信息
     int enterCar_;       // 进入车流量信息
     QDateTime logTime_;      // 日志时间信息
     

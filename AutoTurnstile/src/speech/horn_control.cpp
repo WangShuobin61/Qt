@@ -204,7 +204,7 @@ void HornControl::onOpenHornClicked()
                                   -1.0,            // rainfall不更新
                                   "__NO_CHANGE__", // gate_status不更新
                                   "__NO_CHANGE__", // light_status不更新
-                                  "1",             // 只更新speaker_status为"1"（开启喇叭）
+                                  "talk",          // 只更新speaker_status为"1"（开启喇叭）
                                   -1,              // enter_car不更新
                                   "__NO_CHANGE__"  // log_time不更新
                                  );
@@ -283,7 +283,7 @@ void HornControl::onCloseHornClicked()
                                   -1.0,            // rainfall不更新
                                   "__NO_CHANGE__", // gate_status不更新
                                   "__NO_CHANGE__", // light_status不更新
-                                  "0",             // 只更新speaker_status为"0"（关闭喇叭）
+                                  "off",             // 只更新speaker_status为"0"（关闭喇叭）
                                   -1,              // enter_car不更新
                                   "__NO_CHANGE__"  // log_time不更新
                                  );
@@ -362,7 +362,7 @@ void HornControl::onStartIntercomClicked()
                                   -1.0,            // rainfall不更新
                                   "__NO_CHANGE__", // gate_status不更新
                                   "__NO_CHANGE__", // light_status不更新
-                                  "99",             // 只更新speaker_status为"99"（开启对讲）
+                                  "talk",          // 只更新speaker_status为"talk"（开启对讲）
                                   -1,              // enter_car不更新
                                   "__NO_CHANGE__"  // log_time不更新
                                  );
@@ -473,8 +473,6 @@ void HornControl::onLoopPlayClicked() {
       }
       if (db.initDatabase()) {
         // 只更新speaker_status字段，其他字段保持不变
-        // 从文件名中提取数字作为speaker_status的值
-        QString status = text.split(".").first(); // 获取不带.mp3的部分
         db.updateSensorInfo(device->deviceCode(),
                             "__NO_CHANGE__", // weather不更新
                             -999.0,          // temperature不更新
@@ -485,7 +483,7 @@ void HornControl::onLoopPlayClicked() {
                             -1.0,            // rainfall不更新
                             "__NO_CHANGE__", // gate_status不更新
                             "__NO_CHANGE__", // light_status不更新
-                            status, // 只更新speaker_status为用户输入的数字
+                            text, // 只更新speaker_status为用户输入的数字
                             -1,     // enter_car不更新
                             "__NO_CHANGE__" // log_time不更新
         );

@@ -5,6 +5,8 @@
 #include <QGroupBox>
 #include <QWidget>
 #include <QTableWidget>
+#include <QMainWindow>
+#include <QGuiApplication>
 
 class Manager;
 
@@ -23,6 +25,7 @@ public:
 
 private:
     QGroupBox *m_floatingWindow; // 悬浮窗口
+    QMainWindow *m_previewWindow;  // 日志预览窗口
     Manager *m_parentManager;    // 父窗口指针
     QTableWidget *m_recordTable; // 记录表格指针
     
@@ -30,6 +33,8 @@ private:
     void refreshTableContent();
     // 获取文件行数
     int getFileLineCount(const QString &filePath);
+    // 显示日志预览窗口
+    void showLogPreviewWindow(QWidget *container, const QString &fileName, const QString &date);
 };
 
 #endif // CONTROL_RECORDS_H

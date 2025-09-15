@@ -26,12 +26,12 @@ turnstile::turnstile()
       temperature_(0.0),
       humidity_(0.0),
       windSpeed_(0.0),
-      windDirection_(""),
+      windDirection_("off"),
       visibility_(0),
       rainfall_(0.0),
-      gateStatus_(""),
-      lightStatus_(""),
-      speakerStatus_(0),
+      gateStatus_("off"),
+      lightStatus_("off"),
+      speakerStatus_("off"),
       enterCar_(0),
       logTime_(QDateTime::currentDateTime()) {}
 
@@ -208,10 +208,10 @@ void turnstile::setTemperature(double temperature) {
  * @return 如果状态为"关闭"返回true，否则返回false
  */
 bool turnstile::isClosed() const {
-    return gateStatus_ == "0";
+    return gateStatus_ == "off";
 }
 bool turnstile::isLightClosed() const {
-    return lightStatus_ == "0";
+    return lightStatus_ == "off";
 }     // 灯是否关闭
 
 // ================= 湿度信息访问方法 =================
@@ -339,7 +339,7 @@ void turnstile::setLightStatus(const QString &lightStatus) {
  * @return 喇叭状态信息字符串
  */
 QString turnstile::speakerStatus() const {
-    return QString::number(speakerStatus_);
+    return speakerStatus_;
 }
 
 /**
@@ -347,7 +347,7 @@ QString turnstile::speakerStatus() const {
  * @param speakerStatus 喇叭状态信息字符串
  */
 void turnstile::setSpeakerStatus(const QString &speakerStatus) {
-    speakerStatus_ = speakerStatus.toInt();
+    speakerStatus_ = speakerStatus;
 }
 
 // ================= 进入车信息访问方法 =================
@@ -424,11 +424,7 @@ QMap<QString, turnstile*> turnstile::loadFromDatabase() {
             ts->setLogTime(QDateTime::fromString(device[20], "yyyy-MM-dd hh:mm:ss"));// 录入时间
             
             instances_.insert("t_" + device[0], ts);
-            //类的对象传递到map
-            getGlobalMap().addMarker_ts(*ts);
-            //qDebug() << "闸机编码:" << ts->deviceCode() << ", 名称:" << ts->deviceName() << ", 状态:" << ts->gateStatus() << ", 温度:" << ts->temperature() << ", 湿度:" << ts->humidity() << ", 风速:" << ts->windSpeed() << ", 车流量:" << ts->enterCar();
         }
-       
     }
     return instances_;
 }
@@ -438,6 +434,7 @@ QDateTime turnstile::creationTime() const {
     return creationTime_;
 }
 
+// 设置创建时间方法实现
 void turnstile::setCreationTime(const QDateTime &time) {
     creationTime_ = time;
 }

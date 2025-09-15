@@ -52,10 +52,10 @@ Index::DeviceInfo Index::getDeviceInfoByID(const QString &deviceID) {
   info.creationTime = device ? device->creationTime().toString("yyyy-MM-dd hh:mm:ss") : "未知时间";
   info.temperature = device ? (device->temperature().isEmpty() ? "(获取失败)" : (device->temperature() == "0" ? "(无数据)" : device->temperature())) : "(获取失败)";
   info.humidity = device ? (device->humidity().isEmpty() ? "(获取失败)" : (device->humidity() == "0" ? "(无数据)" : device->humidity())) : "(无数据)";
-  info.windSpeed = device && !device->windSpeed().isEmpty() ? device->windSpeed() : "(无数据)";
-  info.windDirection = device && !device->windDirection().isEmpty() ? device->windDirection() : "(无数据)";
-  info.visibility = device ? (device->visibility().isEmpty() ? "获取失败" : (device->visibility() == "0" ? "(无数据)" : device->visibility())) : "(无数据)";
-  info.rainfall = device && !device->rainfall().isEmpty() ? device->rainfall() : "(无数据)";
+  info.windSpeed = "(无数据)";
+  info.windDirection = "(无数据)";
+  info.visibility = "(无数据)";
+  info.rainfall = "(无数据)";
   info.gateStatus = device && !device->gateStatus().isEmpty() ? device->gateStatus() : "(无数据)";
   info.lightStatus = device && !device->lightStatus().isEmpty() ? device->lightStatus() : "(无数据)";
   info.speakerStatus = device && !device->speakerStatus().isEmpty() ? device->speakerStatus() : "(无数据)";
@@ -746,7 +746,7 @@ void Index::onOpenLightClicked() {
                           -1,              // visibility不更新
                           -1.0,            // rainfall不更新
                           "__NO_CHANGE__", // gate_status不更新
-                          "1",             // 只更新light_status为"1"（打开灯光）
+                          "on",             // 只更新light_status为"1"（打开灯光）
                           "__NO_CHANGE__", // speaker_status不更新
                           -1,              // enter_car不更新
                           "__NO_CHANGE__"  // log_time不更新
@@ -796,7 +796,7 @@ void Index::onCloseLightClicked() {
                           -1,              // visibility不更新
                           -1.0,            // rainfall不更新
                           "__NO_CHANGE__", // gate_status不更新
-                          "0",             // 只更新light_status为"0"（关闭灯光）
+                          "off",             // 只更新light_status为"0"（关闭灯光）
                           "__NO_CHANGE__", // speaker_status不更新
                           -1,              // enter_car不更新
                           "__NO_CHANGE__"  // log_time不更新
@@ -880,12 +880,10 @@ void Index::refreshDeviceList() {
       else { statusSymbols += "⚫️"; }
       // 喇叭状态判断：speakerStatus()返回值大于等于1表示喇叭开启，0表示关闭
       //if (ts->speakerStatus().toInt() == 1) { statusSymbols += "🔈"; } 
-      if (ts->speakerStatus().toInt() == 99) {statusSymbols += "🎙️";}
-      else if (ts->speakerStatus().toInt() >= 1 && ts->speakerStatus().toInt() <= 9) {
-          int statusNum = ts->speakerStatus().toInt();
-          statusSymbols += "[🔃" + QString::number(statusNum)+ "]";
-      }
-      else { statusSymbols += "🔇"; }
+      if (ts->speakerStatus() == "talk") {statusSymbols += "🎙️";}
+      else if (ts->speakerStatus().endsWith(".mp3")) { statusSymbols += "🔃" + ts->speakerStatus() + "🔃"; } 
+      else if (ts->speakerStatus() == "off") { statusSymbols += "🔇"; }
+      else { statusSymbols += "[❎error]"; }
       
       // 创建带状态符号的复选框文本
       QString checkboxText = QString("%1%2/%3").arg(statusSymbols).arg(ts->deviceCode()).arg(ts->deviceName());

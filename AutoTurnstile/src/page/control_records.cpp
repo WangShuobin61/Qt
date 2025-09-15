@@ -1,5 +1,6 @@
 #include "control_records.h"
 #include "manager.h"
+#include "controllog.h"
 #include <QCoreApplication>
 #include <QDateTime>
 #include <QDebug>
@@ -12,14 +13,17 @@
 #include <QLabel>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QScrollArea>
 #include <QSortFilterProxyModel>
 #include <QTableWidget>
+#include <QTextBrowser>
 #include <QTextStream>
 #include <QVBoxLayout>
+#include <QFileDialog>
 
 ControlRecords::ControlRecords(Manager *parent)
-    : QObject(parent), m_floatingWindow(nullptr), m_parentManager(parent),
-      m_recordTable(nullptr) {}
+    : QObject(parent), m_floatingWindow(nullptr), m_previewWindow(nullptr),
+      m_parentManager(parent), m_recordTable(nullptr) {}
 
 ControlRecords::~ControlRecords() { closeControlRecordsWindow(); }
 
@@ -210,9 +214,10 @@ void ControlRecords::refreshTableContent() {
         "QPushButton:hover { background-color: #2563eb; }");
     connect(previewBtn, &QPushButton::clicked, [=]() {
       qDebug() << "预览文件：" << fileName;
-      // 预览功能实现
-      QMessageBox::information(nullptr, "预览",
-                               "文件预览功能待实现：" + fileName);
+      // 从文件名中提取日期部分 (YYYY_MM_DD)
+      QString dateStr = fileName.left(10);
+      // 显示日志预览窗口 - 使用浮动窗口的父窗口作为容器
+      showLogPreviewWindow(m_floatingWindow->parentWidget(), fileName, dateStr);
     });
 
     // 删除按钮
@@ -251,9 +256,85 @@ void ControlRecords::refreshTableContent() {
         "QPushButton:hover { background-color: #059669; }");
     connect(exportBtn, &QPushButton::clicked, [=]() {
       qDebug() << "导出文件：" << fileName;
-      // 导出功能实现
-      QMessageBox::information(nullptr, "导出",
-                               "文件导出功能待实现：" + fileName);
+      
+      // 让用户选择保存位置和文件名
+      QString defaultFileName = QFileInfo(fileName).baseName() + ".csv";
+      QString saveFileName = QFileDialog::getSaveFileName(
+          nullptr, "导出为CSV (Excel兼容)", QDir::currentPath() + "/" + defaultFileName, "CSV文件 (*.csv);;所有文件 (*.*)");
+      
+      if (saveFileName.isEmpty()) {
+        return; // 用户取消导出
+      }
+      
+      // 读取并解析日志文件
+      QString appDir = QCoreApplication::applicationDirPath();
+      QString logDirPath = appDir + "/log";
+      QString fullLogFilePath = logDirPath + "/" + fileName;
+      QFile logFile(fullLogFilePath);
+      if (!logFile.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        QMessageBox::warning(nullptr, "错误", "无法打开日志文件：" + logFile.errorString());
+        return;
+      }
+      
+      // 创建CSV文件
+      QFile csvFile(saveFileName);
+      if (!csvFile.open(QIODevice::WriteOnly | QIODevice::Text)) {
+        QMessageBox::warning(nullptr, "错误", "无法创建CSV文件：" + csvFile.errorString());
+        logFile.close();
+        return;
+      }
+      
+      // 写入CSV文件头
+      QTextStream out(&csvFile);
+      // 在Qt6中使用新的编码设置方法
+      out.setEncoding(QStringConverter::Utf8);
+      // 写入BOM以确保Excel正确识别UTF-8编码
+      //out << "\xEF\xBB\xBF";
+      // 写入表头
+      out << "序号,时间,执行者,记录,消息等级" << "\n";
+      
+      QTextStream in(&logFile);
+      QString line;
+      int row = 1; // 序号从1开始
+      
+      QRegularExpression logRegex(R"(^\[(.*?)\]<([^/]+)/(\d+)>: (.*)$)");
+      
+      while (!in.atEnd()) {
+        line = in.readLine();
+        QRegularExpressionMatch match = logRegex.match(line);
+        if (match.hasMatch()) {
+          QString time = match.captured(1);
+          QString executor = match.captured(2);
+          QString level = match.captured(3);
+          QString message = match.captured(4);
+          
+          // 处理CSV中的特殊字符（转义逗号、引号和换行符）
+          auto escapeCSV = [](const QString& text) -> QString {
+            QString escaped = text;
+            escaped.replace('"', QString("\\""\\""")); // 双引号转义为两个双引号
+            // 如果包含逗号、引号或换行符，则用双引号包围
+            if (escaped.contains(',') || escaped.contains('"') || escaped.contains('\n') || escaped.contains('\r')) {
+              escaped = '"' + escaped + '"';
+            }
+            return escaped;
+          };
+          
+          // 写入数据到CSV文件
+          out << row << "," 
+              << escapeCSV(time) << "," 
+              << escapeCSV(executor) << "," 
+              << escapeCSV(message) << "," 
+              << escapeCSV(level) << "\n";
+          
+          row++;
+        }
+      }
+      
+      // 关闭文件
+      csvFile.close();
+      logFile.close();
+      
+      QMessageBox::information(nullptr, "导出成功", "日志已成功导出到CSV文件（可用Excel打开）：" + saveFileName);
     });
 
     // 添加按钮到布局
@@ -296,4 +377,143 @@ int ControlRecords::getFileLineCount(const QString &filePath) {
 
   file.close();
   return lineCount;
+}
+
+void ControlRecords::showLogPreviewWindow(QWidget *container, const QString &fileName, const QString &date) {
+  // 创建预览窗口
+  if (m_previewWindow) {
+    m_previewWindow->deleteLater();
+  }
+  
+  // 使用QMainWindow替代QGroupBox以获得完整窗口功能
+  // 设置父窗口为nullptr，使预览窗口不随父窗口关闭而关闭
+  m_previewWindow = new QMainWindow(nullptr);
+  m_previewWindow->setWindowTitle("日志预览 - " + fileName);
+  // 设置窗口标志，允许最小化、最大化、关闭按钮，并显示在任务栏上
+  m_previewWindow->setWindowFlags(Qt::Window | Qt::WindowMinimizeButtonHint | Qt::WindowMaximizeButtonHint | Qt::WindowCloseButtonHint | Qt::WindowSystemMenuHint | Qt::WindowTitleHint);
+  // 优化样式表，文本框外的部分改为蓝色
+  m_previewWindow->setStyleSheet(
+      "QMainWindow { "
+      "  background-color: rgba(36, 74, 143, 1); "  /* 蓝色背景 */
+      "  color: white; "
+      "}"
+      "QMenuBar, QToolBar { "
+      "  background-color: rgba(36, 74, 143, 1); "
+      "  color: white; "
+      "  border: none; "
+      "}"
+      "QStatusBar { "
+      "  background-color: rgba(36, 74, 143, 1); "
+      "  color: white; "
+      "  border-top: 1px solid #465691; "
+      "}");
+  m_previewWindow->setMinimumSize(700, 500);
+  
+  // 设置窗口位置 - 显示在屏幕中央
+  QRect screenGeometry = QGuiApplication::primaryScreen()->availableGeometry();
+  int x = (screenGeometry.width() - m_previewWindow->width()) / 2;
+  int y = (screenGeometry.height() - m_previewWindow->height()) / 2;
+  m_previewWindow->move(x, y);
+  
+  // 创建中心部件
+  QWidget *centralWidget = new QWidget(m_previewWindow);
+  m_previewWindow->setCentralWidget(centralWidget);
+  
+  // 创建布局
+  QVBoxLayout *mainLayout = new QVBoxLayout(centralWidget);
+  mainLayout->setSpacing(10);
+  mainLayout->setContentsMargins(10, 10, 10, 10);
+  
+  // 创建文本浏览器显示日志内容
+  QTextBrowser *logBrowser = new QTextBrowser(m_previewWindow);
+  // 优化文本浏览器样式
+  logBrowser->setStyleSheet(
+      "QTextBrowser {"
+      "  background-color: #252525;"
+      "  color: white;"
+      "  border: none;"
+      "  border-radius: 4px;"
+      "  padding: 10px;"
+      "  font-family: 'Microsoft YaHei', 'SimHei', Arial, sans-serif;"
+      "  font-size: 10.5pt;"
+      "  line-height: 1.5;"
+      "}"
+      "QScrollBar:vertical {"
+      "  width: 10px;"
+      "  background-color: #1a1a1a;"
+      "  margin: 0px 0px 0px 0px;"
+      "}"
+      "QScrollBar::handle:vertical {"
+      "  background-color: #555555;"
+      "  border-radius: 5px;"
+      "  min-height: 30px;"
+      "}"
+      "QScrollBar::handle:vertical:hover {"
+      "  background-color: #666666;"
+      "}");
+  logBrowser->setReadOnly(true);
+  logBrowser->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+  
+  // 获取文件完整路径
+  QString appDir = QCoreApplication::applicationDirPath();
+  QString logDirPath = appDir + "/log";
+  QString filePath = logDirPath + "/" + fileName;
+  
+  // 获取文件行数
+  int lineCount = getFileLineCount(filePath);
+  
+  // 读取日志内容
+  QStringList logLines = ControlLog::readLog(lineCount, date);
+  
+  // 格式化日志内容为HTML
+  QStringList formattedLines;
+  QRegularExpression regex(R"(^\[(.*?)\]<([^/]+)/(\d+)>: (.*)$)");
+  foreach (const QString &line, logLines) {
+      QRegularExpressionMatch match = regex.match(line);
+      if (match.hasMatch()) {
+          QString time = match.captured(1);
+          QString executor = match.captured(2);
+          // 添加执行者文本替换逻辑
+          if (executor == "system") {
+              executor = "系统";
+          } else if (executor == "[admin]") {
+              executor = "用户";
+          }
+          QString priority = match.captured(3);
+          QString message = match.captured(4);
+          QString color;
+          if (priority == "0")
+              color = " #FFFFFF";
+          else if (priority == "1")
+              color = "rgb(224, 150, 53)";
+          else if (priority == "2")
+              color = " #FF4500";
+          else
+              color = "#FFFFFF"; // 默认白色
+
+          QString html = QString("<span style='color:rgb(201, 243, 11)'>[%1]</span><span "
+                               "style='color: #87CEEB'>&lt;%2&gt;</span>: <span "
+                               "style='color:%3'>%4</span>")
+                           .arg(time)
+                           .arg(executor)
+                           .arg(color)
+                           .arg(message);
+          formattedLines << html;
+      } else {
+          formattedLines << line;
+      }
+  }
+  
+  // 设置HTML内容到文本浏览器
+  logBrowser->setHtml(formattedLines.join("<br>"));
+  
+  mainLayout->addWidget(logBrowser, 1); // 文本浏览器占主要空间
+  
+  // 显示窗口
+  m_previewWindow->show();
+  
+  // 窗口关闭时设置m_previewWindow为nullptr
+  connect(m_previewWindow, &QObject::destroyed, this, [=]() {
+    m_previewWindow = nullptr;
+  });
 }
