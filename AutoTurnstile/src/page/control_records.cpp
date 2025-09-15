@@ -20,6 +20,7 @@
 #include <QTextStream>
 #include <QVBoxLayout>
 #include <QFileDialog>
+#include <QStringConverter>
 
 ControlRecords::ControlRecords(Manager *parent)
     : QObject(parent), m_floatingWindow(nullptr), m_previewWindow(nullptr),
@@ -255,87 +256,93 @@ void ControlRecords::refreshTableContent() {
         "padding: 4px 8px; border-radius: 3px; font-size: 12px; }"
         "QPushButton:hover { background-color: #059669; }");
     connect(exportBtn, &QPushButton::clicked, [=]() {
-      qDebug() << "导出文件：" << fileName;
-      
-      // 让用户选择保存位置和文件名
-      QString defaultFileName = QFileInfo(fileName).baseName() + ".csv";
-      QString saveFileName = QFileDialog::getSaveFileName(
-          nullptr, "导出为CSV (Excel兼容)", QDir::currentPath() + "/" + defaultFileName, "CSV文件 (*.csv);;所有文件 (*.*)");
-      
-      if (saveFileName.isEmpty()) {
-        return; // 用户取消导出
-      }
-      
-      // 读取并解析日志文件
-      QString appDir = QCoreApplication::applicationDirPath();
-      QString logDirPath = appDir + "/log";
-      QString fullLogFilePath = logDirPath + "/" + fileName;
-      QFile logFile(fullLogFilePath);
-      if (!logFile.open(QIODevice::ReadOnly | QIODevice::Text)) {
+    qDebug() << "导出文件：" << fileName;
+    
+    QString defaultFileName = QFileInfo(fileName).baseName() + ".csv";
+    QString saveFileName = QFileDialog::getSaveFileName(
+        nullptr, "导出为CSV (Excel兼容)", QDir::currentPath() + "/" + defaultFileName, 
+        "CSV文件 (*.csv);;所有文件 (*.*)");
+    
+    if (saveFileName.isEmpty()) {
+        return;
+    }
+    
+    QString appDir = QCoreApplication::applicationDirPath();
+    QString logDirPath = appDir + "/log";
+    QString fullLogFilePath = logDirPath + "/" + fileName;
+    QFile logFile(fullLogFilePath);
+    
+    // 明确指定日志文件的编码为UTF-8
+    if (!logFile.open(QIODevice::ReadOnly | QIODevice::Text)) {
         QMessageBox::warning(nullptr, "错误", "无法打开日志文件：" + logFile.errorString());
         return;
-      }
-      
-      // 创建CSV文件
-      QFile csvFile(saveFileName);
-      if (!csvFile.open(QIODevice::WriteOnly | QIODevice::Text)) {
+    }
+    
+    QFile csvFile(saveFileName);
+    if (!csvFile.open(QIODevice::WriteOnly | QIODevice::Text)) {
         QMessageBox::warning(nullptr, "错误", "无法创建CSV文件：" + csvFile.errorString());
         logFile.close();
         return;
-      }
-      
-      // 写入CSV文件头
-      QTextStream out(&csvFile);
-      // 在Qt6中使用新的编码设置方法
-      out.setEncoding(QStringConverter::Utf8);
-      // 写入BOM以确保Excel正确识别UTF-8编码
-      //out << "\xEF\xBB\xBF";
-      // 写入表头
-      out << "序号,时间,执行者,记录,消息等级" << "\n";
-      
-      QTextStream in(&logFile);
-      QString line;
-      int row = 1; // 序号从1开始
-      
-      QRegularExpression logRegex(R"(^\[(.*?)\]<([^/]+)/(\d+)>: (.*)$)");
-      
-      while (!in.atEnd()) {
+    }
+    
+    QTextStream out(&csvFile);
+    out.setEncoding(QStringConverter::Utf8);
+    out << "\xEF\xBB\xBF"; // UTF-8 BOM
+    
+    // 表头也进行显式UTF-8编码转换
+    QString header = QString::fromUtf8("序号,时间,执行者,记录,消息等级\n");
+    out << header;
+    
+    QTextStream in(&logFile);
+    in.setEncoding(QStringConverter::Utf8); // 确保输入也是UTF-8
+    
+    QString line;
+    int row = 1;
+    
+    QRegularExpression logRegex(R"(^\[(.*?)\]<([^/]+)/(\d+)>: (.*)$)");
+    
+    auto escapeCSV = [](const QString& text) -> QString {
+        if (text.isEmpty()) return text;
+        
+        // 先替换双引号为两个双引号
+        QString escaped = text;
+        escaped.replace("\"", "\"\"");
+        
+        // 如果包含特殊字符，用双引号包围
+        if (escaped.contains(',') || escaped.contains('"') || 
+            escaped.contains('\n') || escaped.contains('\r')) {
+            escaped = "\"" + escaped + "\"";
+        }
+        
+        return escaped;
+    };
+    
+    while (!in.atEnd()) {
         line = in.readLine();
         QRegularExpressionMatch match = logRegex.match(line);
         if (match.hasMatch()) {
-          QString time = match.captured(1);
-          QString executor = match.captured(2);
-          QString level = match.captured(3);
-          QString message = match.captured(4);
-          
-          // 处理CSV中的特殊字符（转义逗号、引号和换行符）
-          auto escapeCSV = [](const QString& text) -> QString {
-            QString escaped = text;
-            escaped.replace('"', QString("\\""\\""")); // 双引号转义为两个双引号
-            // 如果包含逗号、引号或换行符，则用双引号包围
-            if (escaped.contains(',') || escaped.contains('"') || escaped.contains('\n') || escaped.contains('\r')) {
-              escaped = '"' + escaped + '"';
-            }
-            return escaped;
-          };
-          
-          // 写入数据到CSV文件
-          out << row << "," 
-              << escapeCSV(time) << "," 
-              << escapeCSV(executor) << "," 
-              << escapeCSV(message) << "," 
-              << escapeCSV(level) << "\n";
-          
-          row++;
+            // 显式转换为UTF-8编码以确保中文正确显示
+            QString time = QString::fromUtf8(match.captured(1).toUtf8());
+            QString executor = QString::fromUtf8(match.captured(2).toUtf8());
+            QString level = QString::fromUtf8(match.captured(3).toUtf8());
+            QString message = QString::fromUtf8(match.captured(4).toUtf8());
+            
+            out << row << "," 
+                << escapeCSV(time) << "," 
+                << escapeCSV(executor) << "," 
+                << escapeCSV(message) << "," 
+                << escapeCSV(level) << "\n";
+            
+            row++;
         }
-      }
-      
-      // 关闭文件
-      csvFile.close();
-      logFile.close();
-      
-      QMessageBox::information(nullptr, "导出成功", "日志已成功导出到CSV文件（可用Excel打开）：" + saveFileName);
-    });
+    }
+    
+    csvFile.close();
+    logFile.close();
+    
+    QMessageBox::information(nullptr, "导出成功", 
+        "日志已成功导出到CSV文件（可用Excel打开）：" + saveFileName);
+});
 
     // 添加按钮到布局
     actionLayout->addWidget(previewBtn);

@@ -99,26 +99,47 @@ void ClientConnection::parseData()
         return;
     }
     
-    // 如果数据不为空且没有换行符，也尝试解析（处理单次发送的JSON数据）
-    if (!m_dataBuffer.isEmpty() && m_dataBuffer.indexOf('\n') == -1) {
-        if (!tryParseJson(m_dataBuffer)) {
-            qWarning() << "Invalid data from ：无效数据" << m_socket->peerAddress().toString() << ":" << m_dataBuffer;
-        }
-        m_dataBuffer.clear(); // 无论成功失败都清空缓冲区，避免重复解析
-        return;
-    }
-    
-    // 查找结束符（假设JSON之间用换行分隔）
-    int pos;
-    while ((pos = m_dataBuffer.indexOf('\n')) != -1) {
-        QByteArray chunk = m_dataBuffer.left(pos);
-        m_dataBuffer = m_dataBuffer.mid(pos + 1);
-        
-        if (!tryParseJson(chunk)) {
-            if (m_socket) {
-                qWarning() << "Invalid data from ：无效数据" << m_socket->peerAddress().toString() << ":" << chunk;
+    // 尝试解析整个缓冲区作为完整的JSON对象
+    if (!m_dataBuffer.isEmpty()) {
+        // 添加缓冲区大小检查，防止脏数据导致内存泄漏
+        const int MAX_BUFFER_SIZE = 1024 * 10; // 10KB
+        if (m_dataBuffer.size() > MAX_BUFFER_SIZE) {
+            qWarning() << "Buffer size exceeded maximum limit, cleaning up potential garbage data: 缓冲区大小超过限制，清理可能的脏数据";
+            
+            // 查找最后一个JSON对象的开始位置，如果存在则保留之后的数据
+            int lastStartPos = m_dataBuffer.lastIndexOf('{');
+            if (lastStartPos != -1 && lastStartPos < m_dataBuffer.size() - 10) { // 确保后面有足够的数据
+                qDebug() << "Keeping potential JSON data after position: 保留位置后的潜在JSON数据" << lastStartPos;
+                m_dataBuffer = m_dataBuffer.mid(lastStartPos);
             } else {
-                qWarning() << "Invalid data from unknown source: 来自未知源的无效数据" << chunk;
+                // 如果没有找到合理的JSON开始位置，清空整个缓冲区
+                qWarning() << "No valid JSON structure found, clearing entire buffer: 未找到有效的JSON结构，清空整个缓冲区";
+                m_dataBuffer.clear();
+                return;
+            }
+        }
+        
+        // 先尝试直接解析整个缓冲区
+        if (tryParseJson(m_dataBuffer)) {
+            m_dataBuffer.clear();
+            return;
+        }
+        
+        // 如果直接解析失败，我们需要找到完整的JSON对象
+        // 查找JSON对象的开始和结束位置
+        int startPos = m_dataBuffer.indexOf('{');
+        int endPos = m_dataBuffer.lastIndexOf('}');
+        
+        // 如果找到了完整的JSON对象（有开始和结束标记）
+        if (startPos != -1 && endPos != -1 && endPos > startPos) {
+            QByteArray jsonData = m_dataBuffer.mid(startPos, endPos - startPos + 1);
+            
+            if (tryParseJson(jsonData)) {
+                // 如果解析成功，移除已解析的部分
+                m_dataBuffer = m_dataBuffer.mid(endPos + 1);
+                
+                // 递归调用，继续解析剩余数据
+                parseData();
             }
         }
     }

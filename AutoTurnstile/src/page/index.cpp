@@ -925,7 +925,7 @@ void Index::onDeviceCheckboxChanged(int state) {
     // 更新最近选中的设备ID并刷新天气组件信息
     lastSelectedDeviceID = deviceId;
     qDebug() << "选中设备: " << deviceId;
-    ControlLog::writeLog("[admin]", "选中设备: " + deviceId, 0);
+    //ControlLog::writeLog("[admin]", "选中设备: " + deviceId, 0);
     DeviceInfo info = getDeviceInfoByID(lastSelectedDeviceID); // 根据设备ID获取设备信息
     setDeviceInfo(info.deviceName, info.deviceCode, info.videoAddress, info.remark, info.creationTime); // 更新设备基本信息
     setEnterCar(info.enterCar); // 更新进入车辆数
