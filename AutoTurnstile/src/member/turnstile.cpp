@@ -2,6 +2,7 @@
 #include "database.h"
 #include <QDebug>
 #include <qdebug.h>
+#include "controllog.h"
 
 /**
  * @brief 默认构造函数，初始化所有成员变量为安全默认值
@@ -407,18 +408,16 @@ QMap<QString, turnstile*> turnstile::loadFromDatabase() {
                 double yCoord = geo[0].toDouble();
                 double xCoord = geo[1].toDouble();
                 
-                // 输出调试信息，检查坐标值
-                qDebug() << "数据库加载设备：" << device[1] << "，原始坐标数据：" << device[2];
-                qDebug() << "解析后的坐标：y=" << yCoord << "，x=" << xCoord;
                 
                 // 检查坐标是否有效
                 if (yCoord != 0.0 || xCoord != 0.0) {
                     ts->setGeoLocation(yCoord, xCoord);
                 } else {
-                    qDebug() << "警告：设备" << device[1] << "的坐标为(0,0)，可能无效";
+                    ControlLog::writeLog(device[0] + "号闸机", "坐标为(0,0)，可能无效", 2);
                 }
             } else {
-                qDebug() << "警告：设备" << device[1] << "的坐标信息不完整：" << device[2];
+                ControlLog::writeLog(device[0] + "号闸机", "坐标信息不完整,请及时修改", 2);
+                
             }
             ts->setNetworkConfig(device[3], device[4].toUShort());// 网络配置
             ts->setVideoConfig(device[5], device[6].toUShort());// 视频配置

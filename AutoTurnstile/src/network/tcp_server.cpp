@@ -1,5 +1,6 @@
 #include "tcp_server.h"
 #include "t_client_connection.h"
+#include "controllog.h"
 #include <QTcpSocket>
 #include <QDebug>
 #include <QDateTime>
@@ -126,9 +127,16 @@ void TcpServer::handleSensorData(const QString& deviceCode, const QJsonObject& d
             QDateTime::currentDateTime().toString("yyyy-MM-dd HH:mm:ss")
         );
         
+        // 检查是否有错误信息
+        QString errorMsg = data["error"].toString();
+        if (!errorMsg.isEmpty()) {
+            ControlLog::writeLog(deviceCode + "号闸机", errorMsg, 2);
+        }
+        
         if (!success) {
             qWarning() << "数据库更新失败" << deviceCode;
         }
+        
     } catch (const std::exception& e) {
         qCritical() << "处理设备的传感器数据时发生异常" << deviceCode << ":" << e.what();
     } catch (...) {

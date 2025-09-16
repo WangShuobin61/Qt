@@ -97,29 +97,26 @@ Map::Map(QWidget *parent) : QGraphicsView(parent) {
                         deviceXCoords.append(x);
                         deviceYCoords.append(y);
                         
-                        qDebug() << "设备信息：ID=" << id << ", 名称=" << name << ", 坐标=(" << x << "," << y << ")";
+                        //qDebug() << "设备信息：ID=" << id << ", 名称=" << name << ", 坐标=(" << x << "," << y << ")";
                     }
                 }
             }
             
             // 使用for循环遍历数组，添加标点
-            qDebug() << "开始添加设备标记点，共" << deviceIds.size() << "个设备";
+            //qDebug() << "开始添加设备标记点，共" << deviceIds.size() << "个设备";
             for(int i = 0; i < deviceIds.size(); ++i) {
                 this->addMarker_ts_direct(deviceXCoords[i], deviceYCoords[i], deviceNames[i], QString::number(deviceIds[i]), false);
             }
             qDebug() << "已从数据库成功添加" << deviceIds.size() << "个设备标记点";
-        } else {
-            qDebug() << "数据库初始化失败，无法读取设备信息";
-        }
+        } 
     }
-    // 移除fitInView调用，让各页面自行控制地图缩放和中心点
     
     // 优化视图更新
     scene->update();
     
-    qDebug() << "地图初始化完成，当前标记点数量：" << markers.size();
-    qDebug() << "视图大小：" << this->size();
-    qDebug() << "视图可见区域：" << this->viewport()->rect();
+    // qDebug() << "地图初始化完成，当前标记点数量：" << markers.size();
+    // qDebug() << "视图大小：" << this->size();
+    // qDebug() << "视图可见区域：" << this->viewport()->rect();
 
 }
 
@@ -185,21 +182,14 @@ void Map::addMarker_ts_direct(double x, double y, const QString &deviceName, con
     if (QThread::currentThread() != QApplication::instance()->thread()) {
         qWarning() << "警告：addMarker_ts_direct方法应该在主线程中调用！";
     }
-    if (isTestMarker) {
-        qDebug() << "测试方法 - 尝试添加闸机标记点：" << deviceName << "(设备代码：" << deviceCode << ")";
-        qDebug() << "测试坐标：x=" << x << ", y=" << y;
-    } else {
-        qDebug() << "尝试添加闸机标记点：" << deviceName << "(设备代码：" << deviceCode << ")";
-        qDebug() << "坐标：x=" << x << ", y=" << y;
-    }
     
     // 检查坐标是否为有效值（不是0,0）
     if (x == 0.0 && y == 0.0) {
-        qDebug() << "警告：测试坐标为(0,0)，使用默认位置";
+        //qDebug() << "警告：测试坐标为(0,0)，使用默认位置";
         // 使用一个默认的非零位置
         x = scene->sceneRect().width() * 0.5; // 场景宽度的50%
         y = scene->sceneRect().height() * 0.5; // 场景高度的50%
-        qDebug() << "使用默认位置：x=" << x << ", y=" << y;
+        //qDebug() << "使用默认位置：x=" << x << ", y=" << y;
     }
     
     // 检查坐标是否在有效范围内，如果不在，调整到有效范围
@@ -209,15 +199,14 @@ void Map::addMarker_ts_direct(double x, double y, const QString &deviceName, con
     // 确保x在有效范围内
     if (x < 0 || x > sceneWidth) {
         x = qBound(0.0, x, sceneWidth);
-        qDebug() << "调整x坐标到有效范围：x=" << x;
+        //qDebug() << "调整x坐标到有效范围：x=" << x;
     }
     
     // 确保y在有效范围内
     if (y < 0 || y > sceneHeight) {
         y = qBound(0.0, y, sceneHeight);
-        qDebug() << "调整y坐标到有效范围：y=" << y;
+        //qDebug() << "调整y坐标到有效范围：y=" << y;
     }
-    
     
     // 创建一个非常大且醒目的标记点
     const int markerSize = 60;  // 比普通标记点更大，确保可见
@@ -244,13 +233,13 @@ void Map::addMarker_ts_direct(double x, double y, const QString &deviceName, con
     marker->setZValue(300);
     // 直接使用场景坐标设置标记点位置
     marker->setPos(x, y);
-    qDebug() << "测试方法 - 设置标记点位置：(" << x << "," << y << ")";
+    //qDebug() << "测试方法 - 设置标记点位置：(" << x << "," << y << ")";
     
     // 添加标记点到场景
     scene->addItem(marker);
     markers.append(marker);
     
-    qDebug() << "测试方法 - 标记点成功添加到场景，使用sceneToPixel转换后的位置";
+    //qDebug() << "测试方法 - 标记点成功添加到场景，使用sceneToPixel转换后的位置";
     
     // 创建标记点标签，仅显示设备ID
     QString labelText = isTestMarker ? "[测试] " + deviceCode : deviceCode;
@@ -266,14 +255,6 @@ void Map::addMarker_ts_direct(double x, double y, const QString &deviceName, con
     
     // 存储标记点和标签的对应关系
     markerLabelMap.append(qMakePair(marker, label));
-    
-    if (isTestMarker) {
-        qDebug() << "测试方法 - 成功添加闸机标记点：" << deviceName << "，坐标：(" << x << "," << y << ")";
-        qDebug() << "测试方法 - 当前场景中标记点数量：" << markers.size();
-    } else {
-        qDebug() << "成功添加闸机标记点：" << deviceName << "，坐标：(" << x << "," << y << ")";
-        qDebug() << "当前场景中标记点数量：" << markers.size();
-    }
     
     // 优化视图更新
     scene->update();
