@@ -1,4 +1,4 @@
-﻿cmake_minimum_required(VERSION 3.19)
+cmake_minimum_required(VERSION 3.19)
 project(AutoTurnstile LANGUAGES CXX)
 
 if(MSVC)
@@ -61,6 +61,7 @@ set(PAGE_FILES
 
 set(SPEECH_FILES
     src/speech/horn_control.h src/speech/horn_control.cpp
+    src/speech/audio_broadcaster.h src/speech/audio_broadcaster.cpp
 )
 
 # 使用变量组织后的文件列表
@@ -88,6 +89,7 @@ target_link_libraries(AutoTurnstile
         Qt6::Charts
         Qt6::Sql
         Qt6::Network
+        winmm.lib
 )
 
 # 安装目标

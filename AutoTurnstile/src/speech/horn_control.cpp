@@ -3,6 +3,7 @@
 #include <QTimer>
 #include "index.h"
 #include "turnstile.h"
+#include "audio_broadcaster.h"
 #include "../gui/controllog.h"
 #include "../network/networker.h"
 #include "../member/database.h"
@@ -10,13 +11,23 @@
 HornControl::HornControl(Index *parent) : QObject(parent), m_floatingWindow(nullptr),
     m_gridLayout(nullptr),
     m_textInput(nullptr),
-    m_parentIndex(parent)
+    m_parentIndex(parent),
+    m_audioBroadcaster(nullptr)
 {
+    // 初始化音频广播器
+    m_audioBroadcaster = new AudioBroadcaster(this);
 }
 
 HornControl::~HornControl()
 {
     closeFloatingWindow();
+    
+    // 释放音频广播器资源
+    if (m_audioBroadcaster) {
+        m_audioBroadcaster->stopBroadcasting();
+        delete m_audioBroadcaster;
+        m_audioBroadcaster = nullptr;
+    }
 }
 
 void HornControl::ui(QGroupBox *deviceControlContainer)
@@ -153,84 +164,7 @@ void HornControl::closeFloatingWindow()
     }
 }
 // 开启喇叭
-void HornControl::onOpenHornClicked()
-{
- if (!m_parentIndex) {
-        qDebug() << "开启喇叭按钮被点击，但父窗口指针为空";
-        ControlLog::writeLog("[admin]", "开启喇叭按钮被点击，但父窗口指针为空", 1);
-        return;
-    }
-    
-    // 获取选中设备
-    const QMap<QString, turnstile*>& selectedDevices = m_parentIndex->getSelectedDevices();
-    if (selectedDevices.isEmpty()) {
-        qDebug() << "开启喇叭按钮被点击，但没有选中任何设备";
-        ControlLog::writeLog("[admin]", "开启喇叭按钮被点击，但没有选中任何设备", 1);
-        return;
-    }
-    
-    qDebug() << "开启喇叭按钮被点击";
-    ControlLog::writeLog("[admin]", "开启喇叭按钮被点击", 1);
-    
-    // 创建networker实例
-    networker net;
-    
-    // 为每个选中的设备单独发送命令
-    for (auto it = selectedDevices.constBegin(); it != selectedDevices.constEnd(); ++it) {
-        const QString &deviceKey = it.key();
-        turnstile* device = it.value();
-        if (device) {
-            QString ip = device->deviceIP();
-            QString deviceCode = device->deviceCode();
-            QString deviceName = device->deviceName();
-            int port = device->devicePort();
-            
-            qDebug() << "开启喇叭按钮被点击，影响设备ip: " << ip 
-                     << "，设备编号: " << deviceCode 
-                     << "，设备名: " << deviceName;
-            
-            // 创建database实例
-            database db;
-            if(db.initDatabase()) {
-                // 只更新speaker_status字段，其他字段保持不变
-                // 关闭喇叭，设置为"0"
-                db.updateSensorInfo(device->deviceCode(),
-                                  "__NO_CHANGE__", // weather不更新
-                                  -999.0,          // temperature不更新
-                                  -1.0,            // humidity不更新
-                                  -1.0,            // wind_speed不更新
-                                  "__NO_CHANGE__", // wind_direction不更新
-                                  -1,              // visibility不更新
-                                  -1.0,            // rainfall不更新
-                                  "__NO_CHANGE__", // gate_status不更新
-                                  "__NO_CHANGE__", // light_status不更新
-                                  "talk",          // 只更新speaker_status为"1"（开启喇叭）
-                                  -1,              // enter_car不更新
-                                  "__NO_CHANGE__"  // log_time不更新
-                                 );
-            } else {
-                qDebug() << "数据库初始化失败，无法更新设备状态";
-            }
-            
-            // 连接信号槽接收异步结果
-            connect(&net, &networker::commandSent, this, [=](bool success, const QString &error) {
-                if (success) {
-                    qDebug() << "命令发送成功";
-                    ControlLog::writeLog("[admin]", "开启喇叭命令发送给设备: " + device->deviceCode() + " " + device->deviceName() + " 成功", 1);
-                } else {
-                    qDebug() << "命令发送失败:" << error;
-                    ControlLog::writeLog("[admin]", "开启喇叭命令发送给设备: " + device->deviceCode() + " " + device->deviceName() + " 失败", 1);
-                }
-            });
-            
-            // 发送命令（字节"E"表示开启喇叭）
-            net.sendCommand(ip, port, QByteArray("E"));
-            
-            ControlLog::writeLog("[admin]", "开启喇叭按钮被点击，影响设备编号: " + deviceCode + "，设备名: " + deviceName + "，设备ip: " + ip, 1);
-        }
-    }
-    m_parentIndex->refreshDeviceList();
-}
+void HornControl::onOpenHornClicked() { QMessageBox::information(nullptr, "关于喇叭", "请直接使用语音对讲功能或键入”1.mp3”启用循环"); }
 // 关闭喇叭
 void HornControl::onCloseHornClicked()
 {
@@ -303,7 +237,7 @@ void HornControl::onCloseHornClicked()
             });
             
             // 发送命令（字节"F"表示关闭喇叭）
-            net.sendCommand(ip, port, QByteArray("F"));
+            net.sendCommand(ip, port, QByteArray("F\n"));
             
             ControlLog::writeLog("[admin]", "关闭喇叭按钮被点击，影响设备编号: " + deviceCode + "，设备名: " + deviceName + "，设备ip: " + ip, 1);
         }
@@ -381,16 +315,41 @@ void HornControl::onStartIntercomClicked()
                 }
             });
             
-            // 发送命令（字节"F"表示关闭喇叭）
-            net.sendCommand(ip, port, QByteArray("F"));
+            // 发送命令（字节"G"表示开启对讲）
+            net.sendCommand(ip, port, QByteArray("G\n"));
             
             ControlLog::writeLog("[admin]", "开启对讲按钮被点击，影响设备编号: " + deviceCode + "，设备名: " + deviceName + "，设备ip: " + ip, 1);
         }
     }
+    
+    // 开始音频广播（UDP端口6650）
+    if (m_audioBroadcaster && !m_audioBroadcaster->isBroadcasting()) {
+        bool started = m_audioBroadcaster->startBroadcasting("255.255.255.255", 6650);
+        if (started) {
+            qDebug() << "音频广播已开始，UDP端口6650";
+            ControlLog::writeLog("[admin]", "音频广播已开始，UDP端口6650", 1);
+        } else {
+            qDebug() << "音频广播启动失败";
+            ControlLog::writeLog("[admin]", "音频广播启动失败", 2);
+        }
+    }
+    
     m_parentIndex->refreshDeviceList();
 }
 // 关闭对讲
-void HornControl::onStopIntercomClicked(){onCloseHornClicked();}
+void HornControl::onStopIntercomClicked()
+{
+    // 先调用关闭喇叭的函数
+    onCloseHornClicked();
+    
+    // 停止音频广播
+    if (m_audioBroadcaster && m_audioBroadcaster->isBroadcasting()) {
+        m_audioBroadcaster->stopBroadcasting();
+        qDebug() << "音频广播已停止";
+        ControlLog::writeLog("[admin]", "音频广播已停止", 1);
+    }
+}
+
 // 循环播放
 void HornControl::onLoopPlayClicked() {
   if (!m_parentIndex) {
@@ -491,7 +450,7 @@ void HornControl::onLoopPlayClicked() {
         qDebug() << "数据库初始化失败，无法更新设备状态";
       }
 
-      net.sendCommand(ip, port, QByteArray(text.toUtf8()));
+      net.sendCommand(ip, port, QByteArray(text.toUtf8() + "\n"));
 
       ControlLog::writeLog("[admin]",
                            "循环播放按钮被点击，影响设备编号: " + deviceCode +

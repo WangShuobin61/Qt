@@ -654,7 +654,7 @@ void Index::onOpenRampClicked() {
     if (m_floatingWindows) { 
         m_floatingWindows->addProgressBar(15, device->deviceName());}
     // 发送命令，传递设备信息作为额外参数
-    m_networker->sendCommand(ip, port, QByteArray("A"), device->deviceCode(), device->deviceName());
+    m_networker->sendCommand(ip, port, QByteArray("A\n"), device->deviceCode(), device->deviceName());
   }
 }
 
@@ -689,7 +689,7 @@ void Index::onCloseRampClicked() {
     if (m_floatingWindows) {
       m_floatingWindows->addProgressBar(15, device->deviceName());}
     // 发送命令，传递设备信息作为额外参数
-    m_networker->sendCommand(ip, port, QByteArray("B"), device->deviceCode(), device->deviceName());
+    m_networker->sendCommand(ip, port, QByteArray("B\n"), device->deviceCode(), device->deviceName());
     // 原if (success)逻辑已整合至信号槽处理中
   }
 }
@@ -766,7 +766,7 @@ void Index::onOpenLightClicked() {
         }
     });
     // 发送命令（无返回值）
-    net.sendCommand(ip, port, QByteArray("C"));
+    net.sendCommand(ip, port, QByteArray("C\n"));
     // 原if (success)逻辑已整合至信号槽处理中
   }
   refreshDeviceList();
@@ -816,7 +816,7 @@ void Index::onCloseLightClicked() {
         }
     });
     // 发送命令（无返回值）
-    net.sendCommand(ip, port, QByteArray("D"));
+    net.sendCommand(ip, port, QByteArray("D\n"));
     // 原if (success)逻辑已整合至信号槽处理中
   }
   refreshDeviceList();
