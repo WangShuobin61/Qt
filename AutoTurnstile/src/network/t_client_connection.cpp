@@ -179,8 +179,14 @@ bool ClientConnection::tryParseJson(const QByteArray &data)
     if (json.contains("deviceCode")) {
         deviceId = json["deviceCode"].toString();
     } else if (json.contains("device_code")) {
-        // 添加对device_code字段的支持
-        deviceId = json["device_code"].toString();
+        // 添加对device_code字段的支持，正确处理数字类型
+        if (json["device_code"].isDouble()) {
+            // 如果是数字类型，先获取数值再转换为字符串
+            deviceId = QString::number(json["device_code"].toDouble(), 'f', 0);
+        } else {
+            // 否则直接获取字符串
+            deviceId = json["device_code"].toString();
+        }
         qInfo() << "Using device_code as deviceCode: 使用device_code作为deviceCode" << deviceId;
     } else {
         qWarning() << "Missing required identifier fields (deviceCode/device_code) in data from ：数据中缺少必要的标识符字段" << peerAddress;

@@ -24,6 +24,9 @@ public:
 
     void addMarker_ts(const turnstile &ts);
     void addMarker(const QPointF &position);
+    
+    // 直接通过坐标添加闸机标记点的方法
+    void addMarker_ts_direct(double x, double y, const QString &deviceName, const QString &deviceCode, bool isTestMarker = true);
 
 protected:
     void wheelEvent(QWheelEvent *event) override;

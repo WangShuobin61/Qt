@@ -3,7 +3,6 @@
 #include <QTcpSocket>
 #include <QDebug>
 #include <QDateTime>
-#include "controllog.h"
 
 TcpServer::TcpServer(database* db, QObject *parent) 
     : QObject(parent), m_database(db)
@@ -126,10 +125,6 @@ void TcpServer::handleSensorData(const QString& deviceCode, const QJsonObject& d
             data["enter_car"].toInt(),
             QDateTime::currentDateTime().toString("yyyy-MM-dd HH:mm:ss")
         );
-        // 确保中文字符串正确编码
-        QString errorMsg = "错误：" + data["error"].toString();
-        ControlLog::writeLog(QString("[闸机设备：%1号]").arg(deviceCode), errorMsg, 2);
-       
         
         if (!success) {
             qWarning() << "数据库更新失败" << deviceCode;

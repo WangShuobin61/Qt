@@ -1,6 +1,5 @@
 #include "turnstile.h"
 #include "database.h"
-#include "map.h"
 #include <QDebug>
 #include <qdebug.h>
 
@@ -404,7 +403,22 @@ QMap<QString, turnstile*> turnstile::loadFromDatabase() {
             ts->setDeviceName(device[1]);
             QStringList geo = device[2].split(',');
             if(geo.count() == 2) { // 确保坐标信息完整
-                ts->setGeoLocation(geo[0].toInt(), geo[1].toInt());
+                // 使用toDouble()保留精度，而不是toInt()
+                double yCoord = geo[0].toDouble();
+                double xCoord = geo[1].toDouble();
+                
+                // 输出调试信息，检查坐标值
+                qDebug() << "数据库加载设备：" << device[1] << "，原始坐标数据：" << device[2];
+                qDebug() << "解析后的坐标：y=" << yCoord << "，x=" << xCoord;
+                
+                // 检查坐标是否有效
+                if (yCoord != 0.0 || xCoord != 0.0) {
+                    ts->setGeoLocation(yCoord, xCoord);
+                } else {
+                    qDebug() << "警告：设备" << device[1] << "的坐标为(0,0)，可能无效";
+                }
+            } else {
+                qDebug() << "警告：设备" << device[1] << "的坐标信息不完整：" << device[2];
             }
             ts->setNetworkConfig(device[3], device[4].toUShort());// 网络配置
             ts->setVideoConfig(device[5], device[6].toUShort());// 视频配置
@@ -424,6 +438,8 @@ QMap<QString, turnstile*> turnstile::loadFromDatabase() {
             ts->setLogTime(QDateTime::fromString(device[20], "yyyy-MM-dd hh:mm:ss"));// 录入时间
             
             instances_.insert("t_" + device[0], ts);
+
+            //getGlobalMap().addMarker_ts(*ts);
         }
     }
     return instances_;
