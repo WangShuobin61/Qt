@@ -43,6 +43,7 @@ private:
     WAVEFORMATEX m_waveFormat;       // Windows音频格式
     WaveInBuffer* m_buffers;         // 音频缓冲区数组
     int m_numBuffers;                // 缓冲区数量
+    int m_broadcastCounter;          // 广播计数器，用于统计广播次数
     
     // 初始化音频格式
     void initAudioFormat();

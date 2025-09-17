@@ -326,8 +326,8 @@ void HornControl::onStartIntercomClicked()
     if (m_audioBroadcaster && !m_audioBroadcaster->isBroadcasting()) {
         bool started = m_audioBroadcaster->startBroadcasting("255.255.255.255", 6650);
         if (started) {
-            qDebug() << "音频广播已开始，UDP端口6650";
-            ControlLog::writeLog("[admin]", "音频广播已开始，UDP端口6650", 1);
+            qDebug() << "音频广播已开始，UDP端口25853";
+            ControlLog::writeLog("[admin]", "音频广播已开始，UDP端口25853", 1);
         } else {
             qDebug() << "音频广播启动失败";
             ControlLog::writeLog("[admin]", "音频广播启动失败", 2);
@@ -339,15 +339,14 @@ void HornControl::onStartIntercomClicked()
 // 关闭对讲
 void HornControl::onStopIntercomClicked()
 {
-    // 先调用关闭喇叭的函数
-    onCloseHornClicked();
-    
     // 停止音频广播
     if (m_audioBroadcaster && m_audioBroadcaster->isBroadcasting()) {
         m_audioBroadcaster->stopBroadcasting();
         qDebug() << "音频广播已停止";
         ControlLog::writeLog("[admin]", "音频广播已停止", 1);
     }
+    //关闭喇叭的函数
+    onCloseHornClicked();
 }
 
 // 循环播放

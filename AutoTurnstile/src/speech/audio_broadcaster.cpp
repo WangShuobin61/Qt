@@ -1,5 +1,6 @@
 #include "audio_broadcaster.h"
 #include <QDebug>
+#include <QDateTime>
 #include <QNetworkInterface>
 #include <QApplication>
 #include <QCoreApplication>
@@ -10,10 +11,12 @@ AudioBroadcaster::AudioBroadcaster(QObject *parent) : QObject(parent)
     m_udpSocket = nullptr;
     m_waveInHandle = nullptr;
     m_isBroadcasting = false;
+    m_broadcastCounter = 0;
     m_broadcastPort = 6650;
     m_broadcastAddress = "255.255.255.255";
     m_buffers = nullptr;
     m_numBuffers = 2;
+    m_broadcastCounter = 0;
     
     // 初始化音频格式
     initAudioFormat();
@@ -40,9 +43,9 @@ void AudioBroadcaster::initAudioFormat()
     m_waveFormat.nChannels = 1;           // 单声道
     m_waveFormat.nSamplesPerSec = 44100;  // 采样率
     m_waveFormat.wBitsPerSample = 16;     // 采样大小
-    m_waveFormat.nBlockAlign = m_waveFormat.nChannels * m_waveFormat.wBitsPerSample / 8;
-    m_waveFormat.nAvgBytesPerSec = m_waveFormat.nSamplesPerSec * m_waveFormat.nBlockAlign;
-    m_waveFormat.cbSize = 0;
+    m_waveFormat.nBlockAlign = m_waveFormat.nChannels * m_waveFormat.wBitsPerSample / 8;    // 块对齐
+    m_waveFormat.nAvgBytesPerSec = m_waveFormat.nSamplesPerSec * m_waveFormat.nBlockAlign;  // 平均字节率
+    m_waveFormat.cbSize = 0;              // 扩展大小，一般为0
 }
 
 void AudioBroadcaster::initUdpSocket()
@@ -53,7 +56,6 @@ void AudioBroadcaster::initUdpSocket()
     }
     
     m_udpSocket = new QUdpSocket(this);
-    m_udpSocket->setSocketOption(QAbstractSocket::MulticastTtlOption, 1);
     
     // 启用广播功能
     m_udpSocket->setSocketOption(QAbstractSocket::MulticastTtlOption, 1);
@@ -182,6 +184,7 @@ void AudioBroadcaster::stopBroadcasting()
     
     // 首先标记为非广播状态，防止回调函数继续发送数据
     m_isBroadcasting = false;
+    m_broadcastCounter = 0;
     
     // 停止录音
     if (m_waveInHandle) {
@@ -241,6 +244,15 @@ void CALLBACK AudioBroadcaster::waveInProc(HWAVEIN hwi, UINT uMsg, DWORD_PTR dwI
                 
                 if (bytesWritten == -1) {
                     qWarning() << "Failed to send UDP datagram:" << broadcaster->m_udpSocket->errorString();
+                } else {
+                    // 增加广播计数器
+                    broadcaster->m_broadcastCounter++;
+                    
+                    // 每广播100次数据，打印一次调试信息
+                    if (broadcaster->m_broadcastCounter % 100 == 0) {
+                        qDebug() << QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss") << " 已广播" << broadcaster->m_broadcastCounter << "次数据，向" << 
+                                 broadcaster->m_broadcastAddress << ":" << broadcaster->m_broadcastPort << "发送了" << bytesWritten << "字节的数据";
+                    }
                 }
             }
         }
@@ -249,15 +261,7 @@ void CALLBACK AudioBroadcaster::waveInProc(HWAVEIN hwi, UINT uMsg, DWORD_PTR dwI
         if (broadcaster && broadcaster->m_isBroadcasting && hwi) {
             waveInAddBuffer(hwi, header, sizeof(WAVEHDR));
         }
-        break;
     }
-    case WIM_OPEN:
-        qDebug() << "Wave input device opened";
-        break;
-    case WIM_CLOSE:
-        qDebug() << "Wave input device closed";
-        break;
-    default:
-        break;
+    break;
     }
 }
