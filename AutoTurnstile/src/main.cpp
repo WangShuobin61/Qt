@@ -39,17 +39,11 @@ int main(int argc, char *argv[])
         delete db;
         return 1;
     }
-
     getGlobalMap();
     Widget w;
     w.show();
-    // bool ret = HASCamera::GetInstance()->login("192.168.1.65", 8000,"admin", "BJjywz12.3");
-    // if (ret) { qDebug() << "摄像头登录成功";} else {qDebug() << "摄像头登录失败";  }
-
     int result = a.exec();
-    
     // 清理资源
     delete db;
-    
     return result;
 }

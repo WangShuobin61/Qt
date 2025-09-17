@@ -68,7 +68,7 @@ public:
     }
     
     // 在指定窗口打开指定摄像头的实时预览
-    bool openCameraPreview(const QString &ip, int port, const QString &username, const QString &password, HWND winId, int channelIndex = 0);
+    bool openCameraPreview(const QString &ip, int port, const QString &username, const QString &password, HWND winId, int channelIndex = 0, bool enableAudio = false);
     
     // 关闭指定窗口的摄像头预览
     void closeCameraPreview(HWND winId);
@@ -101,7 +101,7 @@ public:
     bool login(const QString &ip, int port, const QString &username, const QString &password);
     
     //播放
-    bool startPlay(const int& iChanIndex, const int& winId);
+    bool startPlay(const int& iChanIndex, const int& winId, bool enableAudio = false);
     
     //停止
     void stopPlay();
@@ -118,6 +118,8 @@ private:
     
     //播放句柄
     LONG m_lPlayHandle;
+    //语音通信句柄
+    LONG m_lVoiceComHandle;
     
     // 相机信息
     QString m_cameraIP;

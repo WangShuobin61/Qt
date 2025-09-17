@@ -1,4 +1,4 @@
-﻿#include "mvcamera.h"
+#include "mvcamera.h"
 #include <QDebug>
 #include <QImage>
 #include <QCoreApplication>
@@ -36,6 +36,7 @@ void HASCamera::initializeSDK()
 
 HASCamera::HASCamera()
     : m_lPlayHandle(-1)
+    , m_lVoiceComHandle(-1)
 {
     // 初始化SDK（仅在首次创建实例时调用）
     initializeSDK();
@@ -111,8 +112,15 @@ bool HASCamera::login(const QString &ip, int port, const QString &username, cons
     return true;
 }
 
+//音频数据回调函数
+void CALLBACK VoiceDataCallBack(LONG lVoiceComHandle, char *pRecvDataBuffer, DWORD dwBufSize, BYTE byAudioFlag, void* pUser)
+{
+    // 此处可以处理接收到的音频数据
+    // 在这个简单实现中，我们不做任何处理
+}
+
 //开始播放
-bool HASCamera::startPlay(const int &iChanIndex, const int& winId)
+bool HASCamera::startPlay(const int &iChanIndex, const int& winId, bool enableAudio)
 {
     // 检查是否已登录
     if (m_struDeviceInfo.lLoginID == -1)
@@ -141,6 +149,24 @@ bool HASCamera::startPlay(const int &iChanIndex, const int& winId)
         return false;
     }
     
+    // 如果需要开启音频
+    if (enableAudio)
+    {
+        // 启动语音通信
+        m_lVoiceComHandle = NET_DVR_StartVoiceCom_V30(m_struDeviceInfo.lLoginID, iChanIndex, FALSE, VoiceDataCallBack, this);
+        
+        if (m_lVoiceComHandle == -1)
+        {
+            DWORD err = NET_DVR_GetLastError();
+            qDebug() << "音频开启失败，错误代码：" << err << " IP：" << m_cameraIP;
+            // 音频开启失败不影响视频播放
+        }
+        else
+        {
+            qDebug() << "音频开启成功，IP：" << m_cameraIP;
+        }
+    }
+    
     qDebug() << "播放成功，IP：" << m_cameraIP << " 通道：" << iChanIndex;
     return true;
 }
@@ -148,17 +174,25 @@ bool HASCamera::startPlay(const int &iChanIndex, const int& winId)
 //停止播放
 void HASCamera::stopPlay()
 {
+    // 停止视频播放
     if (m_lPlayHandle != -1)
     {
         NET_DVR_StopRealPlay(m_lPlayHandle);
         m_lPlayHandle = -1;
+    }
+    
+    // 停止语音通信
+    if (m_lVoiceComHandle != -1)
+    {
+        NET_DVR_StopVoiceCom(m_lVoiceComHandle);
+        m_lVoiceComHandle = -1;
     }
 }
 
 // ===================== CameraManager实现 =====================
 
 // 在指定窗口打开指定摄像头的实时预览
-bool CameraManager::openCameraPreview(const QString &ip, int port, const QString &username, const QString &password, HWND winId, int channelIndex)
+bool CameraManager::openCameraPreview(const QString &ip, int port, const QString &username, const QString &password, HWND winId, int channelIndex, bool enableAudio)
 {
     QMutexLocker locker(&m_mutex);
     
@@ -180,8 +214,8 @@ bool CameraManager::openCameraPreview(const QString &ip, int port, const QString
         return false;
     }
     
-    // 开始播放视频
-    bool playSuccess = camera->startPlay(channelIndex, (int)winId);
+    // 开始播放视频，传递enableAudio参数
+    bool playSuccess = camera->startPlay(channelIndex, (int)winId, enableAudio);
     if (!playSuccess)
     {
         delete camera;
@@ -192,6 +226,9 @@ bool CameraManager::openCameraPreview(const QString &ip, int port, const QString
     m_cameraInstances[winId] = camera;
     
     qDebug() << "摄像头预览成功启动，IP：" << ip << " 窗口句柄：" << winId;
+    if (enableAudio) {
+        qDebug() << "音频功能已启用";
+    }
     return true;
 }
 

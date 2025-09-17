@@ -708,8 +708,8 @@ void Index::onOpenAllClicked() {
     turnstile *device = devices.value(lastSelectedDeviceID);
     QString ip = device->videoIP();
     
-    // 使用CameraManager打开视频预览
-    bool ret = CameraManager::GetInstance()->openCameraPreview(ip, 8000, "admin", "BJjywz12.3", (HWND)rightContainer1->winId(), 0);
+    // 使用CameraManager打开视频预览，并启用音频
+    bool ret = CameraManager::GetInstance()->openCameraPreview(ip, 8000, "admin", "BJjywz12.3", (HWND)rightContainer1->winId(), 0, true);
     
     if (ret) {
       ControlLog::writeLog("system", "视频主预览监控成功: " + device->deviceCode() + " " + device->deviceName(), 1);
@@ -1110,8 +1110,8 @@ void Index::onRefreshVideoClicked() {
         turnstile *device = devices.value(deviceKey);
         QString ip = device->videoIP();
         
-        // 使用CameraManager在对应的视频副窗中显示视频
-        bool ret = CameraManager::GetInstance()->openCameraPreview(ip, 8000, "admin", "BJjywz12.3", (HWND)(*videoCons[i])->winId(), 0);
+        // 使用CameraManager在对应的视频副窗中显示视频，不启用音频
+        bool ret = CameraManager::GetInstance()->openCameraPreview(ip, 8000, "admin", "BJjywz12.3", (HWND)(*videoCons[i])->winId(), 0, false);
         
         if (ret) {
           qDebug() << "视频副窗" << (i+1) << "打开成功: " << device->deviceCode() << " " << device->deviceName();

@@ -1,4 +1,4 @@
-#include "control_records.h"
+﻿#include "control_records.h"
 #include "manager.h"
 #include "controllog.h"
 #include <QCoreApplication>
