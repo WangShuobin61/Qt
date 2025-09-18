@@ -15,7 +15,7 @@ AudioBroadcaster::AudioBroadcaster(QObject *parent) : QObject(parent)
     m_broadcastPort = 6650;
     m_broadcastAddress = "255.255.255.255";
     m_buffers = nullptr;
-    m_numBuffers = 2;
+    m_numBuffers = 2;  // 增加缓冲区数量为4
     m_broadcastCounter = 0;
     
     // 初始化音频格式
@@ -72,8 +72,8 @@ bool AudioBroadcaster::initWaveBuffers()
     // 释放已有的缓冲区
     freeWaveBuffers();
     
-    // 计算每个缓冲区的大小（20ms的数据）
-    int bufferSize = m_waveFormat.nAvgBytesPerSec / 50;
+    // 计算每个缓冲区的大小（20ms的数据）25 3200没声音 50 1764很卡  1-60较好
+    int bufferSize = m_waveFormat.nAvgBytesPerSec / 60;
     
     // 创建缓冲区数组
     m_buffers = new WaveInBuffer[m_numBuffers];

@@ -326,8 +326,8 @@ void HornControl::onStartIntercomClicked()
     if (m_audioBroadcaster && !m_audioBroadcaster->isBroadcasting()) {
         bool started = m_audioBroadcaster->startBroadcasting("255.255.255.255", 6650);
         if (started) {
-            qDebug() << "音频广播已开始，UDP端口25853";
-            ControlLog::writeLog("[admin]", "音频广播已开始，UDP端口25853", 1);
+            qDebug() << "音频广播已开始，UDP端口6650";
+            ControlLog::writeLog("[admin]", "音频广播已开始，UDP端口6650", 1);
         } else {
             qDebug() << "音频广播启动失败";
             ControlLog::writeLog("[admin]", "音频广播启动失败", 2);
