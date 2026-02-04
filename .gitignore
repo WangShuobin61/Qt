@@ -1,0 +1,38 @@
+# User specific
+*.pro.user
+*.pro.user.*
+.vscode/
+
+# Build artifacts
+build/
+debug/
+release/
+bin/
+obj/
+.qtc_clangd/
+
+# Generated files
+Makefile*
+.qmake.stash
+moc_*.cpp
+ui_*.h
+qrc_*.cpp
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+
+# Binaries
+*.exe
+*.dll
+*.so
+*.dylib
+*.lib
+*.a
+*.o
+*.obj
+*.pdb
+*.idb
+*.ilk
+
+# Databases
+*.db
